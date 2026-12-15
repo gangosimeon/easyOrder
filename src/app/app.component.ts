@@ -17,7 +17,9 @@ import { CategoryService } from './core/services/category.service';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { ThemeService } from './core/services/theme.service';
 import { OrderService } from './core/services/order.service';
-
+import { StatusBarService } from './core/services/status-bar.service';
+import { Capacitor, PluginListenerHandle } from '@capacitor/core';
+import { App } from '@capacitor/app'
 interface NavItem {
   label: string;
   icon: string;
@@ -35,18 +37,23 @@ interface NavItem {
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('mobileHeaderEl') private mobileHeaderEl?: ElementRef<HTMLElement>;
   private headerResizeObserver?: ResizeObserver;
+  private backButtonListener?: Promise<PluginListenerHandle>;
   readonly headerHeight = signal(56);
 
   private router = inject(Router);
-  readonly cartService    = inject(CartService);
-  readonly authService    = inject(AuthService);
-  readonly cartDrawer     = inject(CartDrawerService);
+  private readonly currentUrl = signal(this.router.url);
+  private statusBarQueue: Promise<void> = Promise.resolve();
+  private statusBarRevision = 0;
+  readonly cartService = inject(CartService);
+  readonly authService = inject(AuthService);
+  readonly cartDrawer = inject(CartDrawerService);
   readonly ordersService = inject(ShopOrdersService);
   readonly productService = inject(ProductService);
   readonly categoryService = inject(CategoryService);
   private readonly pushService = inject(PushNotificationService);
   private readonly themeService = inject(ThemeService);
   private readonly orderService = inject(OrderService);
+  private readonly statusBarService = inject(StatusBarService);
   readonly cartCount = toSignal(this.cartService.items$.pipe(map(items => items.length)), { initialValue: 0 });
   readonly pendingOrdersCount = computed(() =>
     this.ordersService.orders().filter(o => o.status === 'pending').length
@@ -63,6 +70,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     window.location.pathname.startsWith('/register') ||
     window.location.pathname.startsWith('/auth/') ||
     window.location.pathname.startsWith('/shops') ||
+    window.location.pathname === '/discover-shop' ||
+    window.location.pathname.startsWith('/discover-shop/') ||
     window.location.pathname === '/'
   );
 
@@ -74,24 +83,24 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly navItems: NavItem[] = [
     // { label: 'Tableau de bord', icon: 'dashboard',       route: '/dashboard'     },
-    { label: 'Catégories',      icon: 'category',        route: '/categories' },
-    { label: 'Produits',        icon: 'inventory_2',     route: '/products'   },
-    { label: 'Annonces',        icon: 'campaign',        route: '/annonces'   },
-    { label: 'Mes Commandes',   icon: 'receipt_long',    route: '/orders'     },
-    { label: 'Mon Profil',      icon: 'manage_accounts', route: '/profile'    },
+    { label: 'Catégories', icon: 'category', route: '/categories' },
+    { label: 'Produits', icon: 'inventory_2', route: '/products' },
+    { label: 'Annonces', icon: 'campaign', route: '/annonces' },
+    { label: 'Mes Commandes', icon: 'receipt_long', route: '/orders' },
+    { label: 'Mon Profil', icon: 'manage_accounts', route: '/profile' },
   ];
 
   readonly adminNavItems: NavItem[] = [
-    { label: 'Boutiques', icon: 'storefront', route: '/admin/shops'         },
-    { label: 'Annonces',  icon: 'campaign',   route: '/admin/announcements' },
+    { label: 'Boutiques', icon: 'storefront', route: '/admin/shops' },
+    { label: 'Annonces', icon: 'campaign', route: '/admin/announcements' },
   ];
 
   readonly mobileNavItems: NavItem[] = [
-    { label: 'Catégories', icon: 'category',        route: '/categories' },
-    { label: 'Produits',   icon: 'inventory_2',     route: '/products'   },
-    { label: 'Commandes',  icon: 'receipt_long',    route: '/orders'     },
-    { label: 'Annonces',   icon: 'campaign',        route: '/annonces'   },
-    { label: 'Profil',     icon: 'manage_accounts', route: '/profile'    },
+    { label: 'Catégories', icon: 'category', route: '/categories' },
+    { label: 'Produits', icon: 'inventory_2', route: '/products' },
+    { label: 'Commandes', icon: 'receipt_long', route: '/orders' },
+    { label: 'Annonces', icon: 'campaign', route: '/annonces' },
+    { label: 'Profil', icon: 'manage_accounts', route: '/profile' },
   ];
 
   readonly isAdmin = computed(() => this.authService.company()?.role === 'admin');
@@ -107,20 +116,33 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor() {
     this.router.events.pipe(
-      filter(e => e instanceof NavigationEnd)
-    ).subscribe((e: NavigationEnd) => {
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd)
+    ).subscribe((e) => {
       const url = e.urlAfterRedirects;
-      const pathname = window.location.pathname;
-      this.isPublicRoute.set(url.startsWith('/shop/') || url.startsWith('/cart'));
+
+      this.currentUrl.set(url);
+
+      const pathname = url.split('?')[0].split('#')[0];
+
+      // Pages publiques des boutiques
+      this.isPublicRoute.set(
+        pathname.startsWith('/shop/') ||
+        pathname === '/cart' ||
+        pathname.startsWith('/cart/')
+      );
+
+      // Pages d'authentification et pages publiques sans boutique
       this.isAuthRoute.set(
         pathname.startsWith('/login') ||
         pathname.startsWith('/register') ||
         pathname.startsWith('/auth/') ||
-        pathname.startsWith('/shops') ||
+        pathname === '/shops' ||
+        pathname.startsWith('/shops/') ||
+        pathname === '/discover-shop' ||
+        pathname.startsWith('/discover-shop/') ||
         pathname === '/'
       );
     });
-
     effect(() => {
       const count = this.bannerProducts().length;
       this.bannerIndex.set(0);
@@ -140,15 +162,92 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     // Barre système Android (PWA/TWA) : suit la couleur de la boutique active,
     // retombe sur la couleur par défaut du manifest sur les pages neutres
     // (accueil, liste des boutiques, connexion/inscription) ou en son absence.
+    // Gestion centralisée des barres système Android
+    // Gestion centralisée des barres système Android
     effect(() => {
-      this.themeService.setThemeColor(this.isAuthRoute() ? undefined : this.coverColor());
+      const pathname = this.currentUrl()
+        .split('?')[0]
+        .split('#')[0]
+        .replace(/\/+$/, '') || '/';
+
+      // Pages publiques et pages d'authentification :
+      // barre système blanche + icônes sombres.
+      const isWhitePublicPage =
+        pathname === '/' ||
+        pathname === '/shops' ||
+        pathname.startsWith('/shops/') ||
+        pathname === '/discover-shop' ||
+        pathname.startsWith('/discover-shop/') ||
+        pathname === '/login' ||
+        pathname.startsWith('/login/') ||
+        pathname === '/register' ||
+        pathname.startsWith('/register/') ||
+        pathname === '/auth' ||
+        pathname.startsWith('/auth/');
+
+      // Les pages boutique utilisent la couleur de la boutique publique.
+      // Les pages privées utilisent la couleur de la boutique connectée.
+      const color = isWhitePublicPage
+        ? undefined
+        : this.coverColor();
+
+      // Mise à jour de la couleur du navigateur.
+      this.themeService.setThemeColor(color);
+
+      // Numéro de version pour ignorer les anciennes demandes.
+      const revision = ++this.statusBarRevision;
+
+      // Exécution séquentielle pour éviter les conflits.
+      this.statusBarQueue = this.statusBarQueue
+        .catch(error => {
+          console.error(
+            'Erreur précédente de la barre système :',
+            error
+          );
+        })
+        .then(async () => {
+
+          // Ignorer une demande devenue obsolète.
+          if (revision !== this.statusBarRevision) {
+            return;
+          }
+
+          try {
+            if (isWhitePublicPage) {
+              await this.statusBarService.setPublicPageStatusBar();
+            } else {
+              await this.statusBarService.setTheme(
+                color || '#526E78'
+              );
+            }
+          } catch (error) {
+            console.error(
+              'Erreur de mise à jour de la barre système :',
+              error
+            );
+          }
+        });
     });
 
     // Hauteur du ticker : injectée comme variable CSS sur <html> pour que
     // sidebar, topbar et mobile-header décalent leur position top en conséquence.
     effect(() => {
-      const h = this.tickerVisible() ? '42px' : '0px';
-      document.documentElement.style.setProperty('--ticker-h', h);
+      const root = document.documentElement;
+
+      root.style.setProperty(
+        '--statusbar-inset',
+        'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))'
+
+
+      );
+
+      // Sans ticker : le header commence sous la barre d'état.
+      // Avec ticker : il commence après la barre d'état et le ticker.
+      const tickerHeight = this.tickerVisible()
+        ? 'calc(42px + var(--statusbar-inset))'
+        : 'var(--statusbar-inset)';
+
+      root.style.setProperty('--ticker-h', tickerHeight);
     });
   }
 
@@ -164,7 +263,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.cartService.requestOpenProduct(productId);
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     // Commandes d'acheteurs gardées sur l'appareil faute de réseau : renvoi au
     // démarrage puis à chaque retour de connexion.
     this.orderService.retryPending();
@@ -185,9 +284,28 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     };
 
     document.addEventListener('visibilitychange', this.visibilityHandler);
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+
+    this.backButtonListener = App.addListener(
+      'backButton',
+      ({ canGoBack }) => {
+
+        if (canGoBack) {
+          // Revenir à la page précédente
+          window.history.back();
+        } else {
+          // Quitter uniquement si aucune page précédente n'existe
+          App.exitApp();
+        }
+
+      }
+    );
+
   }
 
-  ngAfterViewInit(): void {
+  async ngAfterViewInit(): Promise<void> {
     const el = this.mobileHeaderEl?.nativeElement;
     if (!el || typeof ResizeObserver === 'undefined') return;
     this.headerResizeObserver = new ResizeObserver(entries => {
@@ -197,13 +315,17 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.headerResizeObserver.observe(el);
   }
 
-  ngOnDestroy(): void {
+  async ngOnDestroy(): Promise<void> {
     if (this.visibilityHandler) {
       document.removeEventListener('visibilitychange', this.visibilityHandler);
     }
     window.removeEventListener('online', this.onlineHandler);
     clearInterval(this.bannerTimer);
     this.headerResizeObserver?.disconnect();
+    if (this.backButtonListener) {
+      const listener = await this.backButtonListener;
+      await listener.remove();
+    }
   }
 
   selectPublicCategory(id: string | null): void {
@@ -226,10 +348,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const company = this.cartService.company();
     if (!company) return;
     const msg = encodeURIComponent('Bonjour, je viens de votre boutique en ligne');
-    const phone =(company.fullPhone ?? company.phone);
+    const phone = (company.fullPhone ?? company.phone);
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   }
-  
+
   isUrl(value?: string): boolean {
     return !!value && (value.startsWith('http') || value.startsWith('data:'));
   }

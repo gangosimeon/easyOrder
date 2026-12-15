@@ -54,7 +54,6 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
   readonly countryService   = inject(CountryService);
   private router            = inject(Router);
   private seo               = inject(SeoService);
-
   @ViewChild('infiniteSentinel') private sentinelRef!: ElementRef<HTMLDivElement>;
 
   // ── Chargement ────────────────────────────────────────────────────────────
@@ -106,7 +105,6 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
     this.seo.setTitle('Découvrir les boutiques | JeCréeMaBoutique');
     this.seo.setDescription('Parcourez toutes les boutiques en ligne disponibles sur JeCréeMaBoutique et découvrez leurs produits.');
     this.seo.setCanonical('https://www.jecreemaboutique.com/shops');
-
     this.publicShopService.invalidateCategoriesCache();
     this.loadCategories();
 

@@ -1,22 +1,38 @@
 $primary: var(--primary);
 $primary-light: var(--primary-light);
-$accent:  var(--secondary);
-$text:    var(--text-primary);
-$muted:   var(--text-secondary);
+$accent: var(--secondary);
+$text: var(--text-primary);
+$muted: var(--text-secondary);
+
+/* ============================================================
+   LANDING NAVIGATION — Android / Capacitor 8
+   ============================================================ */
+:host {
+  display: block;
+  width: 100%;
+}
+
 
 .lp-nav {
-  position: sticky;
-  top: var(--ticker-h, 0);
-  z-index: 100;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  width: 100%;
+  padding-top: var(--statusbar-inset, 0px);
+  box-sizing: border-box;
+
   background: #fff;
   border-bottom: 1px solid transparent;
   transition: border-color .2s, box-shadow .2s;
 
   &--scrolled {
     border-color: #e5e7eb;
-    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
   }
 }
+
 
 .lp-nav__inner {
   display: flex;
@@ -38,10 +54,19 @@ $muted:   var(--text-secondary);
   color: $text;
   letter-spacing: -.3px;
 
-  &-bolt { font-size: 20px; color: $primary; }
-  &-text { color: $primary; }
+  &-bolt {
+    font-size: 20px;
+    color: $primary;
+  }
 
-  img { width: 32px; height: 32px; }
+  &-text {
+    color: $primary;
+  }
+
+  img {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .lp-nav__links {
@@ -63,7 +88,10 @@ $muted:   var(--text-secondary);
   border-radius: 6px;
   transition: color .15s, background .15s;
 
-  &:hover { color: var(--text-primary); background: var(--bg-main); }
+  &:hover {
+    color: var(--text-primary);
+    background: var(--bg-main);
+  }
 
   &.is-active {
     color: $primary;
@@ -72,7 +100,10 @@ $muted:   var(--text-secondary);
   }
 }
 
-.lp-nav__actions { display: none; gap: 8px; }
+.lp-nav__actions {
+  display: none;
+  gap: 8px;
+}
 
 .lp-nav__burger {
   display: flex;
@@ -87,13 +118,17 @@ $muted:   var(--text-secondary);
   color: $text;
 }
 
-/* ── Overlay / Drawer ── */
+/* ============================================================
+   OVERLAY / MENU MOBILE
+   ============================================================ */
+
 .lp-nav__overlay {
   position: fixed;
-  inset: 60px 0 0 0;
-  background: rgba(0,0,0,.4);
+  inset: calc(60px + var(--ticker-h, 0px)) 0 0 0;
+  background: rgba(0, 0, 0, .4);
   z-index: 99;
   animation: fadeIn .15s ease;
+  overflow-y: auto;
 }
 
 .lp-nav__drawer {
@@ -126,7 +161,11 @@ $muted:   var(--text-secondary);
       border-radius: 8px;
       transition: background .15s, color .15s;
       text-decoration: none;
-      &:hover { background: var(--bg-main); }
+
+      &:hover {
+        background: var(--bg-main);
+      }
+
       &.is-active {
         color: $primary;
         background: color-mix(in srgb, var(--primary) 8%, white);
@@ -142,7 +181,10 @@ $muted:   var(--text-secondary);
   }
 }
 
-/* ── Shared buttons ── */
+/* ============================================================
+   BOUTONS
+   ============================================================ */
+
 .lp-btn {
   display: inline-flex;
   align-items: center;
@@ -161,27 +203,55 @@ $muted:   var(--text-secondary);
   &--primary {
     background: var(--primary);
     color: #fff;
-    &:hover { background: var(--primary-dark); }
+
+    &:hover {
+      background: var(--primary-dark);
+    }
   }
 
   &--outline {
     background: transparent;
     border-color: var(--primary);
     color: var(--primary);
-    &:hover { background: var(--bg-main); }
+
+    &:hover {
+      background: var(--bg-main);
+    }
   }
 
-  &--full { width: 100%; }
+  &--full {
+    width: 100%;
+  }
 }
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-/* ── Desktop ── */
+/* ============================================================
+   DESKTOP
+   ============================================================ */
+
 @media (min-width: 768px) {
-  .lp-nav__links   { display: flex; }
-  .lp-nav__actions { display: flex; }
-  .lp-nav__burger  { display: none; }
+  .lp-nav__links {
+    display: flex;
+  }
+
+  .lp-nav__actions {
+    display: flex;
+  }
+
+  .lp-nav__burger {
+    display: none;
+  }
 }

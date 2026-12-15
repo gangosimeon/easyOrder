@@ -39,18 +39,31 @@
   --font-body:    'Outfit', sans-serif;
 
   --transition: all .25s cubic-bezier(.4,0,.2,1);
+  --bottom-safe-area: env(safe-area-inset-bottom, 0px);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { font-size: 16px; scroll-behavior: smooth; }
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  min-height: 100%;
+  margin: 0;
+}
 
 body {
   font-family: var(--font-body);
-  background: var(--bg-main);
   color: var(--text-primary);
   min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100%;
+  margin: 0;
   -webkit-font-smoothing: antialiased;
+}
+
+app-root {
+  display: block;
+  min-height: 100dvh;
 }
 
 /* ---- Angular Material Overrides ---- */
@@ -131,7 +144,19 @@ body {
     &:nth-child(#{$i}) { animation-delay: #{($i - 1) * .06}s; }
   }
 }
+/* Le fond du header peut rester derrière la barre d'état */
+.shop-hero {
+  position: relative;
+  padding-top: env(safe-area-inset-top, 24px);
+  box-sizing: border-box;
+}
 
+/* La ligne contenant le titre, le logo et les actions */
+.shop-hero-header {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+}
 /* ---- Badge Promo ---- */
 .badge-promo {
   background: linear-gradient(135deg, var(--primary), var(--primary-light));

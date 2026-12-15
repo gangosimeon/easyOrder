@@ -1,6 +1,6 @@
 # Dépendances
 node_modules/
-
+android/
 # Build
 build/
 
@@ -32,8 +32,14 @@ dist/test-out/
 # Fichiers temporaires
 tmp/
 temp/
-
+assets/
 # Vidéos /brag générées
 /brag-output/
 /brag-output-desktop/
 /brag-output-v3/
+
+# Signature Android - fichiers confidentiels
+*.jks
+*.keystore
+keystore.properties
+capacitor.*
