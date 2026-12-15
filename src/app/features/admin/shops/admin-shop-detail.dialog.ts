@@ -6,6 +6,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { DatePipe, CurrencyPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdminShop, AdminShopDetail, AdminService } from '../../../core/services/admin.service';
+import { shopShareUrl } from '../../../core/utils/share-url.util';
 
 @Component({
   selector: 'app-admin-shop-detail-dialog',
@@ -352,7 +353,7 @@ export class AdminShopDetailDialogComponent implements OnInit {
   readonly detail        = signal<AdminShopDetail | null>(null);
   readonly geststockEnabled = signal(false);
 
-  readonly shopUrl = `${window.location.origin}/shop/${this.data.slug}`;
+  readonly shopUrl = shopShareUrl(this.data.slug);
 
   ngOnInit(): void {
     this.adminService.getShopById(this.data.id)

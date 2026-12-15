@@ -15,6 +15,7 @@ import { RecoveryEmailService }     from '../../core/services/recovery-email.ser
 import { SeoService }               from '../../core/services/seo.service';
 import { COVER_COLORS, SHOP_LOGOS } from '../auth/register/register.component';
 import { GeststockLinkSectionComponent } from '../integrations/geststock/geststock-link-section.component';
+import { shopShareUrl } from '../../core/utils/share-url.util';
 
 @Component({
   selector: 'app-profile',
@@ -50,7 +51,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   readonly shopUrl     = computed(() => {
     const slug = this.company()?.slug;
     if (!slug) return '';
-    return `${window.location.origin}/shop/${slug}`;
+    return shopShareUrl(slug);
   });
   linkCopied    = signal(false);
   copiedChannel = signal<string | null>(null);
