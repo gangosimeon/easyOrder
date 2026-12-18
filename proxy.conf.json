@@ -1,7 +1,7 @@
 [
   {
     "context": ["/api"],
-    "target": "https://easyorder-backend-wnku.onrender.com",
+    "target": "https://easy-order.duckdns.org",
     "secure": true,
     "changeOrigin": true,
     "logLevel": "debug"

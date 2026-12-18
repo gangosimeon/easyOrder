@@ -32,7 +32,7 @@
       "name": "public-api",
       "urls": [
         "/api/public/**",
-        "https://easyorder-backend-wnku.onrender.com/api/public/**"
+        "https://easy-order.duckdns.org/api/public/**"
       ],
       "cacheConfig": {
         "strategy": "freshness",
