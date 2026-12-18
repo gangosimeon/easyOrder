@@ -52,24 +52,41 @@
 
     <!-- ── Visual / mockup ── -->
     <div class="lp-hero__visual">
-      <img src="assets/images/appli.png" class="lp-hero__phone" alt="Application mockup" />
+      <div class="lp-hero__visual-media">
+        <img src="assets/images/appli.png" class="lp-hero__phone" alt="Application mockup" />
 
-      <div class="lp-hero__ready-card">
-        <mat-icon class="lp-hero__ready-emoji">celebration</mat-icon>
-        <div>
-          <p class="lp-hero__ready-title">Ta boutique est prête&nbsp;!</p>
-          <p class="lp-hero__ready-sub">Partage ton lien et commence à vendre</p>
+        <div class="lp-hero__ready-card">
+          <mat-icon class="lp-hero__ready-emoji">celebration</mat-icon>
+          <div>
+            <p class="lp-hero__ready-title">Ta boutique est prête&nbsp;!</p>
+            <p class="lp-hero__ready-sub">Partage ton lien et commence à vendre</p>
+          </div>
+        </div>
+
+        <div class="lp-hero__stat-card">
+          <span class="lp-hero__stat-num">1&nbsp;248</span>
+          <span class="lp-hero__stat-label">Visiteurs ce mois</span>
+          <svg class="lp-hero__stat-chart" viewBox="0 0 80 30" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#8B5CF6" stroke-width="2"
+              points="0,28 15,20 30,22 45,10 60,14 75,4 80,6"/>
+          </svg>
         </div>
       </div>
 
-      <div class="lp-hero__stat-card">
-        <span class="lp-hero__stat-num">1&nbsp;248</span>
-        <span class="lp-hero__stat-label">Visiteurs ce mois</span>
-        <svg class="lp-hero__stat-chart" viewBox="0 0 80 30" preserveAspectRatio="none">
-          <polyline fill="none" stroke="#8B5CF6" stroke-width="2"
-            points="0,28 15,20 30,22 45,10 60,14 75,4 80,6"/>
+      <a
+        class="lp-hero-btn lp-hero-btn--play-store"
+        href="https://play.google.com/store/apps/details?id=com.jecreemaboutique"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg class="lp-hero__play-logo" viewBox="13 9 32 35" aria-hidden="true">
+          <path fill="#3bad49" d="m27.727 26.668 7.3473-7.3451-15.96-9.2534c-.58012-.34746-1.2572-.54799-1.9817-.54799-1.7734 0-3.2697 1.2068-3.7051 2.8447z" />
+          <path fill="#5778c5" d="m13.426 12.37c-.08533.31466-.13018.64425-.13018.98651v26.623c0 .34162.04432.67233.13072.98587l14.684-14.681z" />
+          <path fill="#eb3131" d="m27.622 25.899-14.194 15.066c.43532 1.636 1.9296 2.8406 3.703 2.8406.70892 0 1.3745-.19166 1.9453-.52812l.04533-.02656 15.978-9.22z" />
+          <path fill="#f6b60b" d="m41.983 23.334-.0136-.0093-6.8982-3.999-7.7717 6.9156 7.7987 7.7977 6.8618-3.9592c1.203-.64945 2.0197-1.9177 2.0197-3.3802 0-1.452-.80571-2.7139-1.9968-3.3655" />
         </svg>
-      </div>
+        Télécharger sur Play Store
+      </a>
     </div>
 
   </div>

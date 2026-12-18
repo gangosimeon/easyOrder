@@ -114,6 +114,25 @@ $muted:         var(--text-secondary);
   }
 }
 
+.lp-hero-btn--play-store {
+  background: #f1f3f4;
+  border-color: #dadce0;
+  color: #3c4043;
+  width: fit-content;
+  max-width: 100%;
+
+  &:hover {
+    background: #e8eaed;
+    transform: translateY(-1px);
+  }
+}
+
+.lp-hero__play-logo {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
 
 .lp-hero__shops-tagline {
   font-size: 14px;
@@ -167,7 +186,16 @@ $muted:         var(--text-secondary);
 .lp-hero__visual {
   position: relative;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.lp-hero__visual-media {
+  position: relative;
+  display: flex;
   justify-content: center;
+  width: 100%;
   padding-bottom: 40px;
 }
 
@@ -353,7 +381,6 @@ $muted:         var(--text-secondary);
   .lp-hero__visual {
     flex: 1;
     min-height: 480px;
-    padding-bottom: 0;
   }
 
   .lp-hero__phone { width: 240px; }
