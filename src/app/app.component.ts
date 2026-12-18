@@ -193,6 +193,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         ? undefined
         : this.coverColor();
 
+      if (color) {
+        document.documentElement.style.setProperty('--cover-color', color);
+      } else {
+        document.documentElement.style.removeProperty('--cover-color');
+      }
+
       // Mise à jour de la couleur du navigateur.
       this.themeService.setThemeColor(color);
 
