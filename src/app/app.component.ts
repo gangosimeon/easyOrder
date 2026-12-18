@@ -18,6 +18,7 @@ import { PushNotificationService } from './core/services/push-notification.servi
 import { ThemeService } from './core/services/theme.service';
 import { OrderService } from './core/services/order.service';
 import { StatusBarService } from './core/services/status-bar.service';
+import { AppUpdateService } from './core/services/app-update.service';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { App } from '@capacitor/app'
 interface NavItem {
@@ -54,6 +55,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly themeService = inject(ThemeService);
   private readonly orderService = inject(OrderService);
   private readonly statusBarService = inject(StatusBarService);
+  private readonly appUpdateService = inject(AppUpdateService);
   readonly cartCount = toSignal(this.cartService.items$.pipe(map(items => items.length)), { initialValue: 0 });
   readonly pendingOrdersCount = computed(() =>
     this.ordersService.orders().filter(o => o.status === 'pending').length
@@ -287,6 +289,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!Capacitor.isNativePlatform()) {
       return;
     }
+
+    void this.appUpdateService.checkForUpdate();
 
     this.backButtonListener = App.addListener(
       'backButton',

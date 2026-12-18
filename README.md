@@ -64,6 +64,11 @@ src/app/
 
 ## ✨ Fonctionnalités
 
+### 📲 Mises à jour Android
+- Au démarrage, l’application vérifie si une mise à jour est disponible via Google Play.
+- Les mises à jour flexibles sont proposées et installées après téléchargement; les mises à jour immédiates utilisent l’écran natif Google Play.
+- Cette fonction nécessite une installation depuis Google Play et une version publiée sur le même compte développeur.
+
 ### 📂 Catégories
 - CRUD complet (ajouter, modifier, supprimer)
 - 16 icônes Material + 12 couleurs au choix
