@@ -15,6 +15,9 @@ import { Category }               from '../../../models/category.model';
 import { UploadService }          from '../../../core/services/upload.service';
 import { GeststockSyncService }   from '../../../core/services/geststock-sync.service';
 
+/** Au-delà, une disponibilité GestStock est affichée « à confirmer » (plan, lot 4 : seuil de 15 min). */
+export const AVAILABILITY_STALE_MS = 15 * 60_000;
+
 export interface ProductFormData {
   product?: Product;
   category: Category;
@@ -63,6 +66,20 @@ export class ProductFormComponent implements OnInit {
 
   readonly acceptingPrice = signal(false);
   readonly acceptPriceError = signal<string | null>(null);
+
+  /** Disponibilité fournie par GestStock (lot 4) : date du dernier calcul, ou `null` si le stock est géré ici. */
+  readonly availabilityAt = computed<Date | null>(() => {
+    const p = this.data.product;
+    if (!p || !this.isGeststock() || !p.availabilityAt) return null;
+    const date = new Date(p.availabilityAt);
+    return Number.isNaN(date.getTime()) ? null : date;
+  });
+
+  /** Disponibilité reçue il y a plus de {@link AVAILABILITY_STALE_MS} : « à confirmer » (plan lot 4, seuil 15 min). */
+  readonly availabilityStale = computed(() => {
+    const at = this.availabilityAt();
+    return at !== null && Date.now() - at.getTime() > AVAILABILITY_STALE_MS;
+  });
 
   imageMode      = signal<'emoji' | 'url' | 'upload'>('upload');
   selectedEmoji  = signal<string>('🛍️');
@@ -127,6 +144,11 @@ export class ProductFormComponent implements OnInit {
     if (this.isGeststock()) {
       this.form.get('name')?.disable();
       this.form.get('unit')?.disable();
+    }
+    // Stock fourni par GestStock (lot 4) : désactivés, donc absents de form.value (non envoyés).
+    if (this.availabilityAt()) {
+      this.form.get('stock')?.disable();
+      this.form.get('inStock')?.disable();
     }
 
     // Le prix normal change → le prix final est recalculé à partir de la

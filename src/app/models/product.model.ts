@@ -19,6 +19,11 @@ export interface Product {
     id: string;
     version: number;
   };
+  /**
+   * Calcul de la dernière disponibilité reçue de GestStock (lot 4) ; `null` ou absent : stock géré par la boutique.
+   * Présent : `stock` et `inStock` viennent de GestStock et ne sont pas modifiables.
+   */
+  availabilityAt?: string | Date | null;
 }
 
 export const PRODUCT_UNITS = [

@@ -122,6 +122,41 @@ describe('ProductFormComponent — GestStock', () => {
     expect(el().querySelector('[data-test="price-suggestion"]')).toBeNull();
   });
 
+  // --- Disponibilité GestStock (lot 4) -----------------------------------------------------------
+
+  it('disponibilité reçue de GestStock : stock en lecture seule, avis avec la date de mise à jour', () => {
+    create({ mode: 'edit', product: geststockProduct({ stock: 12, inStock: true, availabilityAt: new Date().toISOString() }), category: category() });
+    const comp = fixture.componentInstance;
+    expect(comp.form.get('inStock')?.disabled).toBe(true);
+    expect(comp.form.get('stock')?.disabled).toBe(true);
+    const notice = el().querySelector('[data-test="geststock-availability"]');
+    expect(notice?.textContent).toContain('Disponibilité fournie par GestStock');
+    expect(notice?.textContent).toContain('12');
+    expect(notice?.textContent).not.toContain('à confirmer');
+  });
+
+  it('disponibilité de plus de 15 minutes : signalée « à confirmer »', () => {
+    const old = new Date(Date.now() - 20 * 60_000).toISOString();
+    create({ mode: 'edit', product: geststockProduct({ stock: 3, availabilityAt: old }), category: category() });
+    expect(el().querySelector('[data-test="geststock-availability"]')?.textContent).toContain('à confirmer');
+  });
+
+  it('produit GestStock sans disponibilité reçue (liaison sans stock:read) : stock modifiable, pas d’avis', () => {
+    create({ mode: 'edit', product: geststockProduct({ availabilityAt: null }), category: category() });
+    const comp = fixture.componentInstance;
+    expect(comp.form.get('inStock')?.disabled).toBe(false);
+    expect(el().querySelector('[data-test="geststock-availability"]')).toBeNull();
+  });
+
+  it('enregistrement d’un produit à disponibilité GestStock : stock et inStock non envoyés', () => {
+    create({ mode: 'edit', product: geststockProduct({ stock: 12, inStock: true, availabilityAt: new Date().toISOString() }), category: category() });
+    fixture.componentInstance.onSubmit();
+    const result = closed[0] as Partial<Product>;
+    expect(result.stock).toBeUndefined();
+    expect(result.inStock).toBeUndefined();
+    expect(result.price).toBe(500);
+  });
+
   it('bouton Appliquer appelle POST accept-external-price', async () => {
     create({
       mode: 'edit',
