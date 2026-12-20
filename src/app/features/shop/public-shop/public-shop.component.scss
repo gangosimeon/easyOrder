@@ -1269,10 +1269,11 @@ $skel-gradient: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
   color: #4b5563;
   line-height: 1.75;
   flex: 1;
+  /* Conserve les sauts de ligne saisis (le message est rendu en texte, plus en HTML avec <br>) */
+  white-space: pre-line;
 }
 
-/* Les liens injectés via [innerHTML] doivent passer l'encapsulation */
-::ng-deep .ann-modal-message .ann-link {
+.ann-modal-message .ann-link {
   color: var(--ann-color, #008060);
   font-weight: 600;
   word-break: break-all;

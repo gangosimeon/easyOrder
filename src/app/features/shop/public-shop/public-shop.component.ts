@@ -5,7 +5,6 @@ import {
 } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SeoService } from '../../../core/services/seo.service';
@@ -24,6 +23,7 @@ import { VisitorService } from '../../../core/services/visitor.service';
 import { environment } from '../../../../environments/environment';
 import { cloudinaryThumb } from '../../../core/utils/cloudinary.util';
 import { productShareUrl, shareLink, shopShareUrl } from '../../../core/utils/share-url.util';
+import { splitLinks } from '../../../core/utils/linkify.util';
 registerLocaleData(localeFr);
 
 @Component({
@@ -43,7 +43,6 @@ registerLocaleData(localeFr);
 export class PublicShopComponent implements OnInit, AfterViewInit, OnDestroy {
   private route        = inject(ActivatedRoute);
   private router       = inject(Router);
-  private sanitizer    = inject(DomSanitizer);
   private el           = inject(ElementRef);
   private renderer     = inject(Renderer2);
   private shopService  = inject(PublicShopService);
@@ -466,18 +465,8 @@ export class PublicShopComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  /** Transforme les URLs en liens cliquables et préserve les sauts de ligne. */
-  renderAnnMessage(text: string): SafeHtml {
-    const escaped = text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-    const linked = escaped.replace(
-      /(https?:\/\/[^\s]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer" class="ann-link">$1</a>'
-    );
-    return this.sanitizer.bypassSecurityTrustHtml(linked.replace(/\n/g, '<br>'));
-  }
+  /** Message de l'annonce ouverte, découpé en texte / liens (rendu par le template, jamais en HTML brut). */
+  readonly selectedAnnSegments = computed(() => splitLinks(this.selectedAnn()?.message));
 
   isUrl(value: string): boolean {
     return !!value && (value.startsWith('http') || value.startsWith('data:'));

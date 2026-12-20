@@ -311,7 +311,7 @@
               <span class="ann-modal-emoji">{{ selectedAnn()!.emoji }}</span>
             </div>
             <h2 class="ann-modal-titre">{{ selectedAnn()!.titre }}</h2>
-            <div class="ann-modal-message" [innerHTML]="renderAnnMessage(selectedAnn()!.message)"></div>
+            <div class="ann-modal-message">@for (seg of selectedAnnSegments(); track $index) {@if (seg.url) {<a class="ann-link" [href]="seg.url" target="_blank" rel="noopener noreferrer">{{ seg.text }}</a>} @else {<span>{{ seg.text }}</span>}}</div>
             @if (selectedAnn()!.dateFin) {
               <div class="ann-modal-date">
                 <mat-icon>event</mat-icon>
