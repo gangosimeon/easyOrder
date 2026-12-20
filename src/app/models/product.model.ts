@@ -24,6 +24,35 @@ export interface Product {
    * Présent : `stock` et `inStock` viennent de GestStock et ne sont pas modifiables.
    */
   availabilityAt?: string | Date | null;
+  /**
+   * Prix de la liaison GestStock (lot 3, G22 ; D2) ; présent : le prix vendable est celui validé dans GestStock, il ne
+   * se modifie pas ici mais par une proposition de prix.
+   */
+  channelPrice?: ChannelPrice | null;
+}
+
+export interface ChannelPrice {
+  approvedPrice: number | null;
+  approvedVersion: number | null;
+  approvedAt: string | Date | null;
+  currency: string | null;
+  referencePrice: number;
+  referenceVersion: number;
+  referenceChangedSinceApproval: boolean;
+  pending: {
+    proposalId: string;
+    price: number;
+    status: 'PROPOSED' | 'REJECTED' | 'SUPERSEDED' | 'WITHDRAWN';
+    rejectionReason: string | null;
+  } | null;
+  syncedAt: string | Date;
+}
+
+/** Réponse des routes de prix GestStock : prix affiché et prix de la liaison. */
+export interface ProductPrice {
+  productId: string;
+  price: number;
+  channelPrice: ChannelPrice | null;
 }
 
 export const PRODUCT_UNITS = [

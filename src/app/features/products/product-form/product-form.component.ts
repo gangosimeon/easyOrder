@@ -1,6 +1,6 @@
 import { Component, ElementRef, Inject, OnInit, ViewChild, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule }           from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule }     from '@angular/material/form-field';
 import { MatInputModule }         from '@angular/material/input';
@@ -10,7 +10,7 @@ import { MatSelectModule }        from '@angular/material/select';
 import { MatSlideToggleModule }   from '@angular/material/slide-toggle';
 import { MatRippleModule }        from '@angular/material/core';
 import { MatTooltipModule }       from '@angular/material/tooltip';
-import { Product, PRODUCT_UNITS, PRODUCT_EMOJIS } from '../../../models/product.model';
+import { ChannelPrice, Product, ProductPrice, PRODUCT_UNITS, PRODUCT_EMOJIS } from '../../../models/product.model';
 import { Category }               from '../../../models/category.model';
 import { UploadService }          from '../../../core/services/upload.service';
 import { GeststockSyncService }   from '../../../core/services/geststock-sync.service';
@@ -60,7 +60,8 @@ export class ProductFormComponent implements OnInit {
   /** Un prix de reference GestStock different du prix actuel est disponible. */
   readonly hasPriceSuggestion = computed(() => {
     const p = this.data.product;
-    if (!p || !this.isGeststock()) return false;
+    // Prix validé dans GestStock : le prix de référence se propose (panneau des prix), il ne s'applique pas.
+    if (!p || !this.isGeststock() || p.channelPrice) return false;
     return p.externalPrice !== undefined && p.externalPrice !== p.price;
   });
 
@@ -81,13 +82,30 @@ export class ProductFormComponent implements OnInit {
     return at !== null && Date.now() - at.getTime() > AVAILABILITY_STALE_MS;
   });
 
+  /**
+   * Prix de la liaison GestStock (lot 3, G22 ; D2), mis à jour par les propositions et retraits faits ici. Présent :
+   * le prix vendable est celui validé dans GestStock (prix et promotion non modifiables dans ce formulaire).
+   */
+  readonly channelPrice = signal<ChannelPrice | null>(this.data.product?.channelPrice ?? null);
+  readonly priceFromGeststock = computed(() => this.isGeststock() && this.channelPrice() !== null);
+  readonly displayedPrice = signal<number | null>(this.data.product?.price ?? null);
+
+  /** Prix à proposer, prérempli avec le prix de référence GestStock. */
+  readonly proposedPrice = new FormControl<number | null>(this.data.product?.channelPrice?.referencePrice ?? null, [
+    Validators.required, Validators.min(0.01),
+  ]);
+  readonly priceBusy = signal(false);
+  readonly priceError = signal<string | null>(null);
+  /** Clé d'idempotence de la proposition en cours : réutilisée tant que le prix proposé ne change pas (nouvel essai). */
+  private proposal: { price: number; key: string } | null = null;
+
   imageMode      = signal<'emoji' | 'url' | 'upload'>('upload');
   selectedEmoji  = signal<string>('🛍️');
   imageUrl       = signal<string>('');
   uploadedImage  = signal<string>('');
   uploading      = signal<boolean>(false);
   uploadError    = signal<string>('');
-  hasPromo       = signal<boolean>(!!this.data.product?.promotion);
+  hasPromo       = signal<boolean>(!!this.data.product?.promotion && !this.data.product?.channelPrice);
 
   readonly promoPresets: number[] = [5, 10, 20, 30, 50];
   /** Bouton de réduction actuellement mis en avant ('other' = pourcentage saisi manuellement). */
@@ -149,6 +167,12 @@ export class ProductFormComponent implements OnInit {
     if (this.availabilityAt()) {
       this.form.get('stock')?.disable();
       this.form.get('inStock')?.disable();
+    }
+    // Prix validé dans GestStock (lot 3, D2) : le prix se change par une proposition ; champs non envoyés.
+    if (this.priceFromGeststock()) {
+      this.form.get('price')?.disable();
+      this.form.get('promotion')?.disable();
+      this.form.get('finalPrice')?.disable();
     }
 
     // Le prix normal change → le prix final est recalculé à partir de la
@@ -271,11 +295,14 @@ export class ProductFormComponent implements OnInit {
         : this.imageMode() === 'upload'
           ? this.uploadedImage()
           : this.selectedEmoji();
-      const result: Partial<Product> = {
-        name:          v.name,
+      const prices: Partial<Product> = this.priceFromGeststock() ? {} : {
         price:         this.hasPromo() ? this.discountedPrice() : +v.price,
         originalPrice: this.hasPromo() ? +v.price : undefined,
         promotion:     this.hasPromo() ? +v.promotion : undefined,
+      };
+      const result: Partial<Product> = {
+        name:          v.name,
+        ...prices,
         image,
         unit:          v.unit,
         stock:         v.stock ? +v.stock : undefined,
@@ -288,6 +315,53 @@ export class ProductFormComponent implements OnInit {
   }
 
   onCancel(): void { this.dialogRef.close(null); }
+
+  /** Propose le prix saisi à GestStock (vendable une fois validé dans GestStock). */
+  proposePrice(): void {
+    const id = this.data.product?.id;
+    const price = Number(this.proposedPrice.value);
+    if (!id || this.priceBusy() || this.proposedPrice.invalid || !(price > 0)) return;
+    if (!this.proposal || this.proposal.price !== price) {
+      this.proposal = { price, key: `jcmb-ui-${crypto.randomUUID()}` };
+    }
+    this.priceBusy.set(true);
+    this.priceError.set(null);
+    this.syncService.proposePrice(id, price, this.proposal.key).subscribe({
+      next: (result) => {
+        this.proposal = null;
+        this.applyPriceResult(result);
+      },
+      error: (err) => this.priceFailed(err, 'La proposition n’a pas pu être envoyée. Réessayez.'),
+    });
+  }
+
+  /** Retire la proposition de prix en attente. */
+  withdrawPrice(): void {
+    const id = this.data.product?.id;
+    if (!id || this.priceBusy()) return;
+    this.priceBusy.set(true);
+    this.priceError.set(null);
+    this.syncService.withdrawPriceProposal(id).subscribe({
+      next: (result) => this.applyPriceResult(result),
+      error: (err) => this.priceFailed(err, 'Le retrait n’a pas pu être effectué. Réessayez.'),
+    });
+  }
+
+  private applyPriceResult(result: ProductPrice): void {
+    this.priceBusy.set(false);
+    this.channelPrice.set(result.channelPrice);
+    this.displayedPrice.set(result.price);
+    this.form.get('price')?.setValue(result.price, { emitEvent: false });
+    if (this.data.product) {
+      this.data.product = { ...this.data.product, price: result.price, channelPrice: result.channelPrice };
+    }
+  }
+
+  private priceFailed(err: unknown, fallback: string): void {
+    this.priceBusy.set(false);
+    const message = (err as { error?: { message?: unknown } })?.error?.message;
+    this.priceError.set(typeof message === 'string' && message ? message : fallback);
+  }
 
   acceptExternalPrice(): void {
     const id = this.data.product?.id;

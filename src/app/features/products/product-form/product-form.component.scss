@@ -456,6 +456,49 @@
   }
 }
 
+.geststock-price-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f1f8e9;
+  color: #33691e;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+
+    &.warn { color: #795548; }
+    mat-icon { font-size: 18px; width: 18px; height: 18px; flex-shrink: 0; }
+  }
+
+  .apply-price-btn {
+    margin-left: auto;
+    font-size: 0.82rem;
+    height: 30px;
+    line-height: 28px;
+    padding: 0 10px;
+  }
+
+  .propose-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    mat-form-field { flex: 1; }
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #616161;
+  }
+}
+
 .geststock-price-error {
   color: #b71c1c;
   font-size: 0.85rem;

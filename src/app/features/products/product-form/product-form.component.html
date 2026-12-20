@@ -144,14 +144,69 @@
       }
     }
 
-    <!-- Promo toggle -->
-    <div class="promo-toggle">
-      <div class="toggle-label">
-        <mat-icon>local_offer</mat-icon>
-        <span>Appliquer une promotion</span>
+    @if (priceFromGeststock()) {
+      @let cp = channelPrice()!;
+      <div class="geststock-price-panel" data-test="geststock-price">
+        @if (cp.approvedPrice !== null) {
+          <p class="line">
+            <mat-icon>verified</mat-icon>
+            <span>Prix validé par GestStock : <strong>{{ fmt(cp.approvedPrice) }}</strong></span>
+          </p>
+        } @else {
+          <p class="line warn">
+            <mat-icon>hourglass_empty</mat-icon>
+            <span>Aucun prix validé par GestStock : ce produit n’est pas commandable en ligne.</span>
+          </p>
+        }
+        @if (cp.referenceChangedSinceApproval) {
+          <p class="line warn">
+            <mat-icon>trending_flat</mat-icon>
+            <span>Le prix de référence GestStock a changé ({{ fmt(cp.referencePrice) }}) : vous pouvez proposer un nouveau prix.</span>
+          </p>
+        }
+        @if (cp.pending; as pending) {
+          @if (pending.status === 'PROPOSED') {
+            <p class="line">
+              <mat-icon>schedule</mat-icon>
+              <span>Proposition en attente de validation : {{ fmt(pending.price) }}</span>
+              <button type="button" mat-stroked-button class="apply-price-btn" [disabled]="priceBusy()"
+                      (click)="withdrawPrice()" data-test="withdraw-price">Retirer</button>
+            </p>
+          } @else if (pending.status === 'REJECTED') {
+            <p class="line warn">
+              <mat-icon>block</mat-icon>
+              <span>Proposition refusée : {{ fmt(pending.price) }}@if (pending.rejectionReason) { — {{ pending.rejectionReason }}}</span>
+            </p>
+          }
+        }
+        <div class="propose-row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Proposer un prix</mat-label>
+            <input matInput type="number" min="0" [formControl]="proposedPrice" data-test="proposed-price" />
+            <span matSuffix class="currency-suffix">FCFA</span>
+          </mat-form-field>
+          <button type="button" mat-flat-button [disabled]="priceBusy() || proposedPrice.invalid"
+                  (click)="proposePrice()" data-test="propose-price">
+            {{ priceBusy() ? 'En cours...' : 'Proposer' }}
+          </button>
+        </div>
+        <p class="hint">Le prix se valide dans GestStock ; il ne change en boutique qu’une fois validé.</p>
+        @if (priceError()) {
+          <p class="geststock-price-error" role="alert" data-test="price-error">{{ priceError() }}</p>
+        }
       </div>
-      <mat-slide-toggle [checked]="hasPromo()" (change)="togglePromo($event.checked)" color="warn" />
-    </div>
+    }
+
+    <!-- Promo toggle : sans objet quand le prix est validé dans GestStock -->
+    @if (!priceFromGeststock()) {
+      <div class="promo-toggle" data-test="promo-toggle">
+        <div class="toggle-label">
+          <mat-icon>local_offer</mat-icon>
+          <span>Appliquer une promotion</span>
+        </div>
+        <mat-slide-toggle [checked]="hasPromo()" (change)="togglePromo($event.checked)" color="warn" />
+      </div>
+    }
 
     @if (hasPromo()) {
       <div class="promo-block">

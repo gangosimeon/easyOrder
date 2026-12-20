@@ -157,6 +157,106 @@ describe('ProductFormComponent — GestStock', () => {
     expect(result.price).toBe(500);
   });
 
+  // --- Prix validé par GestStock (lot 3, G22 ; D2) -----------------------------------------------
+
+  function channelPrice(overrides: Partial<NonNullable<Product['channelPrice']>> = {}): NonNullable<Product['channelPrice']> {
+    return {
+      approvedPrice: 650, approvedVersion: 2, approvedAt: '2026-12-01T09:00:00Z', currency: 'XOF',
+      referencePrice: 600, referenceVersion: 4, referenceChangedSinceApproval: false, pending: null,
+      syncedAt: '2026-12-20T10:00:00Z',
+      ...overrides,
+    };
+  }
+
+  const PRICE_API = `${environment.apiUrl}/integrations/geststock/products/p1/price`;
+
+  it('prix validé par GestStock : prix et promotion non modifiables, prix validé affiché, pas d’avis « Appliquer »', () => {
+    create({ mode: 'edit', product: geststockProduct({ price: 650, externalPrice: 600, channelPrice: channelPrice() }), category: category() });
+    const comp = fixture.componentInstance;
+    expect(comp.form.get('price')?.disabled).toBe(true);
+    const panel = el().querySelector('[data-test="geststock-price"]');
+    expect(panel?.textContent).toContain('Prix validé par GestStock');
+    expect(panel?.textContent).toContain('650');
+    expect(el().querySelector('[data-test="price-suggestion"]')).toBeNull();
+    expect(el().querySelector('[data-test="promo-toggle"]')).toBeNull();
+  });
+
+  it('produit ordinaire : option promotion présente, pas de panneau de prix GestStock', () => {
+    create({ mode: 'edit', product: { id: 'p2', categoryId: 'cat1', name: 'Lait', price: 300, image: '', createdAt: new Date(), inStock: true }, category: category() });
+    expect(el().querySelector('[data-test="promo-toggle"]')).not.toBeNull();
+    expect(el().querySelector('[data-test="geststock-price"]')).toBeNull();
+    expect(fixture.componentInstance.form.get('price')?.disabled).toBe(false);
+  });
+
+  it('aucun prix validé : produit signalé non commandable en ligne', () => {
+    create({ mode: 'edit', product: geststockProduct({ channelPrice: channelPrice({ approvedPrice: null, approvedVersion: null, approvedAt: null, currency: null }) }), category: category() });
+    expect(el().querySelector('[data-test="geststock-price"]')?.textContent).toContain('Aucun prix validé');
+  });
+
+  it('proposition en attente, refusée, et prix de référence modifié : signalés', () => {
+    create({ mode: 'edit', product: geststockProduct({ channelPrice: channelPrice({
+      referenceChangedSinceApproval: true,
+      pending: { proposalId: 'pr1', price: 700, status: 'REJECTED', rejectionReason: 'Marge trop faible' },
+    }) }), category: category() });
+    const panel = el().querySelector('[data-test="geststock-price"]')?.textContent ?? '';
+    expect(panel).toContain('Proposition refusée');
+    expect(panel).toContain('Marge trop faible');
+    expect(panel).toContain('prix de référence GestStock a changé');
+  });
+
+  it('proposer un prix : POST avec Idempotency-Key, panneau mis à jour avec la réponse', async () => {
+    create({ mode: 'edit', product: geststockProduct({ price: 650, channelPrice: channelPrice() }), category: category() });
+    await settle();
+    const comp = fixture.componentInstance;
+    comp.proposedPrice.setValue(720);
+    el().querySelector<HTMLButtonElement>('[data-test="propose-price"]')!.click();
+    await settle();
+
+    const req = http.expectOne(PRICE_API);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ price: 720 });
+    expect(req.request.headers.get('Idempotency-Key')).toMatch(/^[A-Za-z0-9._:-]{8,100}$/);
+    req.flush({ productId: 'p1', price: 650, channelPrice: channelPrice({ pending: { proposalId: 'pr2', price: 720, status: 'PROPOSED', rejectionReason: null } }) });
+    await settle();
+
+    expect(el().querySelector('[data-test="geststock-price"]')?.textContent).toContain('Proposition en attente');
+    expect(el().querySelector('[data-test="withdraw-price"]')).not.toBeNull();
+  });
+
+  it('proposition refusée par le backend : message affiché', async () => {
+    create({ mode: 'edit', product: geststockProduct({ channelPrice: channelPrice() }), category: category() });
+    await settle();
+    fixture.componentInstance.proposedPrice.setValue(720);
+    fixture.componentInstance.proposePrice();
+    http.expectOne(PRICE_API).flush(
+      { success: false, code: 'REFERENCE_PRICE_CHANGED', message: 'Le prix de référence vient de changer dans GestStock.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await settle();
+    expect(el().querySelector('[data-test="price-error"]')?.textContent).toContain('Le prix de référence vient de changer');
+  });
+
+  it('retirer la proposition en attente : DELETE puis panneau mis à jour', async () => {
+    create({ mode: 'edit', product: geststockProduct({ channelPrice: channelPrice({ pending: { proposalId: 'pr1', price: 700, status: 'PROPOSED', rejectionReason: null } }) }), category: category() });
+    await settle();
+    el().querySelector<HTMLButtonElement>('[data-test="withdraw-price"]')!.click();
+    const req = http.expectOne(PRICE_API);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ productId: 'p1', price: 650, channelPrice: channelPrice({ pending: { proposalId: 'pr1', price: 700, status: 'WITHDRAWN', rejectionReason: null } }) });
+    await settle();
+    expect(el().querySelector('[data-test="withdraw-price"]')).toBeNull();
+  });
+
+  it('enregistrement d’un produit au prix GestStock : prix, prix barré et promotion non envoyés', () => {
+    create({ mode: 'edit', product: geststockProduct({ price: 650, channelPrice: channelPrice() }), category: category() });
+    fixture.componentInstance.onSubmit();
+    const result = closed[0] as Partial<Product>;
+    expect(result).not.toHaveProperty('price');
+    expect(result).not.toHaveProperty('originalPrice');
+    expect(result).not.toHaveProperty('promotion');
+    expect(result.description).toBe('');
+  });
+
   it('bouton Appliquer appelle POST accept-external-price', async () => {
     create({
       mode: 'edit',
