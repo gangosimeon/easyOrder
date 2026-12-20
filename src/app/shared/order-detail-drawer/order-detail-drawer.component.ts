@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRippleModule } from '@angular/material/core';
 import { Order } from '../../core/services/orders-api.service';
+import { GeststockOrderNotice, geststockOrderNotice } from '../../core/utils/geststock-order.util';
 
 @Component({
   selector: 'app-order-detail-drawer',
@@ -71,6 +72,10 @@ export class OrderDetailDrawerComponent {
   nextImage(e: MouseEvent): void {
     e.stopPropagation();
     if (this.zoomedIndex < this.zoomedImages.length - 1) this.zoomedIndex++;
+  }
+
+  get geststockNotice(): GeststockOrderNotice | null {
+    return geststockOrderNotice(this.order?.geststock);
   }
 
   get displayOrderId(): string {

@@ -71,6 +71,14 @@
               </span>
             </div>
 
+            <!-- GestStock -->
+            @if (geststockNotice; as notice) {
+              <p class="od-note od-geststock" [class]="notice.tone" data-test="geststock-order">
+                <mat-icon>inventory_2</mat-icon>
+                {{ notice.label }}
+              </p>
+            }
+
             <!-- Réception -->
             @if (order.deliveryMode === 'delivery') {
               <p class="od-note">

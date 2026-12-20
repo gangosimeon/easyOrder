@@ -494,6 +494,15 @@
   mat-icon { font-size: 16px; width: 16px; height: 16px; color: #6b7280; flex-shrink: 0; }
 }
 
+/* ---------- État GestStock ---------- */
+.od-geststock {
+  display: flex;
+  &.info    { background: #eff6ff; color: #1d4ed8; mat-icon { color: #1d4ed8; } }
+  &.success { background: #ecfdf5; color: #047857; mat-icon { color: #047857; } }
+  &.warning { background: #fffbeb; color: #b45309; mat-icon { color: #b45309; } }
+  &.danger  { background: #fef2f2; color: #b91c1c; mat-icon { color: #b91c1c; } }
+}
+
 /* ---------- Total ---------- */
 .od-total-row {
   display: flex;

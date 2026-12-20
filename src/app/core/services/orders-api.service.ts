@@ -27,8 +27,21 @@ export interface Order {
   note?: string;
   deliveryMode?: 'delivery' | 'pickup';   // absent sur les anciennes commandes
   deliveryAddress?: string;
+  /** Présent seulement si la boutique est liée à GestStock et la commande contient ses produits. */
+  geststock?: OrderGeststock | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Transmission de la commande à GestStock (tenue par le worker de synchronisation). */
+export interface OrderGeststock {
+  transmission: 'TO_SEND' | 'SENT' | 'FAILED' | 'ABANDONED';
+  /** Statut lu dans GestStock : RESERVED, REJECTED_STOCK, CANCELLED, EXPIRED, CONVERTED, NOT_FOUND… */
+  status: string | null;
+  reason: string | null;
+  lastError: string | null;
+  reservationExpiresAt: string | null;
+  cancelRequested: boolean;
 }
 
 export interface OrderFilters {
