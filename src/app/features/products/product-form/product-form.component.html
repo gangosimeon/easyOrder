@@ -95,6 +95,37 @@
       </div>
     }
 
+    @if (canMatch()) {
+      <div class="geststock-match-panel">
+        <span>Ce produit existe aussi dans GestStock ?</span>
+        <button mat-stroked-button type="button" data-test="geststock-match" (click)="openMatch()">
+          <mat-icon>link</mat-icon> Associer à un produit GestStock
+        </button>
+      </div>
+    }
+
+    @if (isMatched()) {
+      <div class="geststock-match-panel">
+        @if (!detachConfirm()) {
+          <span>Associé à un produit GestStock par vous.</span>
+          <button mat-stroked-button type="button" data-test="detach-geststock" (click)="detachConfirm.set(true)">
+            <mat-icon>link_off</mat-icon> Détacher de GestStock
+          </button>
+        } @else {
+          <span>Le produit redeviendra indépendant : plus de mise à jour depuis GestStock, prix et stock gérés ici.</span>
+          <div class="match-actions">
+            <button mat-stroked-button type="button" (click)="detachConfirm.set(false)">Annuler</button>
+            <button mat-flat-button color="warn" type="button" data-test="confirm-detach" [disabled]="matchBusy()" (click)="detach()">
+              Confirmer le détachement
+            </button>
+          </div>
+        }
+        @if (matchError()) {
+          <p class="match-error" role="alert">{{ matchError() }}</p>
+        }
+      </div>
+    }
+
     <mat-form-field appearance="outline">
       <mat-label>Nom du produit</mat-label>
       <input matInput formControlName="name" placeholder="Ex: Chaussures Nike Air Max" [readonly]="isGeststock()" />

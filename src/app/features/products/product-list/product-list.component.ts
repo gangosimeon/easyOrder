@@ -16,7 +16,7 @@ import { Category }              from '../../../models/category.model';
 import { ProductService }        from '../../../core/services/product.service';
 import { CategoryService }       from '../../../core/services/category.service';
 import { AuthService }           from '../../../core/services/auth.service';
-import { ProductFormComponent, ProductFormData } from '../product-form/product-form.component';
+import { PRODUCT_RELINKED, ProductFormComponent, ProductFormData } from '../product-form/product-form.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { ProductDetailModalComponent } from '../../../shared/product-detail-modal/product-detail-modal.component';
 import { productShareUrl, shareLink } from '../../../core/utils/share-url.util';
@@ -149,6 +149,11 @@ export class ProductListComponent implements OnInit {
       data: { mode: 'edit', product, category } satisfies ProductFormData,
     }).afterClosed().subscribe(result => {
       if (!result) return;
+      if (result === PRODUCT_RELINKED) {
+        this.productService.reload();
+        this.snack('✅ Produit mis à jour');
+        return;
+      }
       this.dialog.open<ConfirmDialogComponent, ConfirmDialogData, boolean>(
         ConfirmDialogComponent,
         { data: { title: 'Modifier le produit', message: `Confirmer les modifications de "${product.name}" ?`, confirmLabel: 'Confirmer', icon: 'save', color: '#1976d2' }, width: '380px', autoFocus: false }

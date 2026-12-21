@@ -504,3 +504,21 @@
   font-size: 0.85rem;
   margin: 0 0 4px;
 }
+
+/* Rapprochement GestStock (lot 3, J11) */
+.geststock-match-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: #f0f7ff;
+  font-size: 13px;
+  color: #1e3a8a;
+
+  .match-actions { display: flex; gap: 8px; }
+  .match-error { width: 100%; margin: 4px 0 0; color: #b71c1c; }
+}

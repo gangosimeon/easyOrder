@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Product, ProductPrice } from '../../models/product.model';
+import { ChannelPrice, Product, ProductPrice } from '../../models/product.model';
 
 export interface GeststockCategory {
   id: string;
@@ -12,6 +12,31 @@ export interface GeststockCategory {
 export interface UnmatchedCategories {
   geststockCategories: GeststockCategory[];
   localCategories: GeststockCategory[];
+}
+
+/** Produit GestStock proposé au rapprochement (lot 3, J11). */
+export interface MatchCandidate {
+  id: string;
+  sku: string;
+  name: string;
+  description: string | null;
+  categoryId: string;
+  unit: string;
+  referencePrice: number;
+  version: number;
+  /** Catégorie synchronisée correspondante ; `null` : pas encore dans la boutique. */
+  categoryName: string | null;
+  /** Produit de la boutique déjà associé à ce produit GestStock. */
+  matchedProduct: { id: string; name: string } | null;
+}
+
+/** Produit après association ou détachement. */
+export interface MatchedProduct {
+  productId: string;
+  name: string;
+  price: number;
+  external: Product['external'] | null;
+  channelPrice: ChannelPrice | null;
 }
 
 /**
@@ -52,6 +77,21 @@ export class GeststockSyncService {
     return this.http.post<ProductPrice>(`${this.base}/products/${productId}/price`, { price }, {
       headers: { 'Idempotency-Key': idempotencyKey },
     });
+  }
+
+  /** Produits GestStock dont le nom ou la référence contient `q` (2 à 100 caractères). */
+  searchProductsToMatch(q: string): Observable<{ items: MatchCandidate[] }> {
+    return this.http.get<{ items: MatchCandidate[] }>(`${this.base}/products/search`, { params: new HttpParams().set('q', q) });
+  }
+
+  /** Associe un produit de la boutique au produit GestStock trouvé par la recherche `q`. */
+  matchProduct(productId: string, geststockProductId: string, q: string): Observable<MatchedProduct> {
+    return this.http.post<MatchedProduct>(`${this.base}/products/${productId}/match`, { geststockProductId, q });
+  }
+
+  /** Rend indépendant un produit associé par rapprochement. */
+  detachProduct(productId: string): Observable<MatchedProduct> {
+    return this.http.delete<MatchedProduct>(`${this.base}/products/${productId}/match`);
   }
 
   /** Retire la proposition de prix encore en attente. */

@@ -1,7 +1,8 @@
 import { Component, ElementRef, Inject, OnInit, ViewChild, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule }           from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
+import { catchError, of } from 'rxjs';
 import { MatFormFieldModule }     from '@angular/material/form-field';
 import { MatInputModule }         from '@angular/material/input';
 import { MatButtonModule }        from '@angular/material/button';
@@ -13,10 +14,18 @@ import { MatTooltipModule }       from '@angular/material/tooltip';
 import { ChannelPrice, Product, ProductPrice, PRODUCT_UNITS, PRODUCT_EMOJIS } from '../../../models/product.model';
 import { Category }               from '../../../models/category.model';
 import { UploadService }          from '../../../core/services/upload.service';
-import { GeststockSyncService }   from '../../../core/services/geststock-sync.service';
+import { GeststockSyncService, MatchedProduct } from '../../../core/services/geststock-sync.service';
+import { GeststockLinkService }   from '../../../core/services/geststock-link.service';
+import { GeststockMatchProductData, GeststockMatchProductDialogComponent } from '../../integrations/geststock/geststock-match-product-dialog.component';
 
 /** Au-delà, une disponibilité GestStock est affichée « à confirmer » (plan, lot 4 : seuil de 15 min). */
 export const AVAILABILITY_STALE_MS = 15 * 60_000;
+
+/**
+ * Valeur de fermeture quand le produit a été associé à GestStock ou détaché (lot 3, J11) : déjà enregistré par le
+ * serveur, la liste est à recharger et le formulaire ne doit pas être enregistré par-dessus.
+ */
+export const PRODUCT_RELINKED = 'geststock-relinked' as const;
 
 export interface ProductFormData {
   product?: Product;
@@ -53,6 +62,16 @@ export class ProductFormComponent implements OnInit {
 
   private uploadService = inject(UploadService);
   private syncService   = inject(GeststockSyncService);
+  private linkService   = inject(GeststockLinkService);
+  private dialog        = inject(MatDialog);
+
+  /** Rapprochement proposé : produit indépendant existant, boutique liée à GestStock (liaison active). */
+  readonly canMatch = signal(false);
+  /** Produit associé par le commerçant (rapprochement), détachable ; une fiche importée ne l'est pas. */
+  readonly isMatched = computed(() => !!this.data.product?.external?.matchedAt);
+  readonly detachConfirm = signal(false);
+  readonly matchBusy = signal(false);
+  readonly matchError = signal<string | null>(null);
 
   /** Le produit est synchronise par GestStock. */
   readonly isGeststock = computed(() => this.data.product?.external?.source === 'geststock');
@@ -118,6 +137,11 @@ export class ProductFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    if (this.data.mode === 'edit' && this.data.product && !this.isGeststock()) {
+      this.linkService.getLink().pipe(catchError(() => of(null)))
+        .subscribe((state) => this.canMatch.set(state?.link?.status === 'ACTIVE'));
+    }
+
     const existingImage = this.data.product?.image ?? '';
     if (existingImage.startsWith('data:image/')) {
       this.imageMode.set('upload');
@@ -315,6 +339,34 @@ export class ProductFormComponent implements OnInit {
   }
 
   onCancel(): void { this.dialogRef.close(null); }
+
+  /** Ouvre la recherche GestStock ; une association faite ferme la fiche (produit déjà enregistré). */
+  openMatch(): void {
+    const product = this.data.product;
+    if (!product) return;
+    this.dialog.open<GeststockMatchProductDialogComponent, GeststockMatchProductData, MatchedProduct>(
+      GeststockMatchProductDialogComponent,
+      { width: '560px', maxWidth: '95vw', data: { product, categoryName: this.data.category.name } },
+    ).afterClosed().subscribe((result) => {
+      if (result) this.dialogRef.close(PRODUCT_RELINKED);
+    });
+  }
+
+  /** Détache le produit de GestStock (il redevient indépendant, avec ses valeurs actuelles). */
+  detach(): void {
+    const product = this.data.product;
+    if (!product || this.matchBusy()) return;
+    this.matchBusy.set(true);
+    this.matchError.set(null);
+    this.syncService.detachProduct(product.id).subscribe({
+      next: () => this.dialogRef.close(PRODUCT_RELINKED),
+      error: (err: unknown) => {
+        this.matchBusy.set(false);
+        const message = (err as { error?: { message?: unknown } })?.error?.message;
+        this.matchError.set(typeof message === 'string' && message ? message : 'Le détachement a échoué. Réessayez.');
+      },
+    });
+  }
 
   /** Propose le prix saisi à GestStock (vendable une fois validé dans GestStock). */
   proposePrice(): void {

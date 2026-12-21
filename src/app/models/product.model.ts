@@ -18,6 +18,8 @@ export interface Product {
     source: 'geststock';
     id: string;
     version: number;
+    /** Rapprochement (J11) : produit de la boutique associé par le commerçant ; absent si importé de GestStock. */
+    matchedAt?: string;
   };
   /**
    * Calcul de la dernière disponibilité reçue de GestStock (lot 4) ; `null` ou absent : stock géré par la boutique.

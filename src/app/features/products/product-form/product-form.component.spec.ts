@@ -1,16 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { of } from 'rxjs';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { environment } from '../../../../environments/environment';
 import { Product } from '../../../models/product.model';
 import { Category } from '../../../models/category.model';
 import { UploadService } from '../../../core/services/upload.service';
-import { ProductFormComponent, ProductFormData } from './product-form.component';
+import { PRODUCT_RELINKED, ProductFormComponent, ProductFormData } from './product-form.component';
+import { GeststockMatchProductDialogComponent } from '../../integrations/geststock/geststock-match-product-dialog.component';
 
 const PRODUCTS_API = `${environment.apiUrl}/products`;
+const LINK_API = `${environment.apiUrl}/integrations/geststock/link`;
+const ACTIVE_LINK = {
+  link: { status: 'ACTIVE', companyCode: 'C', companyName: 'Optique', suspensionReason: null, revocationReason: null,
+    linkedAt: '2026-12-01T00:00:00Z', lastStateSyncAt: null, revokedAt: null },
+  refreshed: false, stale: false,
+};
 
 function category(): Category {
   return { id: 'cat1', name: 'Boissons', icon: 'local_drink', color: '#1E88E5', createdAt: new Date() };
@@ -35,9 +43,20 @@ describe('ProductFormComponent — GestStock', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<ProductFormComponent>;
   let closed: unknown[];
+  let dialogResult: unknown;
+  let opened: { component: unknown; data: unknown }[];
 
-  function create(data: ProductFormData): void {
+  /** `link` : état de la liaison renvoyé à la fiche d'un produit indépendant (aucune liaison par défaut). */
+  function create(data: ProductFormData, link: object = { link: null, refreshed: false, stale: false }): void {
     closed = [];
+    opened = [];
+    dialogResult = undefined;
+    TestBed.overrideProvider(MatDialog, { useValue: {
+      open: (component: unknown, config: { data: unknown }) => {
+        opened.push({ component, data: config.data });
+        return { afterClosed: () => of(dialogResult) };
+      },
+    } });
     TestBed.configureTestingModule({
       imports: [ProductFormComponent],
       providers: [
@@ -51,6 +70,8 @@ describe('ProductFormComponent — GestStock', () => {
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    for (const req of http.match(LINK_API)) req.flush(link);
     fixture.detectChanges();
   }
 
@@ -277,5 +298,61 @@ describe('ProductFormComponent — GestStock', () => {
 
     // Le prix doit etre mis a jour dans le formulaire
     expect(fixture.componentInstance.form.get('price')?.value).toBe(600);
+  });
+
+  // --- Rapprochement (lot 3, J11) ---------------------------------------------------------------------------
+
+  function localProduct(overrides: Partial<Product> = {}): Product {
+    return { id: 'p2', categoryId: 'cat1', name: 'Lait', price: 300, image: '', createdAt: new Date(), inStock: true, ...overrides };
+  }
+
+  it('produit indépendant, liaison active : « Associer à un produit GestStock » ouvre la recherche', () => {
+    create({ mode: 'edit', product: localProduct(), category: category() }, ACTIVE_LINK);
+    const btn = el().querySelector<HTMLButtonElement>('[data-test="geststock-match"]');
+    expect(btn).not.toBeNull();
+    btn!.click();
+    expect(opened).toHaveLength(1);
+    expect(opened[0].component).toBe(GeststockMatchProductDialogComponent);
+    expect(opened[0].data).toMatchObject({ product: { id: 'p2', name: 'Lait' }, categoryName: 'Boissons' });
+    expect(closed).toEqual([]);
+  });
+
+  it('association faite → fiche fermée en signalant le changement (pas d’enregistrement du formulaire)', () => {
+    create({ mode: 'edit', product: localProduct(), category: category() }, ACTIVE_LINK);
+    dialogResult = { productId: 'p2', name: 'Lait entier', price: 350, external: null, channelPrice: null };
+    el().querySelector<HTMLButtonElement>('[data-test="geststock-match"]')!.click();
+    expect(closed).toEqual([PRODUCT_RELINKED]);
+  });
+
+  it('pas de rapprochement sans liaison active, pour un nouveau produit, ni pour un produit GestStock', () => {
+    create({ mode: 'edit', product: localProduct(), category: category() });
+    expect(el().querySelector('[data-test="geststock-match"]')).toBeNull();
+    TestBed.resetTestingModule();
+    create({ mode: 'edit', product: localProduct(), category: category() }, { ...ACTIVE_LINK, link: { ...ACTIVE_LINK.link, status: 'SUSPENDED' } });
+    expect(el().querySelector('[data-test="geststock-match"]')).toBeNull();
+    TestBed.resetTestingModule();
+    create({ mode: 'add', category: category() }, ACTIVE_LINK);
+    expect(el().querySelector('[data-test="geststock-match"]')).toBeNull();
+    TestBed.resetTestingModule();
+    create({ mode: 'edit', product: geststockProduct(), category: category() }, ACTIVE_LINK);
+    expect(el().querySelector('[data-test="geststock-match"]')).toBeNull();
+  });
+
+  it('produit associé par rapprochement : détachement après confirmation', () => {
+    const matched = geststockProduct({ external: { source: 'geststock', id: 'gs-p1', version: 3, matchedAt: '2026-12-20T10:00:00Z' } });
+    create({ mode: 'edit', product: matched, category: category() });
+    expect(el().querySelector('[data-test="confirm-detach"]')).toBeNull();
+    el().querySelector<HTMLButtonElement>('[data-test="detach-geststock"]')!.click();
+    fixture.detectChanges();
+    el().querySelector<HTMLButtonElement>('[data-test="confirm-detach"]')!.click();
+    const req = http.expectOne(`${environment.apiUrl}/integrations/geststock/products/p1/match`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ productId: 'p1', name: 'Eau minerale', price: 500, external: null, channelPrice: null });
+    expect(closed).toEqual([PRODUCT_RELINKED]);
+  });
+
+  it('fiche importée de GestStock : pas de détachement', () => {
+    create({ mode: 'edit', product: geststockProduct(), category: category() });
+    expect(el().querySelector('[data-test="detach-geststock"]')).toBeNull();
   });
 });
