@@ -1,0 +1,2 @@
+var n=`https://www.jecreemaboutique.com`;function r(e){return`${n}/shop/${e}`}function a(e,o,t=`produit`){return`${r(e)}?p=${o}&source=${t}`}function p(e,o,t){navigator.share?navigator.share({title:e,text:o,url:t}).catch(()=>{}):window.open(`https://wa.me/?text=${encodeURIComponent(`${o}
+${t}`)}`,`_blank`)}export{p as n,r,a as t};

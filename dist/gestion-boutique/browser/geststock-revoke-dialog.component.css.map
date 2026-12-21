@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/features/integrations/geststock/geststock-revoke-dialog.component.ts"],
-  "sourcesContent": ["\n    .revoke-label { display: block; font-weight: 600; margin-top: 12px; }\n    .revoke-reason { width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; }\n    .revoke-count { margin: 4px 0 0; font-size: 0.8rem; color: #666; text-align: right; }\n    .revoke-error { margin: 4px 0 0; color: #c62828; }\n  "],
-  "mappings": ";AACI,CAAA;AAAgB,WAAA;AAAgB,eAAA;AAAkB,cAAA;;AAClD,CAAA;AAAiB,SAAA;AAAa,cAAA;AAAwB,cAAA;AAAiB,QAAA;;AACvE,CAAA;AAAgB,UAAA,IAAA,EAAA;AAAiB,aAAA;AAAmB,SAAA;AAAa,cAAA;;AACjE,CAAA;AAAgB,UAAA,IAAA,EAAA;AAAiB,SAAA;;",
-  "names": []
-}

@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/features/landing/landing.component.scss"],
-  "sourcesContent": ["$primary:       var(--primary);\n$primary-light: var(--primary-light);\n$accent:        var(--secondary);\n$text:          var(--text-primary);\n$muted:         var(--text-secondary);\n$bg:            var(--bg-card);\n$bg-soft:       var(--bg-main);\n\n:host {\n  display: block;\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;\n  color: $text;\n}\n\nmain {\n  display: block;\n}\n\n// Ancres du menu : on laisse la place à la barre de navigation fixe (60px)\nmain > [id] {\n  scroll-margin-top: calc(60px + var(--statusbar-inset, 0px));\n}\n.header-bg {\n  position: absolute; inset: 0;\n  background: linear-gradient(135deg, rgba(0,0,0,.35), rgba(0,0,0,.1));\n  pointer-events: none;\n}"],
-  "mappings": ";AAQA;AACE,WAAA;AACA;IAAA,aAAA;IAAA,kBAAA;IAAA,UAAA;IAAA,MAAA;IAAA,gBAAA;IAAA;AACA,SARc,IAAA;;AAWhB;AACE,WAAA;;AAIF,KAAA,EAAA,CAAA;AACE,qBAAA,KAAA,KAAA,EAAA,IAAA,iBAAA,EAAA;;AAEF,CAAA;AACE,YAAA;AAAoB,SAAA;AACpB;IAAA;MAAA,MAAA;MAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA,KAAA;MAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA;AACA,kBAAA;;",
-  "names": []
-}

@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/features/integrations/geststock/geststock-callback.component.ts"],
-  "sourcesContent": ["\n    .callback { max-width: 520px; margin: 48px auto; padding: 24px 16px; text-align: center; }\n    .callback-title { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 16px; }\n    .callback-text { margin: 0 0 16px; line-height: 1.5; }\n    .callback-link { font-weight: 600; }\n  "],
-  "mappings": ";AACI,CAAA;AAAY,aAAA;AAAkB,UAAA,KAAA;AAAmB,WAAA,KAAA;AAAoB,cAAA;;AACrE,CAAA;AAAkB,eAAA,IAAA;AAAkC,aAAA;AAAmB,UAAA,EAAA,EAAA;;AACvE,CAAA;AAAiB,UAAA,EAAA,EAAA;AAAkB,eAAA;;AACnC,CAAA;AAAiB,eAAA;;",
-  "names": []
-}
