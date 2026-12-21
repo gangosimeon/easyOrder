@@ -133,9 +133,15 @@
 .hex-input-wrapper {
   display: flex;
   align-items: center;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  min-height: 44px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
   padding: 0 10px;
+  transition: var(--input-transition);
+
+  &:hover { border-color: var(--input-border-hover); }
+  &:focus-within { border-color: var(--input-border-focus); box-shadow: var(--input-focus-ring); }
 
   span {
     color: #64748b;
@@ -146,6 +152,8 @@
     padding: 10px 5px;
     border: none;
     outline: none;
+    box-shadow: none;
+    background: transparent;
     font-size: 14px;
   }
 }

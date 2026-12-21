@@ -384,19 +384,26 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1.5px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: #f9fafb;
-  transition: border-color .15s;
-  &.filled, &:focus-within { border-color: var(--cover-color, var(--primary)); background: #fff; }
+  min-height: var(--input-height);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  padding: 0 12px;
+  background: var(--input-bg);
+  transition: var(--input-transition);
+  &:hover { border-color: var(--input-border-hover); }
+  /* Couleur de la boutique au focus, avec le halo discret du modèle */
+  &:focus-within {
+    border-color: var(--cover-color, var(--input-border-focus));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cover-color, var(--primary)) 14%, transparent);
+  }
+  &:focus-within .cd-input-icon { color: var(--cover-color, var(--input-border-focus)); }
 }
 
 .cd-input-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: #9ca3af;
+  color: var(--input-icon);
   flex-shrink: 0;
 }
 
@@ -405,9 +412,12 @@
   border: none;
   outline: none;
   background: transparent;
-  font-size: 14px;
+  min-width: 0;
+  padding: 12px 0;
+  font-size: 15px;
+  font-family: inherit;
   color: #111827;
-  &::placeholder { color: #9ca3af; }
+  &::placeholder { color: var(--input-placeholder); }
 }
 
 .cd-phone-error {

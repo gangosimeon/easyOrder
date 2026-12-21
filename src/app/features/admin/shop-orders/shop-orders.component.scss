@@ -71,19 +71,24 @@
   gap: 8px;
   flex: 1;
   min-width: 200px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 8px 12px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  min-height: 44px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  padding: 0 12px;
+  transition: var(--input-transition);
+
+  &:hover { border-color: var(--input-border-hover); }
 
   &:focus-within {
-    border-color: #008060;
-    box-shadow: 0 0 0 3px rgba(232, 82, 26, 0.1);
+    border-color: var(--input-border-focus);
+    box-shadow: var(--input-focus-ring);
   }
 
+  &:focus-within mat-icon { color: var(--input-border-focus); }
+
   mat-icon {
-    color: #9ca3af;
+    color: var(--input-icon);
     font-size: 18px;
     width: 18px;
     height: 18px;
@@ -99,9 +104,10 @@
   color: #111827;
   background: transparent;
   min-width: 0;
+  padding: 11px 0;
 
   &::placeholder {
-    color: #9ca3af;
+    color: var(--input-placeholder);
   }
 }
 
