@@ -1,22 +1,25 @@
-<div class="form-dialog">
+<div class="form-dialog" [style.--cat]="data.category.color">
   <!-- Header -->
-  <div class="dialog-header" [style.background]="data.category.color">
-    <div class="header-icon"><mat-icon>{{ data.category.icon }}</mat-icon></div>
+  <div class="dialog-header">
+    <div class="header-icon"><mat-icon>{{ data.mode === 'add' ? 'add_box' : 'edit' }}</mat-icon></div>
     <div class="header-text">
-      <h2>{{ data.mode === 'add' ? 'Nouveau Produit' : 'Modifier Produit' }}</h2>
-      <span class="header-sub">{{ data.category.name }}</span>
+      <h2>{{ data.mode === 'add' ? 'Nouveau produit' : 'Modifier le produit' }}</h2>
+      <span class="header-sub">
+        <span class="cat-chip"><mat-icon>{{ data.category.icon }}</mat-icon>{{ data.category.name }}</span>
+      </span>
     </div>
-    <button class="close-btn" (click)="onCancel()"><mat-icon>close</mat-icon></button>
+    <button type="button" class="close-btn" (click)="onCancel()" aria-label="Fermer"><mat-icon>close</mat-icon></button>
   </div>
 
   <!-- Image section -->
   <div class="image-section">
+    <p class="pf-section">Photo du produit</p>
     <!-- Input file caché -->
     <input #fileInputRef type="file" accept="image/*" class="hidden-input" (change)="onFileSelected($event)" />
 
     <div class="image-mode-tabs">
       <button type="button" class="mode-tab" [class.active]="imageMode() === 'emoji'" (click)="setImageMode('emoji')">
-        <mat-icon>emoji_emotions</mat-icon> Sticker
+        <mat-icon>emoji_emotions</mat-icon> Émoji
       </button>
       <button type="button" class="mode-tab" [class.active]="imageMode() === 'url'" (click)="setImageMode('url')">
         <mat-icon>link</mat-icon> URL
@@ -91,7 +94,7 @@
     @if (isGeststock()) {
       <div class="geststock-sync-badge" data-test="geststock-badge">
         <mat-icon>sync_alt</mat-icon>
-        <span>Synchronise par GestStock — nom, unite et categorie non editables</span>
+        <span>Synchronisé par GestStock — nom, unité et catégorie non modifiables</span>
       </div>
     }
 
@@ -126,12 +129,14 @@
       </div>
     }
 
+    <p class="pf-section">Informations</p>
     <mat-form-field appearance="outline">
       <mat-label>Nom du produit</mat-label>
       <input matInput formControlName="name" placeholder="Ex: Chaussures Nike Air Max" [readonly]="isGeststock()" />
       <mat-icon matSuffix>sell</mat-icon>
     </mat-form-field>
 
+    <p class="pf-section">Prix</p>
     <div class="row-2">
       <mat-form-field appearance="outline">
         <mat-label>Prix (FCFA)</mat-label>
@@ -141,12 +146,12 @@
           <mat-error>Prix requis</mat-error>
         }
         @if (form.get('price')?.hasError('min')) {
-          <mat-error>Le prix ne peut pas etre negatif</mat-error>
+          <mat-error>Le prix ne peut pas être négatif</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Unite</mat-label>
+        <mat-label>Unité</mat-label>
         <mat-select formControlName="unit">
           <mat-option [value]=""></mat-option>
           @for (unit of productUnits; track unit) {
@@ -159,7 +164,7 @@
     @if (hasPriceSuggestion()) {
       <div class="geststock-price-notice" data-test="price-suggestion">
         <mat-icon>info</mat-icon>
-        <span>Prix de reference GestStock : {{ fmt(data.product!.externalPrice!) }}</span>
+        <span>Prix de référence GestStock : {{ fmt(data.product!.externalPrice!) }}</span>
         <button
           type="button"
           mat-stroked-button
@@ -290,7 +295,8 @@
     }
 
     <!-- Disponibilité -->
-    <div class="promo-toggle">
+    <p class="pf-section">Disponibilité</p>
+    <div class="promo-toggle stock-toggle" [class.is-out]="!form.get('inStock')?.value">
       <div class="toggle-label">
         <mat-icon [style.color]="form.get('inStock')?.value ? '#2e7d32' : '#c62828'">
           {{ form.get('inStock')?.value ? 'check_circle' : 'cancel' }}
@@ -317,17 +323,18 @@
       <mat-icon matSuffix>warehouse</mat-icon>
     </mat-form-field>
 
+    <p class="pf-section">Détails</p>
     <mat-form-field appearance="outline">
       <mat-label>Description (optionnel)</mat-label>
-      <textarea matInput formControlName="description" rows="2" placeholder="Détails…"></textarea>
+      <textarea matInput formControlName="description" rows="3" placeholder="Matière, taille, couleur, conseils d'utilisation…"></textarea>
     </mat-form-field>
 
     <div class="form-actions">
       <button type="button" mat-stroked-button (click)="onCancel()" class="btn-cancel">Annuler</button>
       <button type="submit" mat-raised-button class="btn-save"
-              [disabled]="form.invalid || uploading() || isFinalPriceInvalid()" [style.background]="data.category.color">
+              [disabled]="form.invalid || uploading() || isFinalPriceInvalid()">
         <mat-icon>{{ data.mode === 'add' ? 'add_shopping_cart' : 'save' }}</mat-icon>
-        {{ data.mode === 'add' ? 'Ajouter' : 'Mettre à jour' }}
+        {{ data.mode === 'add' ? 'Ajouter le produit' : 'Enregistrer' }}
       </button>
     </div>
   </form>

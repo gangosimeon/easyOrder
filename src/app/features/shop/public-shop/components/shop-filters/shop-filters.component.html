@@ -1,0 +1,84 @@
+<div class="sf">
+  <div class="sf-head">
+    <h2 class="sf-title" id="sf-title"><mat-icon aria-hidden="true">tune</mat-icon>Filtres</h2>
+    @if (hasActiveFilters()) {
+      <button type="button" class="sf-reset" (click)="resetAll.emit()">Réinitialiser</button>
+    }
+    <button type="button" class="sf-close" (click)="closed.emit()" aria-label="Fermer les filtres">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="sf-body">
+    <!-- Catégories -->
+    @if (categories().length > 0) {
+      <fieldset class="sf-group" role="radiogroup" aria-label="Catégories">
+        <legend class="sf-legend">Catégories</legend>
+        <button type="button" class="sf-option" role="radio"
+                [attr.aria-checked]="activeCategoryId() === null"
+                [class.checked]="activeCategoryId() === null" (click)="categorySelected.emit(null)">
+          <span class="sf-radio"></span>
+          <span class="sf-option-label">Toutes</span>
+          @if (totalCount() !== null) {
+            <span class="sf-count">{{ totalCount() }}</span>
+          }
+        </button>
+        @for (cat of categories(); track cat.id) {
+          <button type="button" class="sf-option" role="radio"
+                  [attr.aria-checked]="activeCategoryId() === cat.id"
+                  [class.checked]="activeCategoryId() === cat.id" (click)="categorySelected.emit(cat.id)">
+            <span class="sf-radio"></span>
+            <span class="sf-option-label">{{ cat.name }}</span>
+            @if (categoryCounts(); as counts) {
+              <span class="sf-count">{{ counts.get(cat.id) ?? 0 }}</span>
+            }
+          </button>
+        }
+      </fieldset>
+    }
+
+    <!-- Prix -->
+    <fieldset class="sf-group">
+      <legend class="sf-legend">Prix</legend>
+      @for (range of priceRanges(); track range.id) {
+        <button type="button" class="sf-option" role="checkbox"
+                [attr.aria-checked]="selectedRangeId() === range.id"
+                [class.checked]="selectedRangeId() === range.id" (click)="toggleRange(range)">
+          <span class="sf-check"><mat-icon>check</mat-icon></span>
+          <span class="sf-option-label">{{ range.label }}</span>
+          <span class="sf-count">{{ range.count }}</span>
+        </button>
+      }
+
+      <form class="sf-custom" (submit)="$event.preventDefault(); applyCustom()">
+        <div class="sf-custom-row">
+          <label class="sf-input">
+            <span>Min</span>
+            <input type="text" inputmode="numeric" placeholder="0" aria-label="Prix minimum en FCFA"
+                   [value]="minDraft()" (input)="minDraft.set($any($event.target).value)" />
+          </label>
+          <span class="sf-dash" aria-hidden="true">–</span>
+          <label class="sf-input">
+            <span>Max</span>
+            <input type="text" inputmode="numeric" placeholder="∞" aria-label="Prix maximum en FCFA"
+                   [value]="maxDraft()" (input)="maxDraft.set($any($event.target).value)" />
+          </label>
+        </div>
+        @if (draftInvalid()) {
+          <p class="sf-error" role="alert">Le minimum doit être inférieur au maximum.</p>
+        }
+        <button type="submit" class="sf-apply" [disabled]="!canApply()">Appliquer</button>
+      </form>
+    </fieldset>
+  </div>
+
+  <!-- Pied du panneau (tablette / mobile) -->
+  <div class="sf-foot">
+    <button type="button" class="sf-foot-reset" (click)="resetAll.emit()" [disabled]="!hasActiveFilters()">
+      Réinitialiser
+    </button>
+    <button type="button" class="sf-foot-show" (click)="closed.emit()">
+      Voir {{ resultCount() }} produit{{ resultCount() > 1 ? 's' : '' }}
+    </button>
+  </div>
+</div>

@@ -4,6 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatRippleModule } from '@angular/material/core';
 import { Order } from '../../core/services/orders-api.service';
 import { GeststockOrderNotice, geststockOrderNotice } from '../../core/utils/geststock-order.util';
+import {
+  MERCHANT_STATUSES, ORDER_STATUS_META, OrderStatusMeta, orderId, orderReference, orderStatusMeta,
+} from '../../core/utils/order-status.util';
 
 @Component({
   selector: 'app-order-detail-drawer',
@@ -78,10 +81,25 @@ export class OrderDetailDrawerComponent {
     return geststockOrderNotice(this.order?.geststock);
   }
 
+  /** Référence courte : l'API renvoie l'identifiant en `_id` ou en `id`. */
   get displayOrderId(): string {
-    const id = (this.order as any)?._id;
-    if (!id) return '---';
-    return `#${id.slice(-6)}`;
+    return orderReference(this.order as { _id?: string; id?: string } | null);
+  }
+
+  get meta(): OrderStatusMeta {
+    return orderStatusMeta(this.order?.status);
+  }
+
+  get unitCount(): number {
+    return this.order?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
+  }
+
+  /** Date et heure complètes de la commande. */
+  get fullDate(): string {
+    const d = this.order ? new Date(this.order.createdAt) : null;
+    return d && !Number.isNaN(d.getTime())
+      ? d.toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+      : '';
   }
 
   close(): void {
@@ -101,13 +119,13 @@ export class OrderDetailDrawerComponent {
   openWhatsApp(): void {
     const order = this.order;
     if (!order) return;
-    const orderId = (order as any)._id || (order as any).id || '';
+    const id = orderId(order as { _id?: string; id?: string });
     const lines = order.items
       .map(i => `• *${i.productName}* ×${i.quantity} — ${this.fmtPrice(i.price * i.quantity)}`)
       .join('\n');
 
     const msg =
-      `🛒 *Commande #${orderId.slice(-6)}*\n` +
+      `🛒 *Commande #${id.slice(-6)}*\n` +
       `Client : ${order.customerName}\n` +
       `Tél : ${order.customerPhone}\n` +
       (order.deliveryMode === 'delivery' ? `Livraison : ${order.deliveryAddress}\n` : '') +
@@ -126,16 +144,11 @@ export class OrderDetailDrawerComponent {
 
   selectStatus(status: 'pending' | 'confirmed' | 'preparing' | 'delivering' | 'delivered' | 'cancelled'): void {
     if (this.order?.status === status) return;
-    const orderId = (this.order as any)?._id || (this.order as any)?.id;
-    if (!orderId) return;
-    this.statusChanged.emit({ orderId, status });
+    const id = orderId(this.order as { _id?: string; id?: string } | null);
+    if (!id) return;
+    this.statusChanged.emit({ orderId: id, status });
     this.closed.emit();
   }
 
-  readonly statuses: { value: 'pending' | 'confirmed' | 'delivered' | 'cancelled'; label: string; color: string; icon: string }[] = [
-    { value: 'pending',   label: 'En attente', color: '#f59e0b', icon: 'hourglass_empty' },
-    { value: 'confirmed', label: 'Confirmé',   color: '#10b981', icon: 'check_circle'    },
-    { value: 'delivered', label: 'Livré',      color: '#059669', icon: 'done_all'        },
-    { value: 'cancelled', label: 'Annulé',     color: '#ef4444', icon: 'cancel'          },
-  ];
+  readonly statuses = MERCHANT_STATUSES.map(value => ({ value, ...ORDER_STATUS_META[value] }));
 }

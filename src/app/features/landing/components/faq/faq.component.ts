@@ -1,6 +1,11 @@
 import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
+/** Minuscules sans accents, pour une recherche tolérante (« creer » trouve « créer »). */
+function normalize(value: string): string {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'");
+}
+
 interface FaqCategory {
   id:    string;
   label: string;
@@ -110,23 +115,40 @@ export class FaqComponent {
     },
   ];
 
-  readonly searchQuery = signal('');
-  readonly openId      = signal<string | null>(null);
+  readonly searchQuery    = signal('');
+  readonly openId         = signal<string | null>(null);
+  /** Thème sélectionné dans les pastilles ('' : tous). */
+  readonly activeCategory = signal('');
 
   readonly filteredCategories = computed(() => {
-    const q = this.searchQuery().trim().toLowerCase();
+    const q = normalize(this.searchQuery().trim());
+    const active = this.activeCategory();
     return this.categories
+      .filter(cat => !active || cat.id === active)
       .map(cat => ({
         ...cat,
         items: this.items.filter(item =>
           item.categoryId === cat.id &&
-          (!q || item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q))
+          (!q || normalize(item.question).includes(q) || normalize(item.answer).includes(q))
         ),
       }))
       .filter(cat => cat.items.length > 0);
   });
 
   readonly hasResults = computed(() => this.filteredCategories().length > 0);
+
+  readonly resultCount = computed(() =>
+    this.filteredCategories().reduce((n, cat) => n + cat.items.length, 0)
+  );
+
+  selectCategory(id: string): void {
+    this.activeCategory.set(id);
+  }
+
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.activeCategory.set('');
+  }
 
   toggle(id: string): void {
     this.openId.update(current => current === id ? null : id);

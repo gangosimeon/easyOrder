@@ -1,70 +1,82 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { MatIcon } from "@angular/material/icon";
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+
+/** Lien du pied de page : ancre de la page d'accueil, route interne ou lien externe. */
+interface FooterLink {
+  label: string;
+  anchor?: string;
+  route?: string;
+  href?: string;
+}
 
 interface FooterSection {
   title: string;
-  expanded: boolean;
-  links: { label: string; href: string }[];
+  links: FooterLink[];
 }
+
+const SUPPORT_WHATSAPP = 'https://wa.me/22665704696';
+const SUPPORT_EMAIL = 'jecreemaboutique@gmail.com';
 
 @Component({
   selector: 'app-landing-footer',
   standalone: true,
-  imports: [],
+  imports: [RouterLink, MatIconModule],
   templateUrl: './landing-footer.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './landing-footer.component.scss'
 })
 export class LandingFooterComponent {
+  private router = inject(Router);
+
   readonly currentYear = new Date().getFullYear();
 
-  sections: FooterSection[] = [
+  /** Index de la rubrique dépliée sur mobile (-1 : aucune). */
+  readonly openSection = signal(-1);
+
+  readonly sections: FooterSection[] = [
     {
-      title: 'Produit', expanded: false,
+      title: 'Plateforme',
       links: [
-        { label: 'Fonctionnalités', href: '#features' },
-        { label: 'Tarifs',          href: '#pricing'  },
-        { label: 'Guide de démarrage', href: '#how-it-works' },
-        { label: 'Mises à jour',    href: '#' },
+        { label: 'Fonctionnalités',     anchor: 'features' },
+        { label: 'Comment ça marche ?', anchor: 'how-it-works' },
+        { label: 'Pour qui ?',          anchor: 'for-who' },
+        { label: 'Questions fréquentes', anchor: 'faq' },
       ]
     },
     {
-      title: 'Ressources', expanded: false,
+      title: 'Boutiques',
       links: [
-        { label: 'Blog',          href: '#' },
-        { label: 'FAQ',           href: '#faq' },
-        { label: "Centre d'aide", href: '#' },
-        { label: 'Démos',         href: '#' },
-      ]
-    },
-    {
-      title: 'Entreprise', expanded: false,
-      links: [
-        { label: 'À propos',      href: '#' },
-        { label: 'Carrières',     href: '#' },
-        { label: 'Presse',        href: '#' },
-        { label: 'Investisseurs', href: '#' },
-      ]
-    },
-    {
-      title: 'Légal', expanded: false,
-      links: [
-        { label: "Conditions d'utilisation", href: '#' },
-        { label: 'Politique de confidentialité', href: '#' },
-        { label: 'Cookies',          href: '#' },
-        { label: 'Mentions légales', href: '#' },
+        { label: 'Découvrir les boutiques', route: '/shops' },
+        { label: 'Créer ma boutique',       route: '/register' },
+        { label: 'Se connecter',            route: '/login' },
       ]
     },
   ];
 
-  readonly socials = [
-    { label: 'Facebook',  icon: '𝐟', href: '#' },
-    { label: 'Instagram', icon: '◉', href: '#' },
-    { label: 'TikTok',    icon: '♪', href: '#' },
-    { label: 'Twitter/X', icon: '𝕏', href: '#' },
+  readonly contacts = [
+    { icon: 'chat',     label: 'WhatsApp', value: '+226 65 70 46 96', href: SUPPORT_WHATSAPP, external: true },
+    { icon: 'mail',     label: 'Email',    value: SUPPORT_EMAIL,      href: `mailto:${SUPPORT_EMAIL}`, external: false },
+    { icon: 'schedule', label: 'Horaires', value: 'Lun – Sam : 8h – 20h', href: null, external: false },
   ];
+
+  readonly whatsappUrl = SUPPORT_WHATSAPP;
 
   toggleSection(index: number): void {
-    this.sections[index].expanded = !this.sections[index].expanded;
+    this.openSection.update(current => (current === index ? -1 : index));
+  }
+
+  goToAnchor(id: string, event: Event): void {
+    event.preventDefault();
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      this.router.navigate(['/'], { fragment: id });
+    }
+  }
+
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { ShopOrdersService, Order } from '../../../core/services/shop-orders.service';
 import { OrderCardComponent } from '../../../shared/order-card/order-card.component';
 import { OrderDetailDrawerComponent } from '../../../shared/order-detail-drawer/order-detail-drawer.component';
+import { MERCHANT_STATUSES, ORDER_STATUS_META } from '../../../core/utils/order-status.util';
 
 @Component({
   selector: 'app-shop-orders',
@@ -39,6 +40,9 @@ export class ShopOrdersComponent implements OnInit {
   readonly hasMore = this.ordersService.hasMore;
   readonly totalCount = this.ordersService.totalCount;
   readonly displayCount = this.ordersService.displayCount;
+
+  /** Pastilles de filtre par statut (mêmes couleurs que les cartes). */
+  readonly statusFilters = MERCHANT_STATUSES.map(value => ({ value, ...ORDER_STATUS_META[value] }));
 
   // ── Detail drawer ────────────────────────────────────────────────────────
 

@@ -1,18 +1,21 @@
-<section class="lp-features" id="features">
+<section class="lp-features" aria-labelledby="lp-features-title">
   <div class="lp-features__container">
-    <div class="lp-features__header">
-      <span class="lp-section-label">FONCTIONNALITÉS</span>
-      <h2 class="lp-section-title">Tout ce dont tu as besoin pour vendre en ligne</h2>
+    <div class="lp-section-head">
+      <span class="lp-section-label">Fonctionnalités</span>
+      <h2 class="lp-section-title" id="lp-features-title">Tout ce dont vous avez besoin pour <em>vendre en ligne</em></h2>
+      <p class="lp-section-sub">Des outils simples, pensés pour les commerçants qui vendent depuis leur téléphone.</p>
     </div>
 
-    <div class="lp-features__grid">
+    <ul class="lp-features__grid">
       @for (f of features; track f.title) {
-        <div class="lp-features__card">
-          <mat-icon class="lp-features__icon">{{ f.icon }}</mat-icon>
-          <h3 class="lp-features__card-title">{{ f.title }}</h3>
-          <p class="lp-features__card-desc">{{ f.description }}</p>
-        </div>
+        <li class="lp-features__card">
+          <span class="lp-features__icon"><mat-icon>{{ f.icon }}</mat-icon></span>
+          <div class="lp-features__text">
+            <h3 class="lp-features__card-title">{{ f.title }}</h3>
+            <p class="lp-features__card-desc">{{ f.description }}</p>
+          </div>
+        </li>
       }
-    </div>
+    </ul>
   </div>
 </section>

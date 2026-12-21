@@ -1,18 +1,21 @@
 // Carte « GestStock » du profil : même allure que les autres cartes de la page (fond blanc, coins arrondis).
+:host { display: block; }
+
 .geststock-card {
   background: #fff;
-  border-radius: 16px;
-  padding: 20px;
-  margin-top: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid #eceef2;
+  border-radius: 18px;
+  padding: 16px;
   overflow-wrap: anywhere;
+
+  @media (min-width: 769px) { padding: 22px; }
 }
 
 .geststock-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .geststock-icon {
@@ -21,23 +24,28 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: #e8f0fe;
-  color: #1a73e8;
+  background: #eff6ff;
+  color: #2563eb;
   flex: none;
 }
 
 .geststock-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 16px;
+  font-weight: 800;
+  color: #111827;
 }
 
 .geststock-sub,
 .geststock-muted {
   margin: 4px 0;
-  color: #666;
-  font-size: 0.9rem;
+  color: #6b7280;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
+
+.geststock-sub { margin: 2px 0 0; }
 
 .geststock-facts {
   display: grid;

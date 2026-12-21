@@ -21,6 +21,11 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confi
 import { ProductDetailModalComponent } from '../../../shared/product-detail-modal/product-detail-modal.component';
 import { productShareUrl, shareLink } from '../../../core/utils/share-url.util';
 
+/** Minuscules sans accents, pour une recherche tolérante. */
+function normalize(value: string): string {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 @Component({
   selector: 'app-product-list',
   standalone: true,
@@ -70,16 +75,40 @@ export class ProductListComponent implements OnInit {
   readonly loading     = this.productService.loading;
   readonly skeletonRows = Array(8).fill(0);
 
-  // ✅ Angular 20 — computed() pour le filtrage réactif
-  readonly filteredProducts = computed(() => {
-    let result = this.allProducts();
-    const catId = this.selectedCategoryId();
-    const q     = this.searchQuery().trim().toLowerCase();
+  /** Filtre de disponibilité : tous, en stock ou en rupture. */
+  readonly stockFilter = signal<'all' | 'in' | 'out'>('all');
 
-    if (catId !== 'all') result = result.filter(p => p.categoryId === catId);
-    if (q)               result = result.filter(p => p.name.toLowerCase().includes(q));
+  /** Produits de la catégorie choisie (avant recherche et filtre de stock). */
+  private readonly categoryProducts = computed(() => {
+    const catId = this.selectedCategoryId();
+    const all = this.allProducts();
+    return catId === 'all' ? all : all.filter(p => p.categoryId === catId);
+  });
+
+  /** Compteurs affichés dans les pastilles de disponibilité. */
+  readonly stockCounts = computed(() => {
+    const list = this.categoryProducts();
+    const inStock = list.filter(p => p.inStock).length;
+    return { all: list.length, in: inStock, out: list.length - inStock };
+  });
+
+  readonly filteredProducts = computed(() => {
+    let result = this.categoryProducts();
+    const q = normalize(this.searchQuery().trim());
+    const stock = this.stockFilter();
+
+    if (stock === 'in')  result = result.filter(p => p.inStock);
+    if (stock === 'out') result = result.filter(p => !p.inStock);
+    if (q) result = result.filter(p => normalize(p.name).includes(q) || normalize(p.description ?? '').includes(q));
     return result;
   });
+
+  readonly hasActiveFilters = computed(() => !!this.searchQuery().trim() || this.stockFilter() !== 'all');
+
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.stockFilter.set('all');
+  }
 
   readonly selectedCategory = computed<Category | undefined>(() =>
     this.categories().find(c => c.id === this.selectedCategoryId())

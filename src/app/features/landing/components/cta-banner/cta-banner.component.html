@@ -1,19 +1,36 @@
-<section class="lp-cta">
-  <div class="lp-cta__container">
+<section class="lp-cta" aria-labelledby="lp-cta-title">
+  <div class="lp-cta__card">
+    <span class="lp-cta__glow lp-cta__glow--a" aria-hidden="true"></span>
+    <span class="lp-cta__glow lp-cta__glow--b" aria-hidden="true"></span>
+
     <div class="lp-cta__content">
-      <h2 class="lp-cta__title">Prêt à lancer ta boutique&nbsp;?</h2>
+      <span class="lp-cta__eyebrow">
+        <mat-icon>rocket_launch</mat-icon>
+        Démarrez aujourd'hui
+      </span>
+
+      <h2 class="lp-cta__title" id="lp-cta-title">Prêt à lancer votre boutique&nbsp;?</h2>
+
       <p class="lp-cta__sub">
-        <!-- Rejoins plus de 10&nbsp;000 vendeurs qui utilisent JeCreeMaBoutique pour vendre en ligne. -->
         Lancez votre boutique en ligne en quelques minutes et commencez à vendre partout.
         C'est simple, rapide et sans compétences techniques.
       </p>
+
+      <ul class="lp-cta__perks">
+        <li><mat-icon>check_circle</mat-icon>Création gratuite</li>
+        <li><mat-icon>check_circle</mat-icon>Prête en quelques minutes</li>
+        <li><mat-icon>check_circle</mat-icon>Aucune compétence technique</li>
+      </ul>
+
       <div class="lp-cta__actions">
         <a class="lp-cta-btn lp-cta-btn--white" routerLink="/register">
-          Créer ma boutique gratuitement →
+          Créer ma boutique gratuitement
+          <mat-icon>arrow_forward</mat-icon>
         </a>
-        <a class="lp-cta-btn lp-cta-btn--outline"  (click)="scrollTo('how-it-works')">
-          Comment ça marche ?
-        </a>
+        <button type="button" class="lp-cta-btn lp-cta-btn--ghost" (click)="scrollTo('how-it-works')">
+          <mat-icon>play_circle</mat-icon>
+          Comment ça marche&nbsp;?
+        </button>
       </div>
     </div>
   </div>

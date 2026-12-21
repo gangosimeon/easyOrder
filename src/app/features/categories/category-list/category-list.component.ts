@@ -52,6 +52,16 @@ export class CategoryListComponent {
     }))
   );
 
+  /** Nombre total de produits, toutes catégories confondues. */
+  readonly totalProducts = computed(() =>
+    this.categories().reduce((n, c) => n + this.productService.countForCategory(c.id), 0)
+  );
+
+  /** Catégories sans aucun produit (à compléter). */
+  readonly emptyCount = computed(() =>
+    this.categories().filter(c => this.productService.countForCategory(c.id) === 0).length
+  );
+
   countFor(categoryId: string): number {
     return this.productService.countForCategory(categoryId);
   }

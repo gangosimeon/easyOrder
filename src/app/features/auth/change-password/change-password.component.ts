@@ -1,11 +1,8 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -17,12 +14,9 @@ import { AuthService } from '../../../core/services/auth.service';
   selector: 'app-change-password',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
-    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    MatButtonModule,
     MatIconModule,
     MatSnackBarModule,
     MatProgressSpinnerModule,
@@ -51,6 +45,35 @@ export class ChangePasswordComponent {
     },
     { validators: this.passwordMatchValidator }
   );
+
+  /** Couleur de la boutique, pour harmoniser la page avec le reste de l'espace vendeur. */
+  readonly accent = computed(() => this.authService.company()?.coverColor || 'var(--primary)');
+
+  /** Force indicative du nouveau mot de passe : 0 (vide) à 3 (fort). */
+  strength(): number {
+    const v: string = this.newPasswordControl.value ?? '';
+    if (!v) return 0;
+    let score = 0;
+    if (v.length >= 6) score++;
+    if (v.length >= 10) score++;
+    if (/[a-zA-Z]/.test(v) && /\d/.test(v)) score++;
+    if (/[^a-zA-Z0-9]/.test(v)) score++;
+    return Math.max(1, Math.min(3, score));
+  }
+
+  strengthLabel(): string {
+    return ['', 'Faible', 'Moyen', 'Fort'][this.strength()];
+  }
+
+  hasLettersAndDigits(): boolean {
+    const v: string = this.newPasswordControl.value ?? '';
+    return /[a-zA-Z]/.test(v) && /\d/.test(v);
+  }
+
+  /** L'erreur « mismatch » est portée par le groupe : on l'affiche une fois la confirmation saisie. */
+  showMismatch(): boolean {
+    return this.form.hasError('mismatch') && !!this.confirmPasswordControl.value && this.confirmPasswordControl.touched;
+  }
 
   get currentPasswordControl() {
     return this.form.get('currentPassword')!;

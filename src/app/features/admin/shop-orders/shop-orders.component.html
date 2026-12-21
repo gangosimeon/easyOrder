@@ -1,52 +1,52 @@
 <div class="shop-orders-container">
   <!-- Header -->
   <div class="orders-header">
-    <h1 class="page-title">Mes Commandes</h1>
-    <div class="header-actions">
-      <button class="refresh-btn" (click)="manualRefresh()" matRipple>
-        <mat-icon>refresh</mat-icon>
-      </button>
-      <span class="stats">
-        {{ displayCount() }} / {{ totalCount() }} commande{{ totalCount() > 1 ? 's' : '' }}
-      </span>
+    <div>
+      <h1 class="page-title">Mes commandes</h1>
+      <p class="stats">
+        {{ displayCount() }} sur {{ totalCount() }} commande{{ totalCount() > 1 ? 's' : '' }}
+      </p>
     </div>
+    <button type="button" class="refresh-btn" [class.spinning]="loading()" (click)="manualRefresh()"
+            matRipple aria-label="Actualiser les commandes" title="Actualiser">
+      <mat-icon>refresh</mat-icon>
+    </button>
   </div>
 
-  <!-- Filters Bar -->
+  <!-- Recherche -->
   <div class="filters-bar">
-    <!-- Search -->
-    <div class="filter-item">
+    <label class="filter-item">
       <mat-icon>search</mat-icon>
       <input
-        type="text"
-        placeholder="Rechercher client, téléphone..."
+        type="search"
+        placeholder="Rechercher un client, un téléphone…"
+        aria-label="Rechercher une commande"
         [(ngModel)]="searchValue"
         (ngModelChange)="onSearchChange($event)"
         class="search-input"
       />
-    </div>
+      @if (searchValue) {
+        <button type="button" class="search-clear" (click)="onSearchChange('')" aria-label="Effacer la recherche">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </label>
+  </div>
 
-    <!-- Status Filter -->
-    <div class="filter-item">
-      <mat-icon>filter_list</mat-icon>
-      <select
-        [(ngModel)]="statusValue"
-        (ngModelChange)="onStatusChange($event)"
-        class="status-select"
-      >
-        <option value="">Tous statuts</option>
-        <option value="pending">En attente</option>
-        <option value="confirmed">Confirmé</option>
-        <option value="delivered">Livré</option>
-        <option value="cancelled">Annulé</option>
-      </select>
-    </div>
-
-    <!-- Clear Filters Button -->
-    @if (searchValue || statusValue) {
-      <button class="clear-filters-btn" (click)="clearFilters()">
-        <mat-icon>filter_list_off</mat-icon>
-        Effacer
+  <!-- Filtre par statut -->
+  <div class="status-chips" role="radiogroup" aria-label="Filtrer par statut">
+    <button type="button" class="status-chip status-chip--all" role="radio"
+            [class.active]="!statusValue" [attr.aria-checked]="!statusValue"
+            (click)="onStatusChange('')">
+      Toutes
+    </button>
+    @for (s of statusFilters; track s.value) {
+      <button type="button" class="status-chip" role="radio"
+              [class.active]="statusValue === s.value" [attr.aria-checked]="statusValue === s.value"
+              [style.--chip]="s.color" [style.--chip-soft]="s.soft"
+              (click)="onStatusChange(s.value)">
+        <span class="status-dot"></span>
+        {{ s.plural }}
       </button>
     }
   </div>

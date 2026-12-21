@@ -3,26 +3,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRippleModule } from '@angular/material/core';
 import { Order } from '../../core/services/orders-api.service';
+import { ORDER_STATUS_META, OrderStatus, orderId, orderReference } from '../../core/utils/order-status.util';
 
-export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'delivering' | 'delivered' | 'cancelled';
+export type { OrderStatus } from '../../core/utils/order-status.util';
 
-interface StatusMeta {
-  label:       string;
-  color:       string;
-  bgLight:     string;
-  icon:        string;
-  actionLabel: string;
-  next:        OrderStatus | null;
-}
-
-const STATUS_META: Record<OrderStatus, StatusMeta> = {
-  pending:    { label: 'En attente',   color: '#f59e0b', bgLight: '#fffbeb', icon: 'hourglass_empty', actionLabel: 'Confirmer',     next: 'confirmed'  },
-  confirmed:  { label: 'Confirmé',     color: '#10b981', bgLight: '#ecfdf5', icon: 'check_circle',    actionLabel: '',              next: null         },
-  preparing:  { label: 'En prépa.',    color: '#8b5cf6', bgLight: '#f5f3ff', icon: 'inventory_2',     actionLabel: 'En livraison',  next: 'delivering' },
-  delivering: { label: 'En livraison', color: '#3b82f6', bgLight: '#eff6ff', icon: 'local_shipping',  actionLabel: 'Marquer livré', next: 'delivered'  },
-  delivered:  { label: 'Livré',        color: '#059669', bgLight: '#ecfdf5', icon: 'done_all',        actionLabel: 'Livrer',        next: null         },
-  cancelled:  { label: 'Annulé',       color: '#ef4444', bgLight: '#fef2f2', icon: 'cancel',          actionLabel: 'Annuler',       next: null         },
-};
+const STATUS_META = ORDER_STATUS_META;
 
 @Component({
   selector: 'app-order-card',
@@ -56,8 +41,11 @@ export class OrderCardComponent {
   );
 
   readonly itemsPreview = computed(() =>
-    this.order().items.slice(0, 3).map(i => i.productName).join(', ')
+    this.order().items.slice(0, 3).map(i => i.quantity > 1 ? `${i.productName} ×${i.quantity}` : i.productName).join(', ')
   );
+
+  readonly reference = computed(() => orderReference(this.order() as { _id?: string; id?: string }));
+  readonly unitCount = computed(() => this.order().items.reduce((n, i) => n + i.quantity, 0));
 
   readonly nextStatus = computed(() => this.currentMeta().next);
 
@@ -100,12 +88,11 @@ export class OrderCardComponent {
   }
 
   confirmChange(): void {
-    const order   = this.order();
-    const orderId = order._id || (order as any).id;
-    const target  = this.pendingAction();
-    if (!orderId || !target) return;
+    const id     = orderId(this.order() as { _id?: string; id?: string });
+    const target = this.pendingAction();
+    if (!id || !target) return;
     this.pendingAction.set(null);
-    this.onChangeStatus.emit({ orderId, status: target });
+    this.onChangeStatus.emit({ orderId: id, status: target });
   }
 
   cancelChange(): void {

@@ -19,28 +19,44 @@
       <a class="lp-btn lp-btn--primary" routerLink="/register">Créer ma boutique</a>
     </div>
 
-    <button class="lp-nav__burger" (click)="toggleMenu()" aria-label="Menu">
-      @if (menuOpen()) {
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      } @else {
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      }
+    <button type="button" class="lp-nav__burger" [class.is-open]="menuOpen()" (click)="toggleMenu()"
+            [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+            [attr.aria-expanded]="menuOpen()" aria-controls="lp-mobile-menu">
+      <span class="lp-nav__burger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
   </div>
 
   @if (menuOpen()) {
     <div class="lp-nav__overlay" (click)="closeMenu()">
-      <div class="lp-nav__drawer" (click)="$event.stopPropagation()">
+      <div class="lp-nav__drawer" id="lp-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu principal"
+           (click)="$event.stopPropagation()">
+        <p class="lp-nav__drawer-label">Découvrir</p>
         <ul class="lp-nav__drawer-links">
-          <li><button [class.is-active]="activeTab() === 'features'"    (click)="scrollTo('features')">Fonctionnalités</button></li>
-          <li><button [class.is-active]="activeTab() === 'how-it-works'" (click)="scrollTo('how-it-works')">Comment ça marche ?</button></li>
-          <li><button [class.is-active]="activeTab() === 'for-who'"     (click)="scrollTo('for-who')">Ressources</button></li>
-          <li><button [class.is-active]="activeTab() === 'faq'"         (click)="scrollTo('faq')">FAQ</button></li>
-          <li><button [class.is-active]="activeTab() === 'shops'"       (click)="goToShops()">Boutiques</button></li>
+          @for (item of menuItems; track item.id; let i = $index) {
+            <li [style.--i]="i">
+              <button type="button" class="lp-menu-item" [class.is-active]="activeTab() === item.id"
+                      [attr.aria-current]="activeTab() === item.id ? 'true' : null"
+                      (click)="item.id === 'shops' ? goToShops() : scrollTo(item.id)">
+                <span class="lp-menu-item__icon"><mat-icon>{{ item.icon }}</mat-icon></span>
+                <span class="lp-menu-item__text">
+                  <span class="lp-menu-item__title">{{ item.label }}</span>
+                  <span class="lp-menu-item__desc">{{ item.desc }}</span>
+                </span>
+                <mat-icon class="lp-menu-item__chevron">chevron_right</mat-icon>
+              </button>
+            </li>
+          }
         </ul>
+
         <div class="lp-nav__drawer-actions">
-          <a class="lp-btn lp-btn--outline lp-btn--full" routerLink="/login" (click)="closeMenu()">Se connecter</a>
-          <a class="lp-btn lp-btn--primary lp-btn--full" routerLink="/register" (click)="closeMenu()">Créer ma boutique</a>
+          <a class="lp-btn lp-btn--primary lp-btn--full lp-btn--lg" routerLink="/register" (click)="closeMenu()">
+            <mat-icon>storefront</mat-icon>
+            Créer ma boutique
+          </a>
+          <a class="lp-btn lp-btn--ghost lp-btn--full lp-btn--lg" routerLink="/login" (click)="closeMenu()">
+            <mat-icon>login</mat-icon>
+            Se connecter
+          </a>
         </div>
       </div>
     </div>

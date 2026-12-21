@@ -1,0 +1,67 @@
+<header class="hd" [class.hd--collapsed]="sidebarCollapsed()">
+  <div class="hd-top">
+    <button type="button" class="hd-icon hd-toggle" (click)="sidebarToggled.emit()"
+            aria-controls="vs-sidebar" [attr.aria-expanded]="!sidebarCollapsed()"
+            [attr.aria-label]="sidebarCollapsed() ? 'Afficher le menu de la boutique' : 'Masquer le menu de la boutique'"
+            [title]="sidebarCollapsed() ? 'Afficher le menu' : 'Masquer le menu'">
+      <mat-icon>{{ sidebarCollapsed() ? 'menu' : 'menu_open' }}</mat-icon>
+    </button>
+
+    @if (showBack()) {
+      <button type="button" class="hd-icon hd-back" (click)="back.emit()"
+              aria-label="Toutes les boutiques" title="Toutes les boutiques">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+    }
+
+    <!-- Identité compacte (tablette et mobile, la sidebar est réduite ou masquée) -->
+    <div class="hd-brand">
+      <span class="hd-logo">
+        @if (isImageUrl(company().logo) && !logoFailed()) {
+          <img [src]="company().logo" alt="" (error)="logoFailed.set(true)" />
+        } @else {
+          <span aria-hidden="true">{{ company().logo && !isImageUrl(company().logo) ? company().logo : '🏪' }}</span>
+        }
+      </span>
+      <span class="hd-name">{{ company().name }}</span>
+    </div>
+
+    <label class="hd-search">
+      <mat-icon class="hd-search-icon" aria-hidden="true">search</mat-icon>
+      <input #searchInput type="search" class="hd-search-input" placeholder="Rechercher un produit..."
+             aria-label="Rechercher un produit" autocomplete="off" enterkeyhint="search"
+             [value]="search()" (input)="search.set($any($event.target).value)" />
+      @if (search()) {
+        <button type="button" class="hd-search-clear" (click)="clear()" aria-label="Effacer la recherche">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </label>
+
+    <div class="hd-actions">
+      <button type="button" class="hd-icon hd-share" (click)="shared.emit()"
+              aria-label="Partager la boutique" title="Partager la boutique">
+        <mat-icon>share</mat-icon>
+      </button>
+
+      @if (hasWhatsapp()) {
+        <button type="button" class="hd-btn hd-wa" (click)="contact.emit()"
+                aria-label="Contacter la boutique sur WhatsApp">
+          <app-wa-icon />
+          <span class="hd-btn-label">WhatsApp</span>
+        </button>
+      }
+
+      <button type="button" class="hd-btn hd-cart" (click)="cartOpened.emit()"
+              [attr.aria-label]="cartCount() > 0 ? 'Panier, ' + cartCount() + ' article' + (cartCount() > 1 ? 's' : '') : 'Panier vide'">
+        <span class="hd-cart-icon">
+          <mat-icon>shopping_cart</mat-icon>
+          @if (cartCount() > 0) {
+            <span class="hd-badge">{{ cartCount() }}</span>
+          }
+        </span>
+        <span class="hd-btn-label">Panier</span>
+      </button>
+    </div>
+  </div>
+</header>

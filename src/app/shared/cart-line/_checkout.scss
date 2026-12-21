@@ -1,0 +1,269 @@
+/* Styles communs du panier (tiroir desktop et page /cart) : récapitulatif, formulaire, boutons, état vide.
+   Couleur de la boutique : --ck-accent (repli vert), texte dessus : --ck-on-accent. */
+
+@mixin checkout {
+  .ck-summary {
+    padding: 16px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid #e6ece9;
+  }
+
+  .ck-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #546563;
+
+    &--save { color: #1a7f4b; font-weight: 700; }
+  }
+
+  .ck-summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px dashed #dfe7e4;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    color: #1c2b2a;
+
+    strong { font-size: 21px; font-weight: 900; color: #13221f; }
+  }
+
+  .ck-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #7a8a88;
+
+    mat-icon { font-size: 16px; width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+  }
+
+  /* Rappel compact de la commande à l'étape coordonnées */
+  .ck-recap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--ck-accent-soft);
+    color: #1c2b2a;
+    font-size: 14px;
+
+    mat-icon { color: var(--ck-accent-text); }
+    strong { font-family: var(--font-display); font-weight: 900; }
+  }
+
+  .ck-recap-text { flex: 1; min-width: 0; }
+
+  .ck-link {
+    border: none;
+    background: none;
+    padding: 4px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ck-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* ── Formulaire ── */
+  .ck-form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ck-label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #3a4a48;
+
+    small { font-weight: 500; color: #8a9896; }
+  }
+
+  .ck-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--input-height, 48px);
+    padding: 0 12px;
+    background: var(--input-bg, #fff);
+    border: 1px solid var(--input-border, #c9d6df);
+    border-radius: var(--input-radius, 8px);
+    transition: var(--input-transition, border-color .15s ease, box-shadow .15s ease);
+
+    mat-icon { color: var(--input-icon, #94a3b0); font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: #1c2b2a;
+
+      &::placeholder { color: var(--input-placeholder, #a3b1bc); }
+    }
+
+    &:hover { border-color: var(--input-border-hover, #a7bac7); }
+
+    &:focus-within {
+      border-color: var(--ck-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ck-accent) 14%, transparent);
+
+      mat-icon { color: var(--ck-accent); }
+    }
+
+    &.invalid { border-color: var(--input-border-error, #d32f2f); }
+  }
+
+  .ck-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: #c62828;
+  }
+
+  .delivery-option.active {
+    border-color: var(--ck-accent);
+    background: var(--ck-accent-soft);
+    color: var(--ck-accent-text);
+  }
+
+  .ck-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fdecec;
+    color: #8c2a2a;
+    font-size: 13.5px;
+    font-weight: 600;
+
+    mat-icon { font-size: 19px; width: 19px; height: 19px; flex-shrink: 0; }
+  }
+
+  .ck-privacy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #8a9896;
+    text-align: center;
+
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  }
+
+  /* ── Boutons ── */
+  .ck-btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter .15s ease, transform .1s ease;
+
+    mat-icon { font-size: 20px; width: 20px; height: 20px; }
+    svg { width: 21px; height: 21px; flex-shrink: 0; }
+
+    &:hover:not(:disabled) { filter: brightness(.94); }
+    &:active:not(:disabled) { transform: scale(.985); }
+    &:disabled { opacity: .7; cursor: progress; }
+    &:focus-visible { outline: 3px solid color-mix(in srgb, var(--ck-accent) 40%, transparent); outline-offset: 2px; }
+
+    &--primary { background: var(--ck-accent); color: var(--ck-on-accent); }
+    &--wa      { background: #25d366; color: #fff; box-shadow: 0 10px 22px -12px rgba(18, 140, 126, .9); }
+
+    &--ghost {
+      min-height: 46px;
+      background: #fff;
+      color: #3a4a48;
+      border: 1px solid #dfe7e4;
+      font-size: 14.5px;
+    }
+  }
+
+  .ck-btn-total {
+    margin-left: auto;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, .35);
+    white-space: nowrap;
+  }
+
+  /* ── Panier vide ── */
+  .ck-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 48px 24px;
+
+    h2, h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 900;
+      color: #1c2b2a;
+    }
+
+    p { margin: 0 0 22px; max-width: 32ch; font-size: 14px; line-height: 1.55; color: #627371; }
+
+    .ck-btn { width: auto; }
+  }
+
+  .ck-empty-icon {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: var(--ck-accent-soft);
+    color: var(--ck-accent-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon { font-size: 42px; width: 42px; height: 42px; }
+  }
+
+  .ck-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* Variables de thème à poser sur le conteneur du panier */
+@mixin checkout-theme {
+  --ck-accent: var(--cover-color, #008060);
+  --ck-accent-soft: color-mix(in srgb, var(--ck-accent) 10%, #fff);
+  --ck-on-accent: #fff;
+  --ck-accent-text: var(--ck-accent);
+}

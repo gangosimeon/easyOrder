@@ -1,12 +1,10 @@
-$primary:       var(--primary);
-$primary-light: var(--primary-light);
-$accent:        var(--secondary);
-$text:          var(--text-primary);
-$muted:         var(--text-secondary);
+@use '../../section' as sec;
+
+@include sec.section-head;
 
 .lp-forw {
-  background: var(--bg-main);
   padding: 64px 0;
+  background: var(--bg-main, #f8fafc);
 }
 
 .lp-forw__container {
@@ -15,104 +13,133 @@ $muted:         var(--text-secondary);
   padding: 0 16px;
 }
 
-.lp-forw__header {
-  text-align: center;
-  margin-bottom: 36px;
-}
-
-.lp-section-label {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  color: var(--secondary);
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-
-.lp-section-title {
-  font-size: 26px;
-  font-weight: 900;
-  color: var(--text-primary);
-  margin: 0;
-  line-height: 1.25;
-}
-
-/* Horizontal scroll on mobile */
+/* Défilement horizontal sur mobile */
 .lp-forw__scroll-track {
   overflow-x: auto;
-  padding: 8px 16px 24px;
+  padding: 6px 16px 18px;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
-  scroll-snap-type: x mandatory;
 }
 
 .lp-forw__cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   gap: 14px;
   width: max-content;
 }
 
 .lp-forw__card {
-  width: 220px;
-  background: #fff;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  padding: 24px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  scroll-snap-align: start;
+  --c: var(--primary);
+  position: relative;
+  overflow: hidden;
   flex-shrink: 0;
-  transition: box-shadow .2s, transform .2s;
+  width: 248px;
+  padding: 24px 20px 22px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #eceef2;
+  scroll-snap-align: start;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+
+  // Bandeau coloré en haut de carte
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--c);
+  }
+
+  // Lueur douce dans l'angle
+  &::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 14%, transparent), transparent 70%);
+    pointer-events: none;
+  }
 
   &:hover {
-    box-shadow: 0 8px 24px rgba(232,82,26,.1);
-    transform: translateY(-3px);
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--c) 30%, white);
+    box-shadow: 0 20px 40px -24px color-mix(in srgb, var(--c) 60%, rgba(15, 23, 42, .4));
   }
 }
 
 .lp-forw__card-avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c) 13%, white);
+  color: var(--c);
+
+  mat-icon { font-size: 26px; width: 26px; height: 26px; }
 }
 
-.lp-forw__card-icon { font-size: 26px; width: 26px; height: 26px; }
-
 .lp-forw__card-title {
-  font-size: 15px;
+  position: relative;
+  margin: 0 0 6px;
+  font-size: 16.5px;
   font-weight: 800;
-  color: var(--text-primary);
-  margin: 0;
+  color: var(--text-primary, #111827);
 }
 
 .lp-forw__card-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
+  position: relative;
   margin: 0;
+  font-size: 14px;
   line-height: 1.55;
+  color: var(--text-secondary, #6b7280);
 }
 
-/* Desktop: grid */
+.lp-forw__hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9ca3af;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+/* Ordinateur : grille */
 @media (min-width: 768px) {
-  .lp-section-title { font-size: 34px; }
+  .lp-forw { padding: 88px 0; }
 
   .lp-forw__scroll-track {
     overflow-x: visible;
-    padding: 8px 24px 8px;
+    padding: 6px 24px;
   }
 
   .lp-forw__cards {
-    max-width: 1100px;
-    margin: 0 auto;
-    width: 100%;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
   }
 
-  .lp-forw__card { width: 100%; }
+  .lp-forw__card { width: auto; padding: 28px 24px 26px; }
+  .lp-forw__hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-forw__card { transition: none; &:hover { transform: none; } }
 }

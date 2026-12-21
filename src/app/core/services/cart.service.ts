@@ -63,6 +63,7 @@ export class CartService {
       this._items.next([]);
       this._categories.set([]);
       try { localStorage.removeItem(this.CATEGORIES_KEY); } catch { /* ignore */ }
+      this._clearPreviewProducts();
     }
     this._company.set(info);
     try { localStorage.setItem(this.COMPANY_KEY, JSON.stringify(info)); } catch { /* ignore */ }
@@ -85,7 +86,7 @@ export class CartService {
     try { localStorage.removeItem(this.COMPANY_KEY); } catch { /* ignore */ }
     this._categories.set([]);
     try { localStorage.removeItem(this.CATEGORIES_KEY); } catch { /* ignore */ }
-    this._previewProducts.set([]);
+    this._clearPreviewProducts();
   }
 
   private readonly CATEGORIES_KEY = 'shop_categories';
@@ -114,11 +115,30 @@ export class CartService {
     this._selectedCategoryId.set(id);
   }
 
-  private _previewProducts = signal<PreviewProduct[]>([]);
+  private readonly PREVIEW_KEY = 'shop_preview_products';
+
+  /** Aperçu produits (bandeau mobile du panier) : conservé pour survivre à un rafraîchissement de /cart. */
+  private _previewProducts = signal<PreviewProduct[]>(this._restorePreviewProducts());
   readonly previewProducts = this._previewProducts.asReadonly();
+
+  private _restorePreviewProducts(): PreviewProduct[] {
+    try {
+      const raw = localStorage.getItem(this.PREVIEW_KEY);
+      const list = raw ? (JSON.parse(raw) as PreviewProduct[]) : [];
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
 
   setPreviewProducts(products: PreviewProduct[]): void {
     this._previewProducts.set(products);
+    try { localStorage.setItem(this.PREVIEW_KEY, JSON.stringify(products)); } catch { /* ignore */ }
+  }
+
+  private _clearPreviewProducts(): void {
+    this._previewProducts.set([]);
+    try { localStorage.removeItem(this.PREVIEW_KEY); } catch { /* ignore */ }
   }
 
   private _openProductRequest = signal<string | null>(null);

@@ -13,6 +13,7 @@ import { AnnonceService }     from '../../../core/services/annonce.service';
 import { AuthService }        from '../../../core/services/auth.service';
 import { AnnonceFormComponent, AnnonceFormData } from '../annonce-form/annonce-form.component';
 import { SeoService } from '../../../core/services/seo.service';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog.component';
 
 type FilterTab = 'toutes' | 'actives' | 'epinglees' | AnnonceType;
 
@@ -77,6 +78,18 @@ export class AnnonceListComponent implements OnInit, OnDestroy {
     { key: 'evenement' as FilterTab, label: 'Événements',icon: 'event'      },
   ];
 
+  /** Nombre d'annonces par onglet. */
+  readonly tabCounts = computed<Record<string, number>>(() => {
+    const all = this.annonces();
+    const counts: Record<string, number> = {
+      toutes: all.length,
+      actives: all.filter(a => a.active && !this.annonceService.isExpired(a)).length,
+      epinglees: all.filter(a => a.epinglee).length,
+    };
+    for (const a of all) counts[a.type] = (counts[a.type] ?? 0) + 1;
+    return counts;
+  });
+
   setFilter(f: FilterTab): void { this.activeFilter.set(f); }
 
   isExpired(a: Annonce): boolean { return this.annonceService.isExpired(a); }
@@ -129,12 +142,16 @@ export class AnnonceListComponent implements OnInit, OnDestroy {
 
   deleteAnnonce(annonce: Annonce, e: MouseEvent): void {
     e.stopPropagation();
-    if (confirm(`Supprimer l'annonce "${annonce.titre}" ?`)) {
+    this.dialog.open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+      data: { title: "Supprimer l'annonce", message: `Supprimer "${annonce.titre}" ? Cette action est irréversible.`, confirmLabel: 'Supprimer', icon: 'delete', color: '#dc2626' },
+      width: '380px', autoFocus: false,
+    }).afterClosed().subscribe(ok => {
+      if (!ok) return;
       this.annonceService.delete(annonce.id).subscribe({
         next: () => this.snack('🗑️ Annonce supprimée'),
         error: () => this.snack('❌ Échec de la suppression'),
       });
-    }
+    });
   }
 
   private snack(msg: string): void {

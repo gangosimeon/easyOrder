@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, catchError, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
+import { ORDER_STATUS_META, OrderStatus } from '../utils/order-status.util';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -220,15 +221,7 @@ export class OrdersApiService {
   }
 
   getStatusColor(status: string): string {
-    const colors: Record<string, string> = {
-      pending:    '#f59e0b',
-      confirmed:  '#10b981',
-      preparing:  '#8b5cf6',
-      delivering: '#3b82f6',
-      delivered:  '#059669',
-      cancelled:  '#ef4444',
-    };
-    return colors[status] || '#6b7280';
+    return ORDER_STATUS_META[status as OrderStatus]?.color ?? '#6b7280';
   }
 
   getStatusLabel(status: string): string {

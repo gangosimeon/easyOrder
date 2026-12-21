@@ -1,0 +1,41 @@
+<div class="cn">
+  @if (categories().length > 0) {
+    <div class="cn-chips" role="toolbar" aria-label="Filtrer par catégorie">
+      <button type="button" class="cn-chip" [class.active]="activeCategoryId() === null"
+              [attr.aria-pressed]="activeCategoryId() === null" (click)="categorySelected.emit(null)">
+        <mat-icon aria-hidden="true">apps</mat-icon>
+        Tous
+      </button>
+      @for (cat of categories(); track cat.id) {
+        <button type="button" class="cn-chip" [class.active]="activeCategoryId() === cat.id"
+                [attr.aria-pressed]="activeCategoryId() === cat.id"
+                [style.--cat-color]="cat.color" (click)="categorySelected.emit(cat.id)">
+          <mat-icon aria-hidden="true">{{ cat.icon || 'category' }}</mat-icon>
+          {{ cat.name }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="cn-tools">
+    <button type="button" class="cn-filter-btn" (click)="filtersOpened.emit()" aria-haspopup="dialog">
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      Filtres
+      @if (activeFilterCount() > 0) {
+        <span class="cn-filter-count">{{ activeFilterCount() }}</span>
+      }
+    </button>
+
+    <label class="cn-sort">
+      <mat-icon aria-hidden="true">swap_vert</mat-icon>
+      <span class="cn-sort-label">Trier :</span>
+      <select class="cn-sort-select" aria-label="Trier les produits"
+              [value]="sort()" (change)="onSort($any($event.target).value)">
+        @for (o of sortOptions; track o.value) {
+          <option [value]="o.value" [selected]="o.value === sort()">{{ o.label }}</option>
+        }
+      </select>
+      <mat-icon class="cn-sort-caret" aria-hidden="true">expand_more</mat-icon>
+    </label>
+  </div>
+</div>

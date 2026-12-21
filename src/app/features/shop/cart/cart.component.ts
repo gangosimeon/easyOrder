@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -13,11 +13,13 @@ import { OrderService } from '../../../core/services/order.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { PhoneInputComponent } from '../../../shared/phone-input/phone-input.component';
 import { isValidPhone } from '../../../shared/phone-input/phone-validator';
+import { CartLineComponent } from '../../../shared/cart-line/cart-line.component';
+import { cartSavings, cartUnitCount, readableTextOn } from '../../../core/utils/cart.util';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [MatIconModule, MatButtonModule, MatDialogModule, MatProgressSpinnerModule, FormsModule, PhoneInputComponent],
+  imports: [MatIconModule, MatButtonModule, MatDialogModule, MatProgressSpinnerModule, FormsModule, PhoneInputComponent, CartLineComponent],
   templateUrl: './cart.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cart.component.scss'],
@@ -42,6 +44,14 @@ export class CartComponent {
   readonly honeypot       = signal('');   // champ caché anti-robot
   readonly deliveryMode    = signal<DeliveryMode>('delivery');
   readonly deliveryAddress = signal('');
+
+  readonly unitCount  = computed(() => cartUnitCount(this.cartItems()));
+  readonly savings    = computed(() => cartSavings(this.cartItems()));
+  readonly onAccent   = computed(() => readableTextOn(this.company()?.coverColor || '#008060'));
+  readonly accentText = computed(() => {
+    const color = this.company()?.coverColor || '#008060';
+    return this.onAccent() === '#ffffff' ? color : `color-mix(in srgb, ${color} 45%, #000)`;
+  });
 
   onPhoneChange(val: string): void {
     this.customerPhone.set(val);
@@ -72,7 +82,7 @@ export class CartComponent {
     this.showOrderForm.set(true);
     // scroll to form on mobile
     setTimeout(() => {
-      document.querySelector('.customer-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector('.cp-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
   }
 

@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, Subject, catchError, debounceTime, distinctUntilChanged, interval, of, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ORDER_STATUS_META, OrderStatus } from '../utils/order-status.util';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -288,22 +289,10 @@ export class ShopOrdersService {
   }
 
   getStatusColor(status: string): string {
-    const colors = {
-      pending: '#f59e0b',
-      confirmed: '#10b981',
-      delivered: '#3b82f6',
-      cancelled: '#ef4444',
-    };
-    return colors[status as keyof typeof colors] || '#6b7280';
+    return ORDER_STATUS_META[status as OrderStatus]?.color ?? '#6b7280';
   }
 
   getStatusLabel(status: string): string {
-    const labels = {
-      pending: 'En attente',
-      confirmed: 'Confirmé',
-      delivered: 'Livré',
-      cancelled: 'Annulé',
-    };
-    return labels[status as keyof typeof labels] || status;
+    return ORDER_STATUS_META[status as OrderStatus]?.label ?? status;
   }
 }

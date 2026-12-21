@@ -14,8 +14,6 @@ import { ViewportScroller } from '@angular/common';
 export class HeroComponent {
   private scroller = inject(ViewportScroller);
 
-  readonly mockProducts = ['Sac tendance', 'Montre élégante', 'Chaussures', 'Lunettes'];
-
   scrollToDemo(): void {
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
   }

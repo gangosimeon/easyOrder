@@ -1,340 +1,348 @@
-<!-- ===== SKELETON LOADING ===== -->
+<!-- ===== CHARGEMENT ===== -->
 @if (loading()) {
-  <div class="shop-skeleton">
-
-    <!-- Skeleton annonces -->
-    <div class="skel-section skel-ann-section">
-      @for (i of skeletonAnn; track $index) {
-        <div class="skel-ann-card">
-          <div class="skel-ann-meta">
-            <div class="skel-block skel-emoji"></div>
-            <div class="skel-line skel-type-label"></div>
-          </div>
-          <div class="skel-line skel-ann-title"></div>
-          <div class="skel-line skel-ann-body"></div>
-          <div class="skel-line skel-ann-body skel-short"></div>
-        </div>
-      }
-    </div>
-
-    <!-- Skeleton catégories -->
-    <div class="skel-section skel-cats-section">
-      @for (i of skeletonCats; track $index) {
-        <div class="skel-block skel-cat-chip"></div>
-      }
-    </div>
-
-    <!-- Skeleton produits -->
-    <div class="skel-section skel-products-section">
-      <div class="skel-cat-header">
-        <div class="skel-block skel-cat-icon"></div>
-        <div class="skel-line skel-cat-name"></div>
-      </div>
-      <div class="skel-products-grid">
-        @for (i of skeletonProducts; track $index) {
-          <div class="skel-product-card">
-            <div class="skel-block skel-product-img"></div>
-            <div class="skel-product-info">
-              <div class="skel-line skel-product-name"></div>
-              <div class="skel-line skel-product-price"></div>
-              <div class="skel-block skel-add-pill"></div>
-            </div>
-          </div>
+  <div class="vs vs--loading" aria-busy="true" aria-label="Chargement de la boutique">
+    <div class="vs-side">
+      <div class="skel-side">
+        <div class="skel skel-side-card"></div>
+        @for (i of skeletonCats; track $index) {
+          <div class="skel skel-side-item"></div>
         }
       </div>
     </div>
-
+    <div class="vs-main">
+      <div class="skel-header"><div class="skel skel-search"></div><div class="skel skel-btn"></div></div>
+      <div class="vs-content">
+        <div class="skel skel-hero"></div>
+        <div class="skel-chips">
+          @for (i of skeletonCats; track $index) {
+            <div class="skel skel-chip"></div>
+          }
+        </div>
+        <div class="vs-grid">
+          @for (i of skeletonProducts; track $index) {
+            <div class="skel-card">
+              <div class="skel skel-card-img"></div>
+              <div class="skel-card-body">
+                <div class="skel skel-line"></div>
+                <div class="skel skel-line skel-line--short"></div>
+                <div class="skel skel-line skel-line--btn"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
   </div>
 }
 
-<!-- ===== ERROR ===== -->
+<!-- ===== ERREUR ===== -->
 @if (error()) {
-  <div class="error-state">
-    <mat-icon class="error-icon">store_off</mat-icon>
+  <div class="state state--page" role="alert">
+    <span class="state-icon"><mat-icon>store_off</mat-icon></span>
     <h2>{{ error() }}</h2>
-    <p>Vérifiez l'adresse de la boutique et réessayez.</p>
+    <p>Vérifiez l'adresse de la boutique ou votre connexion, puis réessayez.</p>
+    <div class="state-actions">
+      <button type="button" class="state-btn" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Réessayer
+      </button>
+      <button type="button" class="state-btn state-btn--ghost" (click)="backToShops()">
+        Voir les boutiques
+      </button>
+    </div>
   </div>
 }
 
-<!-- ===== SHOP CONTENT ===== -->
-@if (!loading() && !error() && shopData()) {
+<!-- ===== VITRINE ===== -->
+@if (!loading() && !error() && company(); as shop) {
+  <div class="vs" [class.vs--collapsed]="sidebarCollapsed()">
+    <div class="vs-side" id="vs-sidebar" [attr.inert]="sidebarCollapsed() ? '' : null">
+      <app-shop-sidebar
+        [company]="shop"
+        [categories]="categories()"
+        [activeCategoryId]="activeCategoryId()"
+        [totalCount]="productTotal()"
+        [categoryCounts]="categoryCounts()"
+        [hasWhatsapp]="hasWhatsapp()"
+        (categorySelected)="selectCategory($event)"
+        (contact)="contactViaWhatsApp()" />
+    </div>
 
-  <!-- BACK TO SHOPS LIST (only when arrived from the discover page) -->
-  @if (cameFromDiscover()) {
-    <button class="back-to-shops-btn" (click)="backToShops()">
-      <mat-icon>arrow_back</mat-icon>
-      Toutes les boutiques
-    </button>
-  }
+    <div class="vs-main">
+      <app-shop-header
+        class="vs-header"
+        [company]="shop"
+        [search]="searchQuery()"
+        (searchChange)="onSearch($event)"
+        [cartCount]="cartCount()"
+        [hasWhatsapp]="hasWhatsapp()"
+        [showBack]="cameFromDiscover()"
+        [sidebarCollapsed]="sidebarCollapsed()"
+        (sidebarToggled)="toggleSidebar()"
+        (cartOpened)="goToCart()"
+        (contact)="contactViaWhatsApp()"
+        (shared)="shareShop()"
+        (back)="backToShops()" />
 
-  <!-- ANNOUNCEMENTS -->
-  @if (announcements().length > 0) {
-    <section class="announcements-section" id="announcements">
-      <div class="ann-header">
-        <h2 class="ann-section-title"><mat-icon>campaign</mat-icon> Annonces</h2>
-      </div>
+      <div class="vs-content">
+        <app-shop-hero
+          [company]="shop"
+          [productCount]="productTotal()"
+          [products]="heroProducts()"
+          [hasWhatsapp]="hasWhatsapp()"
+          (discover)="scrollToProducts()"
+          (productOpened)="openProductDetail($event)" />
 
-      <div class="ann-carousel">
-        @if (announcements().length > 1) {
-          <button class="ann-nav prev" (click)="scrollAnnBy(-1)" aria-label="Précédent">
-            <mat-icon>chevron_left</mat-icon>
-          </button>
-        }
+        <!-- ANNONCES -->
+        @if (announcements().length > 0) {
+          <section class="announcements-section" id="announcements" aria-labelledby="ann-title">
+            <div class="ann-header">
+              <h2 class="ann-section-title" id="ann-title"><mat-icon>campaign</mat-icon> Annonces</h2>
+            </div>
 
-        <div class="ann-track" #annTrack (scroll)="onAnnScroll()">
-          @for (ann of announcements(); track ann.id) {
-            <div class="ann-card" (click)="openAnn(ann)" role="button" matRipple>
-              @if (ann.epinglee) {
-                <span class="ann-pin">📌</span>
+            <div class="ann-carousel">
+              @if (announcements().length > 1) {
+                <button class="ann-nav prev" (click)="scrollAnnBy(-1)" aria-label="Précédent">
+                  <mat-icon>chevron_left</mat-icon>
+                </button>
               }
-              <div class="ann-card-content">
-                <span class="ann-badge">{{ ANNONCE_TYPE_CONFIG[ann.type].label }}</span>
-                <h3 class="ann-card-title">{{ ann.titre }}</h3>
-                <p class="ann-card-message">{{ ann.message }}</p>
-                <span class="ann-card-cta">Lire plus →</span>
-                <span class="ann-card-date">
-                  <mat-icon>event</mat-icon>
-                  {{ annDateLabel(ann) }}
-                </span>
-              </div>
-              <div class="ann-card-visual" [style.background]="ANNONCE_TYPE_CONFIG[ann.type].bgColor">
-                @if (isUrl(ann.image ?? '')) {
-                  <img [src]="ann.image" alt="" />
-                } @else {
-                  <mat-icon class="ann-visual-fallback" [style.color]="ANNONCE_TYPE_CONFIG[ann.type].color">
-                    shopping_bag
-                  </mat-icon>
+
+              <div class="ann-track" #annTrack (scroll)="onAnnScroll()">
+                @for (ann of announcements(); track ann.id) {
+                  <div class="ann-card" (click)="openAnn(ann)" (keydown.enter)="openAnn(ann)" role="button" tabindex="0" matRipple>
+                    @if (ann.epinglee) {
+                      <span class="ann-pin">📌</span>
+                    }
+                    <div class="ann-card-content">
+                      <span class="ann-badge">{{ ANNONCE_TYPE_CONFIG[ann.type].label }}</span>
+                      <h3 class="ann-card-title">{{ ann.titre }}</h3>
+                      <p class="ann-card-message">{{ ann.message }}</p>
+                      <span class="ann-card-cta">Lire plus →</span>
+                      <span class="ann-card-date">
+                        <mat-icon>event</mat-icon>
+                        {{ annDateLabel(ann) }}
+                      </span>
+                    </div>
+                    <div class="ann-card-visual" [style.background]="ANNONCE_TYPE_CONFIG[ann.type].bgColor">
+                      @if (isUrl(ann.image ?? '')) {
+                        <img [src]="ann.image" alt="" />
+                      } @else {
+                        <mat-icon class="ann-visual-fallback" [style.color]="ANNONCE_TYPE_CONFIG[ann.type].color">
+                          shopping_bag
+                        </mat-icon>
+                      }
+                    </div>
+                  </div>
                 }
               </div>
+
+              @if (announcements().length > 1) {
+                <button class="ann-nav next" (click)="scrollAnnBy(1)" aria-label="Suivant">
+                  <mat-icon>chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+
+            @if (announcements().length > 1) {
+              <div class="ann-dots">
+                @for (ann of announcements(); track ann.id; let i = $index) {
+                  <button class="ann-dot" [class.active]="annCarouselIndex() === i"
+                          (click)="goToAnn(i)" aria-label="Aller à l'annonce"></button>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        <!-- PRODUITS -->
+        <section class="vs-products" id="produits" #productsAnchor aria-labelledby="products-title">
+          <div class="vs-products-head">
+            <h2 class="vs-products-title" id="products-title">
+              {{ activeCategory()?.name ?? 'Nos produits' }}
+            </h2>
+            <span class="vs-products-count">
+              @if (hasActiveFilters()) {
+                {{ filteredProducts().length }} résultat{{ filteredProducts().length > 1 ? 's' : '' }}
+              } @else if (productTotal() !== null) {
+                {{ productTotal() }} produit{{ productTotal()! > 1 ? 's' : '' }}
+              }
+            </span>
+          </div>
+
+          <app-category-nav
+            [categories]="categories()"
+            [activeCategoryId]="activeCategoryId()"
+            [sort]="sort()"
+            (sortChange)="sort.set($event)"
+            [activeFilterCount]="priceFilter() ? 1 : 0"
+            (categorySelected)="selectCategory($event)"
+            (filtersOpened)="openFilters()" />
+
+          <!-- Filtres actifs -->
+          @if (hasActiveFilters()) {
+            <div class="vs-active" aria-label="Filtres actifs">
+              @if (activeCategory(); as cat) {
+                <button type="button" class="vs-active-chip" (click)="selectCategory(null)"
+                        [attr.aria-label]="'Retirer le filtre ' + cat.name">
+                  {{ cat.name }} <mat-icon>close</mat-icon>
+                </button>
+              }
+              @if (priceFilter()) {
+                <button type="button" class="vs-active-chip" (click)="setPriceFilter(null)"
+                        [attr.aria-label]="'Retirer le filtre de prix ' + priceFilterLabel()">
+                  {{ priceFilterLabel() }} <mat-icon>close</mat-icon>
+                </button>
+              }
+              @if (searchQuery().trim()) {
+                <button type="button" class="vs-active-chip" (click)="clearSearch()"
+                        aria-label="Effacer la recherche">
+                  « {{ searchQuery().trim() }} » <mat-icon>close</mat-icon>
+                </button>
+              }
+              <button type="button" class="vs-active-clear" (click)="resetFilters()">Tout effacer</button>
             </div>
           }
-        </div>
 
-        @if (announcements().length > 1) {
-          <button class="ann-nav next" (click)="scrollAnnBy(1)" aria-label="Suivant">
-            <mat-icon>chevron_right</mat-icon>
-          </button>
-        }
-      </div>
+          <div class="vs-catalog">
+            <!-- Filtres : colonne (≥ 1280px) ou panneau coulissant -->
+            @if (filtersOpen()) {
+              <div class="vs-filters-backdrop" (click)="closeFilters()" aria-hidden="true"></div>
+            }
+            <div class="vs-filters" [class.open]="filtersOpen()"
+                 [attr.role]="filtersOpen() ? 'dialog' : null"
+                 [attr.aria-modal]="filtersOpen() ? 'true' : null"
+                 aria-labelledby="sf-title">
+              <app-shop-filters
+                [categories]="categories()"
+                [activeCategoryId]="activeCategoryId()"
+                [categoryCounts]="categoryCounts()"
+                [totalCount]="productTotal()"
+                [priceRanges]="priceRanges()"
+                [price]="priceFilter()"
+                [resultCount]="filteredProducts().length"
+                [hasActiveFilters]="hasActiveFilters()"
+                (categorySelected)="selectCategory($event)"
+                (priceChange)="setPriceFilter($event)"
+                (resetAll)="resetFilters()"
+                (closed)="closeFilters()" />
+            </div>
 
-      @if (announcements().length > 1) {
-        <div class="ann-dots">
-          @for (ann of announcements(); track ann.id; let i = $index) {
-            <button class="ann-dot" [class.active]="annCarouselIndex() === i"
-                    (click)="goToAnn(i)" aria-label="Aller à l'annonce"></button>
-          }
-        </div>
-      }
-    </section>
-  }
-
-  
-  <!-- SEARCH BAR -->
-  <div class="search-bar-wrapper">
-    <div class="search-box">
-      <mat-icon class="search-icon">search</mat-icon>
-      <input
-        type="text"
-        class="search-input"
-        placeholder="Rechercher un produit…"
-        [value]="searchQuery()"
-        (input)="onSearch($any($event.target).value)"
-      />
-      @if (searchQuery()) {
-        <button class="clear-btn" (click)="clearSearch()">
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </div>
-  </div>
-  
-  <!-- CATEGORIES BAR -->
-  @if (categories().length > 0) {
-    <section class="categories-section">
-      <div class="categories-bar">
-        <button
-          class="cat-chip"
-          [class.active]="cartService.selectedCategoryId() === null"
-          (click)="selectCategory(null)"
-        >
-          <span>🏪</span> Tous
-        </button>
-        @for (cat of categories(); track cat.id) {
-          <button
-            class="cat-chip"
-            [class.active]="cartService.selectedCategoryId() === cat.id"
-            [style.--cat-color]="cat.color"
-            (click)="selectCategory(cat.id)"
-          >
-            <mat-icon class="cat-icon" [style.color]="cartService.selectedCategoryId() === cat.id ? '#fff' : cat.color">
-              {{ cat.icon }}
-            </mat-icon>
-            {{ cat.name }}
-          </button>
-        }
-      </div>
-    </section>
-  }
-
-  <!-- PRODUCTS -->
-  <section class="products-section" [class.has-footer]="cartItemIds().size > 0">
-    @if (filteredProducts().length === 0) {
-      <div class="empty-state">
-        <mat-icon class="empty-icon">inventory_2</mat-icon>
-        <h3>Aucun produit disponible</h3>
-        <p>Cette boutique n'a pas encore de produits.</p>
-      </div>
-    } @else {
-      <div class="products-header">
-        <h2>Produits</h2>
-        <span class="products-count">{{ filteredProducts().length }}</span>
-      </div>
-
-      <div class="products-list">
-        <div class="products-grid">
-          @for (product of filteredProducts(); track product.id; let i = $index) {
-            <div class="product-card"
-                [class.selected]="cartItemIds().has(product.id)"
-                [class.out-of-stock]="product.inStock === false">
-
-              <!-- Badge promo / nouveau -->
-              @if (product.promotion) {
-                <div class="promo-badge">Promo</div>
-              } @else if (isNewProduct(product)) {
-                <div class="new-badge">Nouveau</div>
-              }
-
-              <!-- Check indicator (déjà dans le panier) -->
-              <div class="check-indicator" [class.visible]="cartItemIds().has(product.id)">
-                <mat-icon>check_circle</mat-icon>
-              </div>
-
-              <!-- Image -->
-              <div class="product-img" style="cursor:pointer" (click)="openProductDetail(product, $event)">
-                @if (isUrl(product.image)) {
-                  <img [src]="thumbUrl(product.image)" [alt]="product.name"
-                       [loading]="i < 4 ? 'eager' : 'lazy'" />
-                } @else {
-                  <span class="product-emoji">{{ product.image || '🛍️' }}</span>
-                }
-                @if (product.inStock === false) {
-                  <div class="out-badge">Épuisé</div>
-                }
-                <button type="button" class="card-share-btn" aria-label="Partager ce produit"
-                        (click)="$event.stopPropagation(); shareProduct(product)">
-                  <mat-icon>share</mat-icon>
-                </button>
-              </div>
-
-              <!-- Info -->
-              <div class="product-info" style="cursor:pointer" (click)="openProductDetail(product, $event)">
-                <p class="product-name">{{ product.name }}</p>
-                @if (product.unit) {
-                  <span class="product-unit">{{ product.unit }}</span>
-                }
-                <div class="price-row">
-                  <span class="price-main" [style.color]="company()!.coverColor || 'var(--primary)'">
-                    {{ formatPrice(product.price) }}
-                  </span>
-                  @if (product.originalPrice) {
-                    <span class="price-old">{{ formatPrice(product.originalPrice) }}</span>
-                  }
-                  @if (product.promotion) {
-                    <span class="price-badge" [style.background]="company()!.coverColor || 'var(--primary)'">
-                      -{{ product.promotion }}%
-                    </span>
+            <div class="vs-results">
+              @if (hasNoProducts()) {
+                <div class="state">
+                  <span class="state-icon"><mat-icon>inventory_2</mat-icon></span>
+                  <h3>Aucun produit pour le moment</h3>
+                  <p>Cette boutique n'a pas encore publié de produits. Revenez bientôt ou contactez-la directement.</p>
+                  @if (hasWhatsapp()) {
+                    <div class="state-actions">
+                      <button type="button" class="state-btn state-btn--wa" (click)="contactViaWhatsApp()">
+                        Contacter la boutique
+                      </button>
+                    </div>
                   }
                 </div>
-              </div>
+              } @else if (filteredProducts().length === 0 && !loadingMoreProducts() && !productHasMore()) {
+                <div class="state">
+                  <span class="state-icon"><mat-icon>{{ searchQuery().trim() ? 'search_off' : 'filter_alt_off' }}</mat-icon></span>
+                  @if (searchQuery().trim()) {
+                    <h3>Aucun résultat pour « {{ searchQuery().trim() }} »</h3>
+                    <p>Vérifiez l'orthographe ou essayez un autre mot-clé.</p>
+                  } @else {
+                    <h3>Aucun produit ne correspond</h3>
+                    <p>Modifiez ou réinitialisez les filtres pour voir plus de produits.</p>
+                  }
+                  <div class="state-actions">
+                    <button type="button" class="state-btn" (click)="resetFilters()">Réinitialiser les filtres</button>
+                  </div>
+                </div>
+              } @else {
+                <div class="vs-grid">
+                  @for (product of filteredProducts(); track product.id; let i = $index) {
+                    <app-product-card
+                      [product]="product"
+                      [quantity]="cartQuantities().get(product.id) ?? 0"
+                      [categoryName]="activeCategoryId() ? undefined : categoryNames().get(product.categoryId)"
+                      [eager]="i < 4"
+                      (opened)="openProductDetail($event)"
+                      (added)="addToCart($event)"
+                      (quantityChange)="setQuantity(product, $event)"
+                      (shared)="shareProduct($event)" />
+                  }
+                </div>
+              }
 
-              <!-- Ajouter au panier -->
-              <button
-                type="button"
-                class="btn-add-cart"
-                [class.in-cart]="cartItemIds().has(product.id)"
-                [style.background]="cartItemIds().has(product.id) ? null : (company()!.coverColor || 'var(--primary)')"
-                [disabled]="product.inStock === false"
-                (click)="toggleProduct(product)"
-                matRipple>
-                @if (cartItemIds().has(product.id)) {
-                  <mat-icon>remove_shopping_cart</mat-icon>
-                  <span>Retirer du panier</span>
-                } @else {
-                  <mat-icon>add_shopping_cart</mat-icon>
-                  <span>Ajouter au panier</span>
-                }
-              </button>
+              @if (loadMoreError() && productHasMore()) {
+                <div class="vs-load-error" role="alert">
+                  <span>Impossible de charger la suite du catalogue.</span>
+                  <button type="button" (click)="retryLoadMore()">Réessayer</button>
+                </div>
+              }
             </div>
-          }
-        </div>
+          </div>
+        </section>
       </div>
-    }
-  </section>
+    </div>
+  </div>
+
+  <!-- Annonces vocales (lecteurs d'écran) -->
+  <p class="sr-only" aria-live="polite">{{ liveMessage() }}</p>
 
   <!-- ANNOUNCEMENT DETAIL MODAL -->
-  @if (selectedAnn()) {
-    <div class="ann-modal-backdrop" (click)="closeAnn()"></div>
-    <div class="ann-modal" [style.--ann-color]="ANNONCE_TYPE_CONFIG[selectedAnn()!.type].color">
+  @if (selectedAnn(); as ann) {
+    <div class="am-backdrop" (click)="closeAnn()" aria-hidden="true"></div>
+    <div class="am" [class.am--no-media]="!isUrl(ann.image ?? '')"
+         role="dialog" aria-modal="true" aria-labelledby="am-title">
+      <button type="button" class="am-close" (click)="closeAnn()" aria-label="Fermer l'annonce">
+        <mat-icon>close</mat-icon>
+      </button>
 
-      <!-- Header -->
-      <div class="ann-modal-header">
-        <div class="ann-modal-meta">
-          <span class="ann-modal-type-badge"
-            [style.background]="ANNONCE_TYPE_CONFIG[selectedAnn()!.type].bgColor"
-            [style.color]="ANNONCE_TYPE_CONFIG[selectedAnn()!.type].color">
-            <mat-icon>{{ ANNONCE_TYPE_CONFIG[selectedAnn()!.type].icon }}</mat-icon>
-            {{ ANNONCE_TYPE_CONFIG[selectedAnn()!.type].label }}
-          </span>
-          @if (selectedAnn()!.epinglee) {
-            <span class="ann-modal-pin">
-              <mat-icon>push_pin</mat-icon>Épinglée
-            </span>
-          }
+      @if (isUrl(ann.image ?? '')) {
+        <div class="am-media">
+          <img class="am-media-bg" [src]="ann.image" alt="" aria-hidden="true" />
+          <img class="am-media-img" [src]="ann.image" [alt]="ann.titre" />
         </div>
-        <button class="ann-modal-close" (click)="closeAnn()" aria-label="Fermer">
-          <mat-icon>close</mat-icon>
-        </button>
-      </div>
+      }
 
-      <!-- Scrollable body -->
-      <div class="ann-modal-scroll">
-        <div class="ann-modal-content">
-
-          @if (isUrl(selectedAnn()!.image ?? '')) {
-            <div class="ann-modal-visual">
-              <img class="ann-modal-image" [src]="selectedAnn()!.image" alt="" />
-            </div>
-          }
-
-          <div class="ann-modal-body">
-            <div class="ann-modal-emoji-row">
-              <span class="ann-modal-emoji">{{ selectedAnn()!.emoji }}</span>
-            </div>
-            <h2 class="ann-modal-titre">{{ selectedAnn()!.titre }}</h2>
-            <div class="ann-modal-message">@for (seg of selectedAnnSegments(); track $index) {@if (seg.url) {<a class="ann-link" [href]="seg.url" target="_blank" rel="noopener noreferrer">{{ seg.text }}</a>} @else {<span>{{ seg.text }}</span>}}</div>
-            @if (selectedAnn()!.dateFin) {
-              <div class="ann-modal-date">
-                <mat-icon>event</mat-icon>
-                Valable jusqu'au {{ formatDate(selectedAnn()!.dateFin!) }}
-              </div>
+      <div class="am-body">
+        <div class="am-scroll">
+          <div class="am-meta">
+            <span class="am-type">
+              <mat-icon aria-hidden="true">{{ ANNONCE_TYPE_CONFIG[ann.type].icon }}</mat-icon>
+              {{ ANNONCE_TYPE_CONFIG[ann.type].label }}
+            </span>
+            @if (ann.epinglee) {
+              <span class="am-pin"><mat-icon aria-hidden="true">push_pin</mat-icon>Épinglée</span>
             }
           </div>
 
+          <h2 class="am-title" id="am-title">
+            @if (ann.emoji) {
+              <span class="am-emoji" aria-hidden="true">{{ ann.emoji }}</span>
+            }{{ ann.titre }}
+          </h2>
+
+          <div class="am-message">@for (seg of selectedAnnSegments(); track $index) {@if (seg.url) {<a class="ann-link" [href]="seg.url" target="_blank" rel="noopener noreferrer">{{ seg.text }}</a>} @else {<span>{{ seg.text }}</span>}}</div>
+
+          <div class="am-foot-meta">
+            <span class="am-date">
+              <mat-icon aria-hidden="true">event</mat-icon>
+              @if (ann.dateFin) {
+                Valable jusqu'au {{ formatDate(ann.dateFin) }}
+              } @else {
+                Annonce permanente
+              }
+            </span>
+          </div>
         </div>
+
+        @if (hasWhatsapp()) {
+          <div class="am-footer">
+            <button type="button" class="am-wa" (click)="contactViaWhatsApp()">
+              <app-wa-icon />
+              <span>Contacter via WhatsApp</span>
+            </button>
+          </div>
+        }
       </div>
-
-      <!-- Footer fixe : bouton WhatsApp -->
-      @if (company()?.phone || company()?.fullPhone) {
-        <div class="ann-modal-footer">
-          <button class="ann-wa-btn" (click)="contactViaWhatsApp()">
-            <svg class="ann-wa-logo" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-              <path d="M16 2C8.268 2 2 8.268 2 16c0 2.49.655 4.825 1.8 6.845L2 30l7.355-1.78A13.93 13.93 0 0 0 16 30c7.732 0 14-6.268 14-14S23.732 2 16 2zm0 25.6a11.56 11.56 0 0 1-5.89-1.61l-.42-.25-4.365 1.055 1.085-4.25-.275-.435A11.6 11.6 0 1 1 16 27.6zm6.37-8.68c-.35-.175-2.07-1.02-2.39-1.135-.32-.115-.555-.175-.79.175-.235.35-.905 1.135-1.11 1.37-.205.235-.41.26-.76.085-.35-.175-1.475-.545-2.81-1.73-1.04-.925-1.74-2.065-1.945-2.415-.205-.35-.022-.54.153-.714.158-.157.35-.41.525-.615.175-.205.233-.35.35-.585.117-.235.058-.44-.03-.615-.087-.175-.79-1.9-1.082-2.6-.285-.685-.575-.59-.79-.6l-.673-.012a1.29 1.29 0 0 0-.935.44c-.32.35-1.225 1.195-1.225 2.915s1.254 3.38 1.429 3.615c.175.235 2.47 3.77 5.985 5.285.837.36 1.49.577 2 .738.84.267 1.605.23 2.21.14.674-.1 2.07-.847 2.362-1.665.293-.817.293-1.518.205-1.665-.087-.147-.32-.234-.672-.41z"/>
-            </svg>
-            <span>Contacter via WhatsApp</span>
-          </button>
-        </div>
-      }
-
     </div>
   }
 
@@ -342,7 +350,7 @@
   <app-product-detail-modal
     [product]="selectedDetailProduct()"
     [category]="getCategoryFor(selectedDetailProduct())"
-    [coverColor]="$safeNavigationMigration(company()?.coverColor)"
+    [coverColor]="accent()"
     [buyerActions]="true"
     [relatedProducts]="selectedDetailRelatedProducts()"
     (share)="shareProduct($event)"
@@ -353,24 +361,21 @@
     (cartClicked)="closeProductDetail(); goToCart()">
   </app-product-detail-modal>
 
-  <!-- SHARE BUTTON -->
-  @if (company()) {
-    <button class="share-fab" (click)="shareShop()" title="Partager la boutique">
-      <mat-icon>share</mat-icon>
-    </button>
-  }
-
-  <!-- STICKY CART FOOTER -->
-  @if (cartItemIds().size > 0) {
-    <div class="sticky-footer">
-      <button class="footer-btn btn-cart" (click)="goToCart()">
-        <mat-icon>shopping_cart</mat-icon>
-        <span>Voir panier</span>
-        <span class="cart-badge">{{ cartItemIds().size }}</span>
+  <!-- BARRE PANIER (mobile) -->
+  @if (cartCount() > 0) {
+    <div class="cart-bar">
+      <button type="button" class="cart-bar-summary" (click)="goToCart()">
+        <span class="cart-bar-icon">
+          <mat-icon>shopping_cart</mat-icon>
+          <span class="cart-bar-badge">{{ cartCount() }}</span>
+        </span>
+        <span class="cart-bar-text">
+          <small>{{ cartCount() }} article{{ cartCount() > 1 ? 's' : '' }}</small>
+          <strong>{{ formatPrice(cartTotal()) }}</strong>
+        </span>
       </button>
-      <button class="footer-btn btn-order" (click)="goToCart()">
-        <span class="wa-dot">🟢</span>
-        <span>Commander maintenant</span>
+      <button type="button" class="cart-bar-order" (click)="goToCart()">
+        Commander <mat-icon>arrow_forward</mat-icon>
       </button>
     </div>
   }
@@ -379,13 +384,10 @@
 <!-- ── INFINITE SCROLL SENTINEL (toujours dans le DOM) ── -->
 <div #productSentinel class="product-sentinel">
   @if (loadingMoreProducts()) {
-    <div class="loading-more-products">
+    <div class="loading-more-products" aria-label="Chargement de produits supplémentaires">
       <span class="lmp-dot"></span>
       <span class="lmp-dot"></span>
       <span class="lmp-dot"></span>
     </div>
   }
 </div>
-
-
-

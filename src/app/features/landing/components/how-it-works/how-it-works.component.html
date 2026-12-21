@@ -1,25 +1,30 @@
-<section class="lp-hiw" id="how-it-works">
+<section class="lp-hiw" aria-labelledby="lp-hiw-title">
   <div class="lp-hiw__container">
-    <div class="lp-hiw__header">
-      <span class="lp-section-label">COMMENT ÇA MARCHE</span>
-      <h2 class="lp-section-title">3 étapes simples pour commencer à vendre</h2>
+    <div class="lp-section-head">
+      <span class="lp-section-label">Comment ça marche</span>
+      <h2 class="lp-section-title" id="lp-hiw-title">3 étapes simples pour <em>commencer à vendre</em></h2>
+      <p class="lp-section-sub">De la création à la première commande, tout se fait depuis votre téléphone.</p>
     </div>
 
-    <div class="lp-hiw__steps">
-      @for (s of steps; track s.step; let last = $last) {
-        <div class="lp-hiw__step">
-          <div class="lp-hiw__step-icon-wrap">
-            <mat-icon class="lp-hiw__step-icon">{{ s.icon }}</mat-icon>
-            <span class="lp-hiw__step-num">{{ s.step }}</span>
+    <ol class="lp-hiw__steps">
+      @for (s of steps; track s.step) {
+        <li class="lp-hiw__step">
+          <span class="lp-hiw__step-bignum" aria-hidden="true">0{{ s.step }}</span>
+          <div class="lp-hiw__step-top">
+            <span class="lp-hiw__step-icon"><mat-icon>{{ s.icon }}</mat-icon></span>
+            <span class="lp-hiw__step-num">Étape {{ s.step }}</span>
           </div>
           <h3 class="lp-hiw__step-title">{{ s.title }}</h3>
           <p class="lp-hiw__step-desc">{{ s.description }}</p>
-        </div>
-
-        @if (!last) {
-          <div class="lp-hiw__arrow">→</div>
-        }
+        </li>
       }
+    </ol>
+
+    <div class="lp-hiw__cta">
+      <a class="lp-hiw__btn" routerLink="/register">
+        Commencer maintenant
+        <mat-icon>arrow_forward</mat-icon>
+      </a>
     </div>
   </div>
 </section>
