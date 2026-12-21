@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/environments/environment.ts"
+  ],
+  "sourcesContent": [
+    "export const environment = {\r\n  production: false,\r\n  // Origine exacte du frontend GestStock : seule destination admise pour l'écran d'autorisation (JA1).\r\n  geststockOrigin: 'http://localhost:4300',\r\n  // apiUrl: 'http://localhost:4000/api',\r\n  apiUrl: 'https://easy-order.duckdns.org/api',\r\n  shareBaseUrl: 'https://easy-order.duckdns.org',\r\n  // apiUrl:'https://api.jecreemaboutique.com/api',\r\n  // shareBaseUrl: 'http://localhost:4000',\r\n  vapidPublicKey: 'BOIprxwmxzEEhlqjl6xOrL5nT2spopdAh1uzsP9UqKPvwKjPIUsaQP3fNaZAR5_lCqJcagpx6qhRQIHJ2y-9B-o',\r\n};\r\n"
+  ],
+  "mappings": ";AAAO,IAAM,cAAc;EACzB,YAAY;;EAEZ,iBAAiB;;EAEjB,QAAQ;EACR,cAAc;;;EAGd,gBAAgB;;",
+  "names": [],
+  "debugId": "496c80cd-0cff-5cbb-ad28-ab440d5483db"
+}

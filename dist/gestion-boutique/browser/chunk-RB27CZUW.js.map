@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "src/app/core/services/upload.service.ts"
+  ],
+  "sourcesContent": [
+    "import { Injectable, inject } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { Observable } from 'rxjs';\nimport { map } from 'rxjs/operators';\nimport { environment } from '../../../environments/environment';\n\n@Injectable({ providedIn: 'root' })\nexport class UploadService {\n  private http           = inject(HttpClient);\n  private readonly apiUrl = environment.apiUrl;\n\n  upload(file: File): Observable<string> {\n    const formData = new FormData();\n    formData.append('file', file);\n    return this.http\n      .post<{ url: string }>(`${this.apiUrl}/upload`, formData)\n      .pipe(map(r => r.url));\n  }\n}\n"
+  ],
+  "mappings": ";;;;;;;;;;;;;;;AAOM,IAAO,gBAAP,MAAO,eAAa;EAD1B,cAAA;AAEU,SAAA,OAAiB,OAAO,UAAU;AACzB,SAAA,SAAS,YAAY;;EAEtC,OAAO,MAAU;AACf,UAAM,WAAW,IAAI,SAAQ;AAC7B,aAAS,OAAO,QAAQ,IAAI;AAC5B,WAAO,KAAK,KACT,KAAsB,GAAG,KAAK,MAAM,WAAW,QAAQ,EACvD,KAAK,IAAI,OAAK,EAAE,GAAG,CAAC;EACzB;;;uCAVW,gBAAa;IAAA;EAAA;;4EAAb,gBAAa,SAAb,eAAa,WAAA,YADA,OAAM,CAAA;EAAA;;;sEACnB,eAAa,CAAA;UADzB;WAAW,EAAE,YAAY,OAAM,CAAE;;;",
+  "names": [],
+  "debugId": "9d86d2d6-afc0-5ee3-97a3-c4c2fd9770dc"
+}

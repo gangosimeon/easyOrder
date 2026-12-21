@@ -1,1 +1,0 @@
-var r={production:!0,geststockOrigin:`https://geststock-frontend.onrender.com`,apiUrl:`https://easy-order.duckdns.org/api`,shareBaseUrl:`https://easy-order.duckdns.org`,vapidPublicKey:`BOIprxwmxzEEhlqjl6xOrL5nT2spopdAh1uzsP9UqKPvwKjPIUsaQP3fNaZAR5_lCqJcagpx6qhRQIHJ2y-9B-o`};export{r as t};
