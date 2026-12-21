@@ -1,0 +1,272 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Éléments de formulaire partagés par les pages Connexion et Inscription.
+   Importer avec `@use '../styles/auth-form';` dans la feuille du composant.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:host {
+  display: block;
+  --af-green:        var(--primary, #008060);
+  --af-green-hover:  #006E52;
+  --af-green-dark:   var(--primary-dark, #004C3F);
+  --af-green-light:  #E4F4EE;
+  --af-green-soft:   #F1FAF6;
+  --af-border:       #D5E7E0;
+  --af-danger:       #C62828;
+  --af-danger-bg:    #FDECEC;
+  --af-radius:       14px;
+}
+
+/* Le body porte .mat-typography, qui ajoute des marges aux titres et paragraphes : chaque élément textuel
+   déclare donc sa marge complète (raccourci `margin`), plus spécifique que celle de Material. */
+
+/* ── Titres ── */
+.af-heading { margin-bottom: 26px; }
+
+.af-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--af-green-dark);
+}
+
+.af-subtitle {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+
+/* ── Formulaire ── */
+.af-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.af-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+
+.af-label {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+
+  .af-optional { font-weight: 400; color: var(--text-muted); }
+}
+
+.af-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  background: var(--af-green-soft);
+  border: 1.5px solid var(--af-border);
+  border-radius: var(--af-radius);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+
+  &:hover { border-color: #B5D8CB; }
+
+  &:focus-within {
+    background: #fff;
+    border-color: var(--af-green);
+    box-shadow: 0 0 0 4px rgba(0, 128, 96, .12);
+  }
+
+  &--textarea { align-items: flex-start; }
+}
+
+.af-icon {
+  flex-shrink: 0;
+  margin-left: 14px;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: #6F9C8D;
+}
+
+.af-control--textarea .af-icon { margin-top: 14px; }
+
+.af-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 49px;
+  padding: 0 14px 0 10px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 15.5px;   /* ≥ 16 px effectif sur iOS : évite le zoom au focus */
+  color: var(--text-primary);
+
+  &::placeholder { color: #9AB3AA; }
+}
+
+textarea.af-input {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.5;
+}
+
+.af-toggle {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #6F9C8D;
+  cursor: pointer;
+
+  &:hover { background: rgba(0, 128, 96, .08); color: var(--af-green); }
+  &:focus-visible { outline: 2px solid var(--af-green); outline-offset: -2px; }
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+.af-field--invalid .af-control {
+  border-color: var(--af-danger);
+  background: #FFF9F9;
+  &:focus-within { box-shadow: 0 0 0 4px rgba(198, 40, 40, .1); }
+}
+
+.af-error {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--af-danger);
+
+  &::before { content: '!'; display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%; background: var(--af-danger); color: #fff;
+    font-size: 10px; font-weight: 800; flex-shrink: 0; }
+}
+
+.af-hint { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+/* ── Saisie du téléphone (composant partagé) harmonisée avec les autres champs ── */
+:host ::ng-deep app-phone-input {
+  .pi-field {
+    height: 52px;
+    background: var(--af-green-soft);
+    border: 1.5px solid var(--af-border);
+    border-radius: var(--af-radius);
+
+    &:focus-within, &.pi-field--open {
+      background: #fff;
+      border-width: 1.5px;
+      border-color: var(--af-green);
+      box-shadow: 0 0 0 4px rgba(0, 128, 96, .12);
+    }
+  }
+  .pi-country-btn { border-radius: var(--af-radius) 0 0 var(--af-radius); }
+  .pi-input { font-size: 15.5px; background: transparent; }
+}
+
+:host ::ng-deep .af-field--invalid app-phone-input .pi-field {
+  border-color: var(--af-danger);
+  background: #FFF9F9;
+}
+
+/* ── Bandeau d'erreur ── */
+.af-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--af-danger-bg);
+  color: var(--af-danger);
+  font-size: 14px;
+  line-height: 1.45;
+
+  mat-icon { flex-shrink: 0; font-size: 20px; width: 20px; height: 20px; }
+}
+
+/* ── Boutons ── */
+.af-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 28px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .1s ease;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+
+  &:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 128, 96, .25); }
+  &:active:not(:disabled) { transform: translateY(1px); }
+  &:disabled { cursor: not-allowed; opacity: .6; }
+
+  &--primary {
+    background: var(--af-green);
+    color: #fff;
+    box-shadow: 0 6px 16px -6px rgba(0, 128, 96, .55);
+    &:hover:not(:disabled) { background: var(--af-green-hover); }
+  }
+
+  &--secondary {
+    background: #fff;
+    border-color: var(--af-border);
+    color: var(--af-green-dark);
+    &:hover:not(:disabled) { border-color: var(--af-green); background: var(--af-green-soft); }
+  }
+
+  &--block { width: 100%; }
+}
+
+.af-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, .4);
+  border-top-color: #fff;
+  animation: af-spin .7s linear infinite;
+}
+
+@keyframes af-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .af-spinner { animation-duration: 1.6s; }
+}
+
+/* ── Liens ── */
+.af-link {
+  color: var(--af-green);
+  font-weight: 600;
+  text-decoration: none;
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  &:focus-visible { outline: 2px solid var(--af-green); outline-offset: 2px; border-radius: 4px; }
+}
+
+.af-switch {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+
+/* ── Mobile ── */
+@media (max-width: 767px) {
+  .af-heading { margin-bottom: 20px; }
+  .af-title { font-size: 24px; }
+  .af-input { font-size: 16px; }
+  :host ::ng-deep app-phone-input .pi-input { font-size: 16px; }
+}

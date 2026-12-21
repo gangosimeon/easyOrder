@@ -1,0 +1,54 @@
+<div class="picker-block">
+  <p class="picker-label" id="logo-label">Logo de la boutique <span class="picker-optional">(facultatif)</span></p>
+
+  <div class="mode-tabs" role="tablist" aria-labelledby="logo-label">
+    <button type="button" role="tab" class="mode-tab" [class.active]="mode() === 'emoji'"
+      [attr.aria-selected]="mode() === 'emoji'" (click)="setMode('emoji')">
+      <mat-icon>emoji_emotions</mat-icon> Icône
+    </button>
+    <button type="button" role="tab" class="mode-tab" [class.active]="mode() === 'upload'"
+      [attr.aria-selected]="mode() === 'upload'" (click)="setMode('upload')">
+      <mat-icon>upload</mat-icon> Image
+    </button>
+  </div>
+
+  @if (mode() === 'emoji') {
+    <div class="emoji-grid" role="radiogroup" aria-label="Icône de la boutique">
+      @for (logo of shopLogos; track logo) {
+        <button type="button" class="emoji-btn" role="radio"
+          [class.selected]="emoji() === logo" [attr.aria-checked]="emoji() === logo"
+          (click)="emoji.set(logo)">{{ logo }}</button>
+      }
+    </div>
+  } @else {
+    <label class="upload-zone" [class.has-image]="uploadedLogo()">
+      @if (uploadedLogo(); as img) {
+        <img [src]="img" class="upload-preview" alt="Aperçu du logo" />
+        <span class="upload-change"><mat-icon>edit</mat-icon> Changer l'image</span>
+      } @else {
+        <mat-icon class="upload-icon">add_photo_alternate</mat-icon>
+        <span class="upload-text">Choisir une image</span>
+        <span class="upload-hint">PNG, JPG, WebP — 2 Mo maximum</span>
+      }
+      <input type="file" accept="image/*" class="visually-hidden" (change)="onFileChange($event)" />
+    </label>
+    @if (!uploadedLogo() && !uploadError()) {
+      <p class="picker-hint">Sans image, l'icône {{ emoji() }} sera utilisée.</p>
+    }
+  }
+  @if (uploadError(); as err) { <p class="picker-error" role="alert">{{ err }}</p> }
+</div>
+
+<div class="picker-block">
+  <p class="picker-label">Couleur de la boutique</p>
+  <div class="color-grid" role="radiogroup" aria-label="Couleur de la boutique">
+    @for (c of coverColors; track c) {
+      <button type="button" class="color-btn" role="radio"
+        [class.selected]="color() === c" [attr.aria-checked]="color() === c"
+        [attr.aria-label]="'Couleur ' + c"
+        [style.background]="c" (click)="color.set(c)">
+        @if (color() === c) { <mat-icon>check</mat-icon> }
+      </button>
+    }
+  </div>
+</div>

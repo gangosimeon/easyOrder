@@ -1,0 +1,33 @@
+<nav class="stepper" aria-label="Progression de l'inscription">
+  <p class="stepper-caption">
+    Étape {{ current() + 1 }} sur {{ steps().length }}
+    <span class="stepper-caption-title">· {{ steps()[current()].title }}</span>
+  </p>
+
+  <div class="stepper-body" [style.--step-count]="steps().length">
+  <div class="stepper-track" aria-hidden="true">
+    <span class="stepper-fill" [style.width.%]="progress()"></span>
+  </div>
+
+  <ol class="stepper-list">
+    @for (step of steps(); track step.title; let i = $index) {
+      <li class="stepper-item"
+        [class.is-done]="i < current()"
+        [class.is-current]="i === current()">
+        <button type="button" class="stepper-dot"
+          [disabled]="i > reached() || i === current()"
+          [attr.aria-current]="i === current() ? 'step' : null"
+          [attr.aria-label]="'Étape ' + (i + 1) + ' : ' + step.title + (i < current() ? ' (terminée)' : '')"
+          (click)="select.emit(i)">
+          @if (i < current()) {
+            <mat-icon>check</mat-icon>
+          } @else {
+            <mat-icon>{{ step.icon }}</mat-icon>
+          }
+        </button>
+        <span class="stepper-label">{{ step.shortTitle }}</span>
+      </li>
+    }
+  </ol>
+  </div>
+</nav>

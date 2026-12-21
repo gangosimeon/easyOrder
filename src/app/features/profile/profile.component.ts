@@ -13,7 +13,7 @@ import { UploadService }            from '../../core/services/upload.service';
 import { ShopStatsService, ShopStats } from '../../core/services/shop-stats.service';
 import { RecoveryEmailService }     from '../../core/services/recovery-email.service';
 import { SeoService }               from '../../core/services/seo.service';
-import { COVER_COLORS, SHOP_LOGOS } from '../auth/register/register.component';
+import { COVER_COLORS, SHOP_LOGOS } from '../auth/models/shop-appearance';
 import { GeststockLinkSectionComponent } from '../integrations/geststock/geststock-link-section.component';
 import { shopShareUrl } from '../../core/utils/share-url.util';
 
