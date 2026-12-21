@@ -3,9 +3,8 @@ import {
   OnDestroy, OnInit, computed, signal, ViewChild,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { Router }           from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatIconModule }    from '@angular/material/icon';
-import { MatRippleModule }  from '@angular/material/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { catchError, map, Observable, of } from 'rxjs';
 import {
@@ -42,7 +41,7 @@ function toPublicShopInfo(shop: AdminShop): PublicShopInfo {
 @Component({
   selector: 'app-discover-shops',
   standalone: true,
-  imports: [MatIconModule, MatRippleModule, NgTemplateOutlet, LandingNavComponent],
+  imports: [MatIconModule, NgTemplateOutlet, RouterLink, LandingNavComponent],
   templateUrl: './discover-shops.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover-shops.component.scss'],
@@ -55,6 +54,10 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
   private router            = inject(Router);
   private seo               = inject(SeoService);
   @ViewChild('infiniteSentinel') private sentinelRef!: ElementRef<HTMLDivElement>;
+  @ViewChild('catTrack') private catTrackRef?: ElementRef<HTMLDivElement>;
+
+  /** Nombre total de boutiques correspondant aux filtres (toutes pages). */
+  readonly totalItems     = signal(0);
 
   // ── Chargement ────────────────────────────────────────────────────────────
   readonly loading        = signal(true);
@@ -165,6 +168,7 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
       next: response => {
         this.shops.set(response.shops.map(s => ({ info: s })));
         this.hasMore.set(response.hasMore);
+        this.totalItems.set(response.totalItems || response.shops.length);
         this.loading.set(false);
         this.reloading.set(false);
       },
@@ -241,19 +245,25 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
     this.loadShops(false);
   }
 
+  readonly hasActiveFilters = computed(() => this.activeCategory() !== 'all' || !!this.searchQuery().trim());
+
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.activeCategory.set('all');
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.loadShops(false);
+  }
+
   visitShop(slug: string, event?: Event): void {
     event?.stopPropagation();
     this.router.navigate(['/shop', slug], { queryParams: { source: 'discover' } });
   }
 
-  carouselNext(shopSlug: string, event: Event): void {
-    event.stopPropagation();
-    document.getElementById(`carousel-${shopSlug}`)?.scrollBy({ left: 140, behavior: 'smooth' });
-  }
-
-  carouselPrev(shopSlug: string, event: Event): void {
-    event.stopPropagation();
-    document.getElementById(`carousel-${shopSlug}`)?.scrollBy({ left: -140, behavior: 'smooth' });
+  /** Fait défiler la barre de catégories d'environ une largeur visible. */
+  scrollCategories(dir: 1 | -1): void {
+    const el = this.catTrackRef?.nativeElement;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.max(200, el.clientWidth * 0.7), behavior: 'smooth' });
   }
 
   // ── Sélecteur de pays ─────────────────────────────────────────────────────
@@ -279,17 +289,17 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
     return !!value && (value.startsWith('http') || value.startsWith('data:'));
   }
 
-  getBannerImage(card: ShopCard): string {
-    const url = card.info.previewProducts?.find(p => this.isUrl(p.image))?.image ?? '';
-    return cloudinaryThumb(url, 400, 240);
-  }
-
-  thumbUrl(url: string): string {
-    return cloudinaryThumb(url, 120, 120);
-  }
-
-  getBannerBackground(card: ShopCard): string {
-    const color = card.info.coverColor || '#008060';
-    return `linear-gradient(135deg, ${color}dd, ${color}88)`;
+  /**
+   * Images de couverture d'une carte : jusqu'à 3 photos de produits.
+   * La première, affichée en grand, est demandée plus large que les suivantes.
+   */
+  coverImages(card: ShopCard): string[] {
+    const urls = (card.info.previewProducts ?? [])
+      .map(p => p.image)
+      .filter(url => this.isUrl(url))
+      .slice(0, 3);
+    return urls.map((url, i) =>
+      i === 0 ? cloudinaryThumb(url, urls.length === 1 ? 640 : 440, 400) : cloudinaryThumb(url, 240, 200),
+    );
   }
 }
