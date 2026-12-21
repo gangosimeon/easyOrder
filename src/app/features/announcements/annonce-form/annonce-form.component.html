@@ -1,57 +1,57 @@
-<div class="form-dialog">
-  <!-- Header dynamique selon le type -->
-  <div class="dialog-header" [style.background]="currentConfig.color">
-    <div class="header-icon">
-      <mat-icon>{{ currentConfig.icon }}</mat-icon>
-    </div>
+<div class="form-dialog" [style.--type]="currentConfig.color">
+  <!-- En-tête -->
+  <div class="dialog-header">
+    <div class="header-icon"><mat-icon>{{ data.mode === 'add' ? 'campaign' : 'edit' }}</mat-icon></div>
     <div class="header-text">
-      <h2>{{ data.mode === 'add' ? 'Nouvelle Annonce' : 'Modifier Annonce' }}</h2>
-      <span class="header-sub">{{ currentConfig.label }}</span>
+      <h2>{{ data.mode === 'add' ? 'Nouvelle annonce' : "Modifier l'annonce" }}</h2>
+      <span class="header-sub">
+        <span class="type-chip"><mat-icon>{{ currentConfig.icon }}</mat-icon>{{ currentConfig.label }}</span>
+      </span>
     </div>
-    <button class="close-btn" (click)="onCancel()"><mat-icon>close</mat-icon></button>
+    <button type="button" class="close-btn" (click)="onCancel()" aria-label="Fermer"><mat-icon>close</mat-icon></button>
   </div>
 
-  <!-- Aperçu live -->
-  <div class="preview-banner" [style.background]="currentConfig.bgColor"
-       [style.border-left-color]="currentConfig.color">
-    <span class="preview-emoji">{{ selectedEmoji() }}</span>
-    <div class="preview-text">
-      <strong [style.color]="currentConfig.color">{{ form.get('titre')?.value || 'Titre de l\'annonce' }}</strong>
-      <p>{{ form.get('message')?.value || 'Votre message apparaîtra ici…' }}</p>
-    </div>
-    <div class="preview-badge" [style.background]="currentConfig.color">
-      {{ currentConfig.label }}
+  <!-- Aperçu en direct -->
+  <div class="preview-section">
+    <p class="pf-section">Aperçu dans votre boutique</p>
+    <div class="preview-banner">
+      <span class="preview-emoji">{{ selectedEmoji() }}</span>
+      <div class="preview-text">
+        <strong>{{ form.get('titre')?.value || "Titre de l'annonce" }}</strong>
+        <p>{{ form.get('message')?.value || 'Votre message apparaîtra ici…' }}</p>
+      </div>
+      <span class="preview-badge">{{ currentConfig.label }}</span>
     </div>
   </div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-body">
 
     <!-- Type d'annonce -->
-    <div class="section-label"><mat-icon>tune</mat-icon> Type d'annonce</div>
-    <div class="type-grid">
+    <p class="pf-section">Type d'annonce</p>
+    <div class="type-grid" role="radiogroup" aria-label="Type d'annonce">
       @for (type of types; track type) {
-        <button type="button" class="type-btn"
+        <button type="button" class="type-btn" role="radio"
                 [class.selected]="selectedType() === type"
+                [attr.aria-checked]="selectedType() === type"
                 [style.--type-color]="typeConfig[type].color"
-                (click)="onTypeChange(type); form.get('type')?.setValue(type)"
-                matRipple>
+                (click)="onTypeChange(type); form.get('type')?.setValue(type)">
           <mat-icon>{{ typeConfig[type].icon }}</mat-icon>
           <span>{{ typeConfig[type].label }}</span>
         </button>
       }
     </div>
 
-    <!-- Titre -->
+    <!-- Contenu -->
+    <p class="pf-section">Contenu</p>
     <mat-form-field appearance="outline">
       <mat-label>Titre de l'annonce</mat-label>
-      <input matInput formControlName="titre" placeholder="Ex: Grande Promotion !" />
+      <input matInput formControlName="titre" placeholder="Ex : Grande promotion !" />
       <mat-icon matSuffix>title</mat-icon>
       @if (form.get('titre')?.hasError('required')) {
         <mat-error>Le titre est requis</mat-error>
       }
     </mat-form-field>
 
-    <!-- Message -->
     <mat-form-field appearance="outline">
       <mat-label>Message</mat-label>
       <textarea matInput formControlName="message" rows="3"
@@ -65,78 +65,78 @@
       }
     </mat-form-field>
 
-    <!-- Emoji -->
-    <div class="section-label"><mat-icon>mood</mat-icon> Emoji de l'annonce</div>
-    <div class="emoji-section">
-      <div class="selected-emoji-big">{{ selectedEmoji() }}</div>
-      <div class="emoji-grid">
-        @for (emoji of emojis; track emoji) {
-          <button type="button" class="emoji-btn"
-                  [class.selected]="selectedEmoji() === emoji"
-                  (click)="selectEmoji(emoji)" matRipple>{{ emoji }}</button>
-        }
-      </div>
-    </div>
-
-    <!-- Image -->
-    <div class="section-label"><mat-icon>image</mat-icon> Image de l'annonce (optionnel)</div>
-    <input #fileInputRef type="file" accept="image/*" class="hidden-input" (change)="onFileSelected($event)" />
-    <div class="image-mode-tabs">
-      <button type="button" class="mode-tab" [class.active]="imageMode() === 'url'" (click)="setImageMode('url')">
-        <mat-icon>link</mat-icon> URL
-      </button>
-      <button type="button" class="mode-tab" [class.active]="imageMode() === 'upload'" (click)="setImageMode('upload')">
-        <mat-icon>add_photo_alternate</mat-icon> Photo
-      </button>
-    </div>
-    <div class="image-content">
-      <div class="image-preview">
-        @if (imageMode() === 'upload' && uploadedImage()) {
-          <img [src]="uploadedImage()" alt="Aperçu" class="url-thumb" />
-        } @else if (imageMode() === 'url' && imageUrl()) {
-          <img [src]="imageUrl()" alt="Aperçu" class="url-thumb" (error)="imgError($event)" />
-        } @else {
-          <mat-icon class="img-placeholder">shopping_bag</mat-icon>
-        }
-      </div>
-
-      @if (imageMode() === 'url') {
-        <div class="url-input-wrap">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>URL de l'image</mat-label>
-            <input matInput type="url" [value]="imageUrl()" (input)="setImageUrl($event)"
-                   placeholder="https://example.com/image.jpg" />
-            <mat-icon matSuffix>link</mat-icon>
-          </mat-form-field>
-          <p class="url-hint">Sans image, une icône shopping par défaut sera affichée.</p>
-        </div>
-      } @else {
-        <div class="upload-zone">
-          <button type="button" class="upload-btn" (click)="triggerUpload()" [disabled]="uploading()" matRipple>
-            @if (uploading()) {
-              <mat-icon class="spin">sync</mat-icon>
-              <span>Envoi en cours…</span>
-            } @else {
-              <mat-icon>upload_file</mat-icon>
-              <span>{{ uploadedImage() ? 'Changer l\'image' : 'Choisir une image' }}</span>
-            }
-          </button>
-          @if (uploadedImage() && !uploading()) {
-            <p class="upload-ok"><mat-icon>check_circle</mat-icon> Image chargée</p>
-          }
-          @if (uploadError()) {
-            <p class="upload-err"><mat-icon>error</mat-icon> {{ uploadError() }}</p>
-          }
-        </div>
+    <!-- Émoji -->
+    <p class="pf-section">Émoji</p>
+    <div class="emoji-grid">
+      @for (emoji of emojis; track emoji) {
+        <button type="button" class="emoji-btn"
+                [class.selected]="selectedEmoji() === emoji"
+                [attr.aria-pressed]="selectedEmoji() === emoji"
+                (click)="selectEmoji(emoji)">{{ emoji }}</button>
       }
     </div>
 
-    <!-- Dates -->
+    <!-- Image -->
+    <p class="pf-section">Image (optionnel)</p>
+    <input #fileInputRef type="file" accept="image/*" class="hidden-input" (change)="onFileSelected($event)" />
+    <div class="image-block">
+      <div class="image-mode-tabs">
+        <button type="button" class="mode-tab" [class.active]="imageMode() === 'upload'" (click)="setImageMode('upload')">
+          <mat-icon>add_photo_alternate</mat-icon> Photo
+        </button>
+        <button type="button" class="mode-tab" [class.active]="imageMode() === 'url'" (click)="setImageMode('url')">
+          <mat-icon>link</mat-icon> URL
+        </button>
+      </div>
+      <div class="image-content">
+        <div class="image-preview">
+          @if (imageMode() === 'upload' && uploadedImage()) {
+            <img [src]="uploadedImage()" alt="Aperçu" class="url-thumb" />
+          } @else if (imageMode() === 'url' && imageUrl()) {
+            <img [src]="imageUrl()" alt="Aperçu" class="url-thumb" (error)="imgError($event)" />
+          } @else {
+            <mat-icon class="img-placeholder">image</mat-icon>
+          }
+        </div>
+
+        @if (imageMode() === 'url') {
+          <div class="url-input-wrap">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>URL de l'image</mat-label>
+              <input matInput type="url" [value]="imageUrl()" (input)="setImageUrl($event)"
+                     placeholder="https://example.com/image.jpg" />
+              <mat-icon matSuffix>link</mat-icon>
+            </mat-form-field>
+            <p class="url-hint">Sans image, l'émoji choisi sera affiché.</p>
+          </div>
+        } @else {
+          <div class="upload-zone">
+            <button type="button" class="upload-btn" (click)="triggerUpload()" [disabled]="uploading()">
+              @if (uploading()) {
+                <mat-icon class="spin">sync</mat-icon>
+                <span>Envoi en cours…</span>
+              } @else {
+                <mat-icon>upload_file</mat-icon>
+                <span>{{ uploadedImage() ? "Changer l'image" : 'Choisir une image' }}</span>
+              }
+            </button>
+            @if (uploadedImage() && !uploading()) {
+              <p class="upload-ok"><mat-icon>check_circle</mat-icon> Image chargée</p>
+            }
+            @if (uploadError()) {
+              <p class="upload-err"><mat-icon>error</mat-icon> {{ uploadError() }}</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Période -->
+    <p class="pf-section">Période de diffusion</p>
     <div class="row-2">
       <mat-form-field appearance="outline">
         <mat-label>Date de début</mat-label>
         <input matInput type="date" formControlName="dateDebut" />
-        <mat-icon matSuffix>calendar_today</mat-icon>
         @if (form.get('dateDebut')?.hasError('required')) {
           <mat-error>Date requise</mat-error>
         }
@@ -144,32 +144,32 @@
       <mat-form-field appearance="outline">
         <mat-label>Date de fin (optionnel)</mat-label>
         <input matInput type="date" formControlName="dateFin" />
-        <mat-icon matSuffix>event</mat-icon>
       </mat-form-field>
     </div>
 
-    <!-- Toggles -->
+    <!-- Options -->
+    <p class="pf-section">Options</p>
     <div class="toggles-row">
-      <div class="toggle-item">
+      <div class="toggle-item" [class.is-on]="form.get('active')?.value">
         <div class="toggle-info">
-          <mat-icon>visibility</mat-icon>
+          <span class="toggle-icon"><mat-icon>visibility</mat-icon></span>
           <div>
-            <span class="toggle-title">Annonce active</span>
-            <span class="toggle-sub">Visible pour les clients</span>
+            <span class="toggle-title">Afficher dans la boutique</span>
+            <span class="toggle-sub">Visible par vos clients pendant la période choisie</span>
           </div>
         </div>
-        <mat-slide-toggle formControlName="active" color="primary" />
+        <mat-slide-toggle formControlName="active" color="primary" aria-label="Afficher dans la boutique" />
       </div>
 
-      <div class="toggle-item">
+      <div class="toggle-item" [class.is-on]="form.get('epinglee')?.value">
         <div class="toggle-info">
-          <mat-icon>push_pin</mat-icon>
+          <span class="toggle-icon"><mat-icon>push_pin</mat-icon></span>
           <div>
             <span class="toggle-title">Épingler</span>
-            <span class="toggle-sub">Afficher en priorité</span>
+            <span class="toggle-sub">Afficher en priorité, avant les autres annonces</span>
           </div>
         </div>
-        <mat-slide-toggle formControlName="epinglee" color="warn" />
+        <mat-slide-toggle formControlName="epinglee" color="primary" aria-label="Épingler l'annonce" />
       </div>
     </div>
 
@@ -178,11 +178,9 @@
       <button type="button" mat-stroked-button (click)="onCancel()" class="btn-cancel">
         Annuler
       </button>
-      <button type="submit" mat-raised-button class="btn-save"
-              [disabled]="form.invalid"
-              [style.background]="currentConfig.color">
+      <button type="submit" mat-raised-button class="btn-save" [disabled]="form.invalid">
         <mat-icon>{{ data.mode === 'add' ? 'campaign' : 'save' }}</mat-icon>
-        {{ data.mode === 'add' ? 'Publier' : 'Mettre à jour' }}
+        {{ data.mode === 'add' ? "Publier l'annonce" : 'Enregistrer' }}
       </button>
     </div>
 

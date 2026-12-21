@@ -166,28 +166,28 @@ $border-color: #e5e7eb;
 .otp-input {
   width: 48px;
   height: 56px;
-  border-radius: 12px;
-  border: 2px solid var(--border-color, $border-color);
-  background: var(--card-bg, $card-bg);
+  border-radius: var(--input-radius, 8px);
+  border: 1px solid var(--input-border, #C9D6DF);
+  background: var(--input-bg, #fff);
   color: var(--text-primary, $text-primary);
   font-size: 24px;
   font-weight: 600;
   text-align: center;
   outline: none;
-  transition: all 0.2s ease;
-  caret-color: $primary-color;
+  transition: var(--input-transition, border-color .15s ease, box-shadow .15s ease);
+  caret-color: var(--input-border-focus, #008060);
 
   @media (min-width: 768px) {
     width: 52px;
     height: 64px;
     font-size: 28px;
-    border-radius: 14px;
   }
 
+  &:hover { border-color: var(--input-border-hover, #A7BAC7); }
+
   &:focus {
-    border-color: $primary-color;
-    box-shadow: 0 0 0 3px rgba(232, 82, 26, 0.15);
-    transform: translateY(-2px);
+    border-color: var(--input-border-focus, #008060);
+    box-shadow: var(--input-focus-ring, 0 0 0 3px rgba(0, 128, 96, .12));
   }
 
   &:not(:placeholder-shown) {

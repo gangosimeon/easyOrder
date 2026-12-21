@@ -15,6 +15,11 @@ $bg-soft:       var(--bg-main);
 main {
   display: block;
 }
+
+// Ancres du menu : on laisse la place à la barre de navigation fixe (60px)
+main > [id] {
+  scroll-margin-top: calc(60px + var(--statusbar-inset, 0px));
+}
 .header-bg {
   position: absolute; inset: 0;
   background: linear-gradient(135deg, rgba(0,0,0,.35), rgba(0,0,0,.1));

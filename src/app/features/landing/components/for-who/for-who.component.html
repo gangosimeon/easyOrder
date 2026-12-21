@@ -1,22 +1,24 @@
-<section class="lp-forw" id="for-who">
+<section class="lp-forw" aria-labelledby="lp-forw-title">
   <div class="lp-forw__container">
-    <div class="lp-forw__header">
-      <span class="lp-section-label">POUR QUI ?</span>
-      <h2 class="lp-section-title">JeCreeMaBoutique est pour tous les vendeurs</h2>
+    <div class="lp-section-head">
+      <span class="lp-section-label">Pour qui ?</span>
+      <h2 class="lp-section-title" id="lp-forw-title">Pensée pour <em>tous les vendeurs</em></h2>
+      <p class="lp-section-sub">Que vous vendiez sur WhatsApp, en boutique ou sur les réseaux sociaux, JeCréeMaBoutique s'adapte à votre activité.</p>
     </div>
   </div>
 
   <div class="lp-forw__scroll-track">
-    <div class="lp-forw__cards">
+    <ul class="lp-forw__cards">
       @for (p of profiles; track p.title) {
-        <div class="lp-forw__card">
-          <div class="lp-forw__card-avatar" [style.background]="p.color + '20'">
-            <mat-icon class="lp-forw__card-icon" [style.color]="p.color">{{ p.icon }}</mat-icon>
-          </div>
+        <li class="lp-forw__card" [style.--c]="p.color">
+          <span class="lp-forw__card-avatar"><mat-icon>{{ p.icon }}</mat-icon></span>
           <h3 class="lp-forw__card-title">{{ p.title }}</h3>
           <p class="lp-forw__card-desc">{{ p.description }}</p>
-        </div>
+        </li>
       }
-    </div>
+    </ul>
   </div>
+  <p class="lp-forw__hint" aria-hidden="true">
+    <mat-icon>swipe</mat-icon> Faites glisser pour voir plus
+  </p>
 </section>

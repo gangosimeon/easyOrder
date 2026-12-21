@@ -109,13 +109,50 @@ $muted: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   color: $text;
+  transition: background .2s, border-color .2s, color .2s;
+
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  &-lines {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 14px;
+
+    span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform .25s ease, opacity .2s ease, top .25s ease;
+
+      &:nth-child(1) { top: 0; }
+      &:nth-child(2) { top: 6px; }
+      &:nth-child(3) { top: 12px; }
+    }
+  }
+
+  &.is-open {
+    background: color-mix(in srgb, var(--primary) 10%, white);
+    border-color: color-mix(in srgb, var(--primary) 30%, white);
+    color: var(--primary);
+
+    .lp-nav__burger-lines span {
+      &:nth-child(1) { top: 6px; transform: rotate(45deg); }
+      &:nth-child(2) { opacity: 0; }
+      &:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+    }
+  }
 }
 
 /* ============================================================
@@ -123,20 +160,43 @@ $muted: var(--text-secondary);
    ============================================================ */
 
 .lp-nav__overlay {
-  position: fixed;
-  inset: calc(60px + var(--ticker-h, 0px)) 0 0 0;
-  background: rgba(0, 0, 0, .4);
+  /* Ancré juste sous la barre (fixe), quelle que soit sa position. */
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(100dvh - 60px - var(--statusbar-inset, 0px));
+  background: rgba(15, 23, 42, .45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 99;
-  animation: fadeIn .15s ease;
+  animation: fadeIn .2s ease;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lp-nav__drawer {
   background: #fff;
-  padding: 24px 20px;
+  padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  border-radius: 0 0 24px 24px;
+  border-top: 1px solid #eef0f3;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .28);
+  animation: lpSlideDown .28s cubic-bezier(.2, .8, .2, 1);
+  max-width: 560px;
+  margin: 0 auto;
+
+  &-label {
+    margin: 0 0 -8px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+  }
 
   &-links {
     list-style: none;
@@ -144,33 +204,11 @@ $muted: var(--text-secondary);
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
 
-    li button,
-    li a {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      font-weight: 600;
-      color: $text;
-      padding: 12px 8px;
-      border-radius: 8px;
-      transition: background .15s, color .15s;
-      text-decoration: none;
-
-      &:hover {
-        background: var(--bg-main);
-      }
-
-      &.is-active {
-        color: $primary;
-        background: color-mix(in srgb, var(--primary) 8%, white);
-        font-weight: 700;
-      }
+    li {
+      animation: lpItemIn .32s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--i, 0) * 35ms + 40ms);
     }
   }
 
@@ -178,6 +216,88 @@ $muted: var(--text-secondary);
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f3f5;
+  }
+}
+
+.lp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  font: inherit;
+  color: $text;
+  transition: background .15s, border-color .15s;
+
+  &:hover { background: #f8fafc; }
+  &:active { background: #f1f5f9; }
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+  &__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #f3f4f6;
+    color: #4b5563;
+    transition: background .15s, color .15s;
+
+    mat-icon { font-size: 21px; width: 21px; height: 21px; }
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #111827;
+  }
+
+  &__desc {
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #c4c9d0;
+    transition: transform .15s, color .15s;
+  }
+
+  &:hover &__chevron { transform: translateX(2px); color: #9ca3af; }
+
+  &.is-active {
+    background: color-mix(in srgb, var(--primary) 7%, white);
+    border-color: color-mix(in srgb, var(--primary) 18%, white);
+
+    .lp-menu-item__icon { background: var(--primary); color: #fff; }
+    .lp-menu-item__title { color: var(--primary); }
+    .lp-menu-item__chevron { color: var(--primary); }
   }
 }
 
@@ -222,6 +342,25 @@ $muted: var(--text-secondary);
   &--full {
     width: 100%;
   }
+
+  &--lg {
+    min-height: 50px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+
+  &--ghost {
+    background: #f3f4f6;
+    color: #111827;
+
+    &:hover { background: #e5e7eb; }
+  }
+
+  &--primary { box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--primary) 70%, transparent); }
+
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  mat-icon { font-size: 19px; width: 19px; height: 19px; }
 }
 
 /* ============================================================
@@ -236,6 +375,22 @@ $muted: var(--text-secondary);
   to {
     opacity: 1;
   }
+}
+
+@keyframes lpSlideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes lpItemIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-nav__overlay,
+  .lp-nav__drawer,
+  .lp-nav__drawer-links li { animation: none; }
 }
 
 /* ============================================================

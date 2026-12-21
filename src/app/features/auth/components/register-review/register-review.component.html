@@ -1,0 +1,53 @@
+<div class="preview" [style.background]="summary().coverColor">
+  @if (isImage(summary().logo)) {
+    <img class="preview-logo preview-logo--img" [src]="summary().logo" alt="Logo de la boutique" />
+  } @else {
+    <span class="preview-logo" aria-hidden="true">{{ summary().logo }}</span>
+  }
+  <div class="preview-text">
+    <strong>{{ summary().name }}</strong>
+    <span>{{ summary().address || 'Adresse non renseignée' }}</span>
+  </div>
+</div>
+
+<section class="review-card">
+  <header class="review-head">
+    <h3><mat-icon aria-hidden="true">storefront</mat-icon> Votre boutique</h3>
+    <button type="button" class="review-edit" (click)="edit.emit(0)" aria-label="Modifier la boutique et le téléphone">
+      <mat-icon>edit</mat-icon> Modifier
+    </button>
+  </header>
+  <dl>
+    <div><dt>Nom</dt><dd>{{ summary().name }}</dd></div>
+    <div><dt>Téléphone</dt><dd>{{ summary().phone }}</dd></div>
+  </dl>
+</section>
+
+<section class="review-card">
+  <header class="review-head">
+    <h3><mat-icon aria-hidden="true">palette</mat-icon> Présentation</h3>
+    <button type="button" class="review-edit" (click)="edit.emit(1)" aria-label="Modifier la présentation">
+      <mat-icon>edit</mat-icon> Modifier
+    </button>
+  </header>
+  <dl>
+    <div><dt>Description</dt><dd [class.empty]="!summary().description">{{ summary().description || 'Non renseignée' }}</dd></div>
+    <div><dt>Adresse</dt><dd [class.empty]="!summary().address">{{ summary().address || 'Non renseignée' }}</dd></div>
+    <div>
+      <dt>Couleur</dt>
+      <dd><span class="swatch" [style.background]="summary().coverColor"></span>{{ summary().coverColor }}</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="review-card">
+  <header class="review-head">
+    <h3><mat-icon aria-hidden="true">lock</mat-icon> Sécurité</h3>
+    <button type="button" class="review-edit" (click)="edit.emit(2)" aria-label="Modifier le mot de passe">
+      <mat-icon>edit</mat-icon> Modifier
+    </button>
+  </header>
+  <dl>
+    <div><dt>Mot de passe</dt><dd>•••••••• <span class="ok"><mat-icon>check_circle</mat-icon> confirmé</span></dd></div>
+  </dl>
+</section>

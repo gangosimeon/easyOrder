@@ -1,48 +1,36 @@
-<div class="form-dialog">
-  <!-- Header -->
-  <div class="dialog-header" [style.background]="selectedColor()">
-    <div class="header-icon">
-      <mat-icon>{{ selectedIcon() }}</mat-icon>
+<div class="form-dialog" [style.--cat]="selectedColor()">
+  <!-- En-tête -->
+  <div class="dialog-header">
+    <div class="header-icon"><mat-icon>{{ data.mode === 'add' ? 'create_new_folder' : 'edit' }}</mat-icon></div>
+    <div class="header-text">
+      <h2>{{ data.mode === 'add' ? 'Nouvelle catégorie' : 'Modifier la catégorie' }}</h2>
+      <span class="header-sub">Regroupez vos produits pour faciliter la navigation de vos clients</span>
     </div>
-    <h2>{{ data.mode === 'add' ? 'Nouvelle Catégorie' : 'Modifier Catégorie' }}</h2>
-    <button class="close-btn" (click)="onCancel()">
+    <button type="button" class="close-btn" (click)="onCancel()" aria-label="Fermer">
       <mat-icon>close</mat-icon>
     </button>
   </div>
 
-  <!-- Preview live -->
-  <div class="preview-card" [style.border-color]="selectedColor() + '40'">
-    <div class="preview-icon"
-         [style.background]="selectedColor() + '20'"
-         [style.color]="selectedColor()">
-      <mat-icon>{{ selectedIcon() }}</mat-icon>
+  <!-- Aperçu en direct -->
+  <div class="preview-section">
+    <p class="pf-section">Aperçu</p>
+    <div class="preview-card">
+      <div class="preview-icon"><mat-icon>{{ selectedIcon() }}</mat-icon></div>
+      <div class="preview-text">
+        <span class="preview-name">{{ form.get('name')?.value || 'Nom de la catégorie' }}</span>
+        <span class="preview-desc">{{ form.get('description')?.value || 'Description de la catégorie' }}</span>
+      </div>
+      <span class="preview-chip"><mat-icon>{{ selectedIcon() }}</mat-icon>{{ form.get('name')?.value || 'Catégorie' }}</span>
     </div>
-    <span class="preview-name">{{ form.get('name')?.value || 'Nom catégorie' }}</span>
   </div>
 
-  <!-- Form -->
+  <!-- Formulaire -->
   <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-body">
 
-    <!-- Icône -->
-    <div class="section-label">
-      <mat-icon>emoji_symbols</mat-icon> Choisir une icône
-    </div>
-    <div class="icon-grid">
-      <!-- ✅ Angular 20 @for avec track -->
-      @for (item of categoryIcons; track item.value) {
-        <button type="button" class="icon-btn"
-                [class.selected]="selectedIcon() === item.value"
-                (click)="selectIcon(item)"
-                [title]="item.label" matRipple>
-          <mat-icon>{{ item.value }}</mat-icon>
-          <span>{{ item.label }}</span>
-        </button>
-      }
-    </div>
-
+    <p class="pf-section">Informations</p>
     <mat-form-field appearance="outline">
       <mat-label>Nom de la catégorie</mat-label>
-      <input matInput formControlName="name" placeholder="Ex: Alimentation" />
+      <input matInput formControlName="name" placeholder="Ex : Alimentation" />
       <mat-icon matSuffix>label</mat-icon>
       @if (form.get('name')?.hasError('required')) {
         <mat-error>Le nom est requis</mat-error>
@@ -55,21 +43,35 @@
     <mat-form-field appearance="outline">
       <mat-label>Description (optionnel)</mat-label>
       <textarea matInput formControlName="description" rows="2"
-                placeholder="Ex: Nourriture et épicerie"></textarea>
+                placeholder="Ex : Nourriture et épicerie"></textarea>
     </mat-form-field>
 
-
-
-    <!-- Couleur -->
-    <div class="section-label">
-      <mat-icon>palette</mat-icon> Choisir une couleur
+    <p class="pf-section">Icône</p>
+    <div class="icon-grid" role="radiogroup" aria-label="Icône de la catégorie">
+      @for (item of categoryIcons; track item.value) {
+        <button type="button" class="icon-btn" role="radio"
+                [class.selected]="selectedIcon() === item.value"
+                [attr.aria-checked]="selectedIcon() === item.value"
+                (click)="selectIcon(item)"
+                [title]="item.label">
+          <mat-icon>{{ item.value }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </button>
+      }
     </div>
-    <div class="color-grid">
+
+    <p class="pf-section">Couleur</p>
+    <div class="color-grid" role="radiogroup" aria-label="Couleur de la catégorie">
       @for (color of categoryColors; track color) {
-        <button type="button" class="color-btn"
+        <button type="button" class="color-btn" role="radio"
                 [class.selected]="selectedColor() === color"
-                [style.background]="color"
-                (click)="selectColor(color)" matRipple>
+                [attr.aria-checked]="selectedColor() === color"
+                [attr.aria-label]="'Couleur ' + color"
+                [style.--swatch]="color"
+                (click)="selectColor(color)">
+          @if (selectedColor() === color) {
+            <mat-icon>check</mat-icon>
+          }
         </button>
       }
     </div>
@@ -79,11 +81,9 @@
       <button type="button" mat-stroked-button (click)="onCancel()" class="btn-cancel">
         Annuler
       </button>
-      <button type="submit" mat-raised-button class="btn-save"
-              [disabled]="form.invalid"
-              [style.background]="selectedColor()">
+      <button type="submit" mat-raised-button class="btn-save" [disabled]="form.invalid">
         <mat-icon>{{ data.mode === 'add' ? 'add' : 'save' }}</mat-icon>
-        {{ data.mode === 'add' ? 'Créer' : 'Mettre à jour' }}
+        {{ data.mode === 'add' ? 'Créer la catégorie' : 'Enregistrer' }}
       </button>
     </div>
   </form>

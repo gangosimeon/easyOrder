@@ -1,0 +1,207 @@
+/* ── Gabarit des pages d'authentification ───────────────────────────────── */
+:host {
+  display: block;
+  --auth-green:       var(--primary, #008060);
+  --auth-green-dark:  var(--primary-dark, #004C3F);
+  --auth-green-light: #E4F4EE;
+}
+/* Marges complètes sur les textes : celles de .mat-typography (sur le body) seraient sinon ajoutées. */
+
+.auth-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* La barre de navigation est fixe (60 px + zone d'état Android) */
+  padding: calc(60px + var(--statusbar-inset, 0px) + 28px) 24px calc(32px + var(--bottom-safe-area, 0px));
+  background:
+    radial-gradient(circle at 12% 18%, rgba(0, 128, 96, .07) 0, transparent 42%),
+    radial-gradient(circle at 88% 85%, rgba(0, 128, 96, .06) 0, transparent 40%),
+    #F5F8F7;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 1040px;
+  min-height: 620px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  background: #fff;
+  border-radius: 28px;
+  overflow: hidden;
+  overflow: clip;   /* contrairement à hidden, laisse fonctionner le position: sticky du panneau */
+  box-shadow: 0 18px 50px -18px rgba(0, 76, 63, .28), 0 2px 8px rgba(0, 0, 0, .04);
+}
+
+/* ── Panneau de marque ──────────────────────────────────────────────────── */
+.auth-panel {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 76px 44px 56px;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(160deg, var(--auth-green) 0%, var(--auth-green-dark) 100%);
+  /* Bord droit arrondi, comme la maquette */
+  border-radius: 0 160px 160px 0 / 0 50% 50% 0;
+}
+
+.panel-shape {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(255, 255, 255, .07);
+
+  &--a { width: 320px; height: 320px; top: -120px; left: -110px; }
+  &--b { width: 220px; height: 220px; bottom: -80px; right: 10px; background: rgba(255, 255, 255, .05); }
+}
+
+.panel-inner {
+  /* Reste visible quand le formulaire (inscription) est plus haut que l'écran */
+  position: sticky;
+  top: calc(60px + var(--statusbar-inset, 0px) + 48px);
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+
+.brand-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--auth-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .15);
+
+  img { width: 42px; height: 42px; object-fit: contain; }
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: .2px;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+
+.panel-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: .88;
+}
+
+.panel-cta {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  p { margin: 0; font-size: 13px; opacity: .8; }
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  height: 46px;
+  padding: 0 28px;
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .4px;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+
+  &:hover { background: #fff; color: var(--auth-green-dark); }
+  &:focus-visible { outline: 3px solid rgba(255, 255, 255, .55); outline-offset: 3px; }
+}
+
+/* ── Zone formulaire ────────────────────────────────────────────────────── */
+.auth-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 48px 56px;
+}
+
+/* ── Tablette : panneau plus étroit ─────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .auth-card { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .auth-panel { padding: 48px 28px; }
+  .panel-title { font-size: 25px; }
+  .auth-content { padding: 40px 36px; }
+}
+
+/* ── Mobile : en-tête compact, formulaire pleine largeur ────────────────── */
+@media (max-width: 767px) {
+  .auth-page {
+    align-items: stretch;
+    padding: calc(60px + var(--statusbar-inset, 0px)) 0 0;
+    background: #fff;
+  }
+
+  .auth-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .auth-panel {
+    align-items: center;
+    padding: 28px 24px 44px;
+    border-radius: 0 0 50% 50% / 0 0 36px 36px;
+  }
+
+  .panel-inner { position: relative; top: auto; }
+
+  .panel-shape--a { width: 200px; height: 200px; top: -90px; left: -70px; }
+  .panel-shape--b { display: none; }
+
+  .brand { flex-direction: row; gap: 10px; margin-bottom: 14px; }
+  .brand-logo { width: 42px; height: 42px; img { width: 28px; height: 28px; } }
+  .brand-name { font-size: 15px; }
+  .panel-title { font-size: 22px; margin: 0 0 6px; }
+  .panel-text { font-size: 13.5px; }
+  /* Le lien vers l'autre page reste disponible sous le formulaire */
+  .panel-cta { display: none; }
+
+  .auth-content {
+    padding: 28px 20px calc(32px + var(--bottom-safe-area, 0px));
+  }
+}
+
+@media (max-width: 359px) {
+  .auth-content { padding-left: 14px; padding-right: 14px; }
+}

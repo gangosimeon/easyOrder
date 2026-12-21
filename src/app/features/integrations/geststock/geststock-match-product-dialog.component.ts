@@ -92,7 +92,14 @@ export interface GeststockMatchProductData {
   styles: [`
     .muted { color: #6b7280; font-size: 0.9rem; }
     .search { display: flex; gap: 8px; margin: 8px 0 12px; }
-    .search-input { flex: 1; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; }
+    .search-input {
+      flex: 1; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.95rem;
+      background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--input-radius);
+      transition: var(--input-transition);
+    }
+    .search-input:hover { border-color: var(--input-border-hover); }
+    .search-input:focus { outline: none; border-color: var(--input-border-focus); box-shadow: var(--input-focus-ring); }
+    .search-input::placeholder { color: var(--input-placeholder); }
     .candidates { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
     .candidate {
       display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;

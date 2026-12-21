@@ -1,451 +1,519 @@
-<div class="profile-page" [style.--cover]="selectedColor()">
+<div class="pf" [style.--accent]="selectedColor()">
 
-  <!-- Page header -->
-  <div class="page-header">
-    <div class="page-header-left">
-      <h1 class="page-title">
-        <mat-icon class="title-icon">manage_accounts</mat-icon> Mon Profil
-      </h1>
-      <p class="page-subtitle">Modifiez les informations de votre boutique</p>
+  <!-- ── En-tête ── -->
+  <header class="pf-head">
+    <div class="pf-head__text">
+      <h1 class="pf-title">Mon profil</h1>
+      <p class="pf-sub">Gérez l'apparence, les informations et la sécurité de votre boutique</p>
     </div>
     @if (shopUrl()) {
-      <a [href]="shopUrl()" target="_blank" class="btn-view-shop" matRipple>
-        <mat-icon>store</mat-icon>
+      <a [href]="shopUrl()" target="_blank" rel="noopener" class="pf-btn pf-btn--accent" matRipple>
+        <mat-icon>storefront</mat-icon>
         <span>Voir ma boutique</span>
       </a>
     }
-  </div>
+  </header>
 
-  <!-- Cover card — layout horizontal -->
-  <div class="cover-card">
-    <div class="visual-section" [style.--cover]="selectedColor()">
-      <input #logoFileRef type="file" accept="image/*" class="hidden-input" (change)="onLogoFileSelected($event)" />
+  <!-- ── Identité & apparence ── -->
+  <section class="pf-card pf-identity">
+    <input #logoFileRef type="file" accept="image/*" class="pf-hidden" (change)="onLogoFileSelected($event)" />
 
-      <!-- Colonne gauche : logo -->
-      <div class="cover-col-logo">
-        <div class="logo-circle-wrap">
-          <div class="logo-circle">
-            @if (logoMode() === 'upload' && uploadedLogo()) {
-              <img [src]="uploadedLogo()" alt="logo" class="logo-img" />
-            } @else {
-              <span>{{ selectedLogo() }}</span>
-            }
-          </div>
-          <button class="logo-camera-btn" (click)="triggerLogoUpload()" type="button" aria-label="Changer logo">
-            <mat-icon>photo_camera</mat-icon>
-          </button>
-        </div>
-        <button class="btn-change-photo" (click)="triggerLogoUpload()" type="button">
-          <mat-icon>lock</mat-icon>
-          Changer la photo
-        </button>
-        @if (logoUploading()) {
-          <span class="upload-ok-sm"><mat-icon class="spin">sync</mat-icon> Envoi…</span>
-        }
-        @if (uploadedLogo() && !logoUploading() && logoMode() === 'upload') {
-          <span class="upload-ok-sm"><mat-icon>check_circle</mat-icon> Chargée</span>
-        }
-      </div>
-
-      <!-- Colonne centrale : infos boutique -->
-      <div class="cover-col-info">
-        <h2 class="cover-name">{{ form.get('name')?.value || 'Votre boutique' }}</h2>
-        @if (form.get('description')?.value) {
-          <p class="cover-tagline">{{ form.get('description')?.value }}</p>
-        }
-        @if (form.get('address')?.value) {
-          <div class="cover-location">
-            <mat-icon>location_on</mat-icon>
-            <span>{{ form.get('address')?.value }}</span>
-          </div>
-        }
-      </div>
-
-      <!-- Colonne droite : couleurs + onglets logo -->
-      <div class="cover-col-right">
-        <!-- Couleurs -->
-        <div class="color-grid-cover">
-          @for (color of coverColors; track color) {
-            <button type="button" class="color-dot-cover" matRipple
-                    [style.background]="color"
-                    [class.selected]="selectedColor() === color"
-                    (click)="selectColor(color)">
-              @if (selectedColor() === color) {
-                <mat-icon>check</mat-icon>
-              }
-            </button>
+    <div class="pf-identity__top">
+      <div class="pf-logo">
+        <div class="pf-logo__img">
+          @if (logoMode() === 'upload' && uploadedLogo()) {
+            <img [src]="uploadedLogo()" alt="Logo de la boutique" />
+          } @else {
+            <span>{{ selectedLogo() }}</span>
+          }
+          @if (logoUploading()) {
+            <div class="pf-logo__loading"><mat-icon class="spin">sync</mat-icon></div>
           }
         </div>
+        <button type="button" class="pf-logo__cam" (click)="triggerLogoUpload()" aria-label="Changer la photo" matTooltip="Changer la photo">
+          <mat-icon>photo_camera</mat-icon>
+        </button>
+      </div>
 
-        <!-- Tabs Icône / Photo / Couleur -->
-        <div class="cover-tabs-row">
-          <button type="button" class="cover-tab" [class.active]="logoMode() === 'emoji'" (click)="setLogoMode('emoji')">
-            <mat-icon>emoji_emotions</mat-icon> Icône
-          </button>
-          <button type="button" class="cover-tab" [class.active]="logoMode() === 'upload'" (click)="setLogoMode('upload')">
-            <mat-icon>add_photo_alternate</mat-icon> Photo
-          </button>
-          <button
-            type="button"
-            class="cover-tab"
-            [class.active]="colorPickerOpen()"
-            (click)="openColorPicker()">
-            <mat-icon>palette</mat-icon>
-            Couleur
-          </button>
+      <div class="pf-identity__info">
+        <h2 class="pf-identity__name">{{ form.get('name')?.value || 'Votre boutique' }}</h2>
+        @if (form.get('description')?.value) {
+          <p class="pf-identity__desc">{{ form.get('description')?.value }}</p>
+        }
+        <div class="pf-identity__meta">
+          @if (form.get('address')?.value) {
+            <span><mat-icon>location_on</mat-icon>{{ form.get('address')?.value }}</span>
+          }
+          @if (company()?.phone) {
+            <span><mat-icon>call</mat-icon>{{ company()?.phone }}</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="pf-appearance">
+      <!-- Logo -->
+      <div class="pf-block">
+        <div class="pf-block__head">
+          <span class="pf-label">Logo</span>
+          <div class="pf-segment" role="tablist">
+            <button type="button" role="tab" [class.active]="logoMode() === 'upload'" [attr.aria-selected]="logoMode() === 'upload'" (click)="setLogoMode('upload')">
+              <mat-icon>image</mat-icon> Photo
+            </button>
+            <button type="button" role="tab" [class.active]="logoMode() === 'emoji'" [attr.aria-selected]="logoMode() === 'emoji'" (click)="setLogoMode('emoji')">
+              <mat-icon>mood</mat-icon> Émoji
+            </button>
+          </div>
         </div>
 
-        <!-- Grille emoji (si mode icône) -->
-        @if (logoMode() === 'emoji') {
-          <div class="logo-grid-cover">
+        @if (logoMode() === 'upload') {
+          <button type="button" class="pf-upload" (click)="triggerLogoUpload()" [disabled]="logoUploading()" matRipple>
+            <mat-icon>{{ logoUploading() ? 'sync' : 'cloud_upload' }}</mat-icon>
+            <span class="pf-upload__text">
+              <strong>{{ logoUploading() ? 'Envoi en cours…' : (uploadedLogo() ? 'Remplacer la photo' : 'Importer une photo') }}</strong>
+              <small>PNG ou JPG, format carré recommandé</small>
+            </span>
+          </button>
+          @if (logoUploadErr()) {
+            <p class="pf-inline-error"><mat-icon>error</mat-icon>{{ logoUploadErr() }}</p>
+          }
+        } @else {
+          <div class="pf-emojis">
             @for (logo of shopLogos; track logo) {
-              <button type="button" class="logo-btn" matRipple
+              <button type="button" class="pf-emoji" matRipple
                       [class.selected]="selectedLogo() === logo"
+                      [attr.aria-pressed]="selectedLogo() === logo"
                       (click)="selectLogo(logo)">{{ logo }}</button>
             }
           </div>
         }
+      </div>
 
-        <!-- Choisir autres couleurs que ce qui est proposé -->
-        @if (colorPickerOpen()) {
-          <div class="color-picker-panel">
-
-            <h4>Choisir une couleur</h4>
-            <p>Sélectionnez une couleur ou saisissez son code HEX.</p>
-
-            <div class="color-picker-content">
-
-              <!-- Sélecteur visuel -->
-              <input
-                type="color"
-                [value]="colorDraft()"
-                (input)="updateColorDraft($any($event.target).value)"
-                class="native-color-picker"
-              />
-
-              <!-- Code HEX -->
-              <div class="hex-input-group">
-                <label>Code couleur HEX</label>
-                <div class="hex-input-wrapper">
-                  <input
-                    type="text"
-                    maxlength="7"
-                    [value]="colorDraft()"
-                    (input)="updateColorDraft($any($event.target).value)"
-                    placeholder="#16A34A"
-                  />
-                </div>
-              </div>
-
-            </div>
-
-            <button
-              type="button"
-              class="btn-view-shop validate-color-btn"
-              [disabled]="!isValidColor()"
-              (click)="confirmColor()">
-              <mat-icon>check</mat-icon>
-              <span>Valider la couleur</span>
+      <!-- Couleur -->
+      <div class="pf-block">
+        <div class="pf-block__head">
+          <span class="pf-label">Couleur de la boutique</span>
+          <span class="pf-hex">{{ selectedColor() }}</span>
+        </div>
+        <div class="pf-swatches">
+          @for (color of coverColors; track color) {
+            <button type="button" class="pf-swatch" matRipple
+                    [style.--swatch]="color"
+                    [class.selected]="selectedColor() === color"
+                    [attr.aria-label]="'Couleur ' + color"
+                    (click)="selectColor(color)">
+              @if (selectedColor() === color) { <mat-icon>check</mat-icon> }
             </button>
+          }
+          <button type="button" class="pf-swatch pf-swatch--custom"
+                  [class.selected]="colorPickerOpen()"
+                  (click)="openColorPicker()"
+                  matTooltip="Couleur personnalisée"
+                  aria-label="Couleur personnalisée">
+            <mat-icon>colorize</mat-icon>
+          </button>
+        </div>
 
+        @if (colorPickerOpen()) {
+          <div class="pf-picker">
+            <input type="color" class="pf-picker__native"
+                   [value]="colorDraft()"
+                   (input)="updateColorDraft($any($event.target).value)"
+                   aria-label="Sélecteur de couleur" />
+            <label class="pf-picker__field">
+              <span>Code HEX</span>
+              <input type="text" maxlength="7" placeholder="#16A34A"
+                     [value]="colorDraft()"
+                     (input)="updateColorDraft($any($event.target).value)" />
+            </label>
+            <button type="button" class="pf-btn pf-btn--accent pf-btn--sm"
+                    [disabled]="!isValidColor()"
+                    (click)="confirmColor()">
+              <mat-icon>check</mat-icon> Appliquer
+            </button>
           </div>
         }
       </div>
     </div>
-  </div><!-- /cover-card -->
 
-  <!-- Section URL — 2 colonnes -->
-  @if (shopUrl()) {
-    <div class="share-url-card">
-      <!-- Gauche : lien -->
-      <div class="share-url-left">
-        <div class="share-url-header">
-          <mat-icon class="share-icon" [style.color]="selectedColor()">link</mat-icon>
-          <div>
-            <h2 class="share-title">Lien de votre boutique</h2>
-            <p class="share-sub">Partagez ce lien pour que vos clients accèdent à votre vitrine</p>
-          </div>
-        </div>
-        <div class="slug-row">
-          <div class="slug-box">
-            <mat-icon>storefront</mat-icon>
-            <span class="slug-url">{{ shopUrl() }}</span>
-          </div>
-          <button type="button" class="btn-copy" mat-stroked-button matRipple (click)="copyLink()">
-            @if (linkCopied()) { <mat-icon>check</mat-icon> } @else { <mat-icon>content_copy</mat-icon> }
-            {{ linkCopied() ? 'Copié !' : 'Copier' }}
-          </button>
-        </div>
-      </div>
-      <!-- Droite : boutons partage -->
-      <div class="share-url-right">
-        <button type="button" class="btn-whatsapp" matRipple (click)="shareWhatsApp()">
-          <mat-icon>chat</mat-icon> Partager sur WhatsApp
-        </button>
-        <button type="button" class="btn-facebook" matRipple (click)="shareFacebook()">
-          <mat-icon>thumb_up</mat-icon> Partager sur Facebook
-        </button>
-        <button type="button" class="btn-other-share" matRipple (click)="scrollToShareLinks()">
-          <mat-icon>share</mat-icon> Autres options
-        </button>
-      </div>
-    </div>
-  }
-
-  <!-- Info cards grid (3 colonnes) -->
-  <div class="info-cards-grid">
-
-    <!-- Carte Informations générales -->
-    <div class="info-section-card">
-      <div class="info-section-header">
-        <div class="info-section-icon" [style.background]="selectedColor() + '18'">
-          <mat-icon [style.color]="selectedColor()">storefront</mat-icon>
-        </div>
-        <div>
-          <h3 class="info-section-title">Informations générales</h3>
-          <p class="info-section-sub">Gérez vos informations</p>
-        </div>
-        <button class="info-edit-btn" type="button" (click)="isEditingInfo.set(!isEditingInfo())">
-          <mat-icon>{{ isEditingInfo() ? 'close' : 'edit' }}</mat-icon>
-        </button>
-      </div>
-
-      <!-- Mode affichage (par défaut) -->
-      @if (!isEditingInfo()) {
-        <div class="info-view-rows">
-          <div class="info-view-row">
-            <mat-icon class="info-row-icon">phone</mat-icon>
-            <div class="info-row-content">
-              <span class="info-row-label">Numéro de téléphone</span>
-              <span class="info-row-value">{{ company()?.phone }}</span>
-            </div>
-            <span class="verified-badge"><mat-icon>check_circle</mat-icon> Vérifié</span>
-          </div>
-          <div class="info-view-row">
-            <mat-icon class="info-row-icon">store</mat-icon>
-            <div class="info-row-content">
-              <span class="info-row-label">Nom de la boutique</span>
-              <span class="info-row-value">{{ company()?.name || '—' }}</span>
-            </div>
-          </div>
-          @if (company()?.description) {
-            <div class="info-view-row">
-              <mat-icon class="info-row-icon">description</mat-icon>
-              <div class="info-row-content">
-                <span class="info-row-label">Description</span>
-                <span class="info-row-value">{{ company()?.description }}</span>
-              </div>
-            </div>
-          }
-          @if (company()?.address) {
-            <div class="info-view-row">
-              <mat-icon class="info-row-icon">location_on</mat-icon>
-              <div class="info-row-content">
-                <span class="info-row-label">Adresse</span>
-                <span class="info-row-value">{{ company()?.address }}</span>
-              </div>
-              <mat-icon style="color:#9ca3af;font-size:18px">place</mat-icon>
-            </div>
-          }
-        </div>
-      }
-
-      <!-- Mode édition -->
-      @if (isEditingInfo()) {
-        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="profile-form">
-          <div class="readonly-field">
-            <mat-icon>phone</mat-icon>
-            <div>
-              <span class="readonly-label">Numéro de téléphone</span>
-              <span class="readonly-value">{{ company()?.phone }}</span>
-            </div>
-            <span class="readonly-badge">Non modifiable</span>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Nom de la boutique</mat-label>
-            <input matInput formControlName="name" placeholder="Ex: Boutique Kaboré" />
-            <mat-icon matSuffix>store</mat-icon>
-            @if (form.get('name')?.hasError('required')) {
-              <mat-error>Le nom est requis</mat-error>
-            }
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Description (optionnel)</mat-label>
-            <textarea matInput formControlName="description" rows="3" placeholder="Décrivez votre boutique…"></textarea>
-            <mat-icon matSuffix>description</mat-icon>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Adresse (optionnel)</mat-label>
-            <input matInput formControlName="address" placeholder="Ex: Secteur 15, Ouagadougou" />
-            <mat-icon matSuffix>location_on</mat-icon>
-          </mat-form-field>
-
-          @if (errorMsg()) {
-            <div class="error-banner"><mat-icon>error</mat-icon> {{ errorMsg() }}</div>
-          }
-
-          <button type="submit" mat-raised-button class="btn-save"
-                  [disabled]="form.invalid || loading() || logoUploading()"
-                  [style.background]="selectedColor()">
-            @if (loading()) { <mat-icon class="spin">sync</mat-icon> } @else { <mat-icon>save</mat-icon> }
+    @if (appearanceDirty()) {
+      <div class="pf-savebar">
+        <span class="pf-savebar__text"><mat-icon>info</mat-icon> Modifications non enregistrées</span>
+        <div class="pf-savebar__actions">
+          <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="resetAppearance()">Annuler</button>
+          <button type="button" class="pf-btn pf-btn--accent pf-btn--sm"
+                  [disabled]="loading() || logoUploading()"
+                  (click)="onSubmit()">
+            <mat-icon [class.spin]="loading()">{{ loading() ? 'sync' : 'check' }}</mat-icon>
             {{ loading() ? 'Enregistrement…' : 'Enregistrer' }}
           </button>
-        </form>
-      }
-    </div><!-- /info-section-card Informations -->
-
-    <!-- Carte Sécurité du compte -->
-    <div class="info-section-card security-card">
-      <div class="info-section-header">
-        <div class="info-section-icon" [style.background]="selectedColor() + '18'">
-          <mat-icon [style.color]="selectedColor()">lock</mat-icon>
         </div>
-        <div>
-          <h3 class="info-section-title">Sécurité du compte</h3>
-          <p class="info-section-sub">Gérez votre mot de passe</p>
-        </div>
-        <button class="info-edit-btn" type="button" (click)="navigateToChangePassword()">
-          <mat-icon>edit</mat-icon>
-        </button>
       </div>
-      <div class="security-body">
-        <button type="button" class="btn-change-password" mat-stroked-button matRipple (click)="navigateToChangePassword()">
-          <mat-icon>vpn_key</mat-icon>
-          Changer mon mot de passe
-        </button>
-      </div>
-    </div><!-- /security-card -->
-
-    <!-- Liaison GestStock (lot 2, JA1) : masquée pour l'administrateur et quand l'intégration est désactivée -->
-    <app-geststock-link-section />
-
-    <!-- Carte Email de récupération -->
-    <div class="info-section-card recovery-email-card">
-      <div class="info-section-header">
-        <div class="info-section-icon" [style.background]="selectedColor() + '18'">
-          <mat-icon [style.color]="selectedColor()">email</mat-icon>
-        </div>
-        <div>
-          <h3 class="info-section-title">Email de récupération</h3>
-          <p class="info-section-sub">Sécurisez votre compte avec un email</p>
-        </div>
-        <button class="info-edit-btn" type="button">
-          <mat-icon>edit</mat-icon>
-        </button>
-      </div>
-
-    <!-- CAS 1: Aucun email existant -->
-    @if (!hasRecoveryEmail()) {
-      <div class="recovery-no-email">
-        <mat-icon class="info-icon">info</mat-icon>
-        <p class="info-text">Ajoutez un email de récupération pour sécuriser votre compte en cas d'oubli de mot de passe</p>
-      </div>
-
-      <form [formGroup]="recoveryEmailForm" (ngSubmit)="onAddRecoveryEmail()" class="recovery-form">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Email de récupération</mat-label>
-          <input matInput formControlName="email" placeholder="Ex: votre@email.com" type="email" />
-          <mat-icon matPrefix>mail</mat-icon>
-          @if (recoveryEmailForm.get('email')?.hasError('required') && recoveryEmailForm.get('email')?.touched) {
-            <mat-error>L'email est requis</mat-error>
-          }
-          @if (recoveryEmailForm.get('email')?.hasError('email')) {
-            <mat-error>Email invalide</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Mot de passe actuel</mat-label>
-          <input matInput formControlName="currentPassword" type="password" autocomplete="current-password" />
-          <mat-icon matPrefix>lock</mat-icon>
-          <mat-hint>Requis pour protéger votre compte</mat-hint>
-          @if (recoveryEmailForm.get('currentPassword')?.hasError('required') && recoveryEmailForm.get('currentPassword')?.touched) {
-            <mat-error>Le mot de passe est requis</mat-error>
-          }
-        </mat-form-field>
-
-        <button type="submit" mat-raised-button class="btn-add-recovery"
-                [disabled]="recoveryEmailForm.invalid || recoveryLoading()"
-                [style.background]="selectedColor()" style="color:white">
-          @if (recoveryLoading()) {
-            <mat-icon class="spin">sync</mat-icon>
-          } @else {
-            <mat-icon>add</mat-icon>
-          }
-          {{ recoveryLoading() ? 'Envoi...' : 'Ajouter et vérifier' }}
-        </button>
-      </form>
     }
+    @if (errorMsg() && !isEditingInfo()) {
+      <div class="pf-alert pf-alert--error"><mat-icon>error</mat-icon>{{ errorMsg() }}</div>
+    }
+  </section>
 
-    <!-- CAS 2: Email existant -->
-    @if (hasRecoveryEmail()) {
-      <div class="recovery-email-display">
-        <div class="email-info">
-          <div class="email-row">
-            <mat-icon class="email-icon">mail_outline</mat-icon>
-            <span class="email-value">{{ recoveryEmail() }}</span>
+  <div class="pf-grid">
+    <!-- ── Colonne principale ── -->
+    <div class="pf-col">
+
+      <!-- Informations générales -->
+      <section class="pf-card">
+        <div class="pf-card__head">
+          <div class="pf-ico"><mat-icon>badge</mat-icon></div>
+          <div class="pf-card__titles">
+            <h3>Informations générales</h3>
+            <p>Ce que vos clients voient sur votre vitrine</p>
           </div>
-          @if (recoveryEmailVerified()) {
-            <mat-chip class="verified-chip">
-              <mat-icon class="chip-icon">check_circle</mat-icon>
-              Vérifié
-            </mat-chip>
-          } @else {
-            <mat-chip class="unverified-chip">
-              <mat-icon class="chip-icon">warning</mat-icon>
-              Non vérifié
-            </mat-chip>
-          }
-        </div>
-
-        @if (!recoveryEmailVerified()) {
-          <p class="verify-prompt">Cet email n'est pas encore vérifié. Veuillez le vérifier pour pouvoir l'utiliser.</p>
-        }
-
-        <div class="recovery-actions">
-          <button type="button" mat-stroked-button class="btn-edit-recovery" matRipple
-                  (click)="onEditRecoveryEmail()">
-            <mat-icon>edit</mat-icon>
-            Modifier
-          </button>
-          @if (!recoveryEmailVerified()) {
-            <button type="button" mat-raised-button class="btn-resend-otp" matRipple
-                    (click)="onResendOtp()"
-                    [disabled]="recoveryLoading()"
-                    [style.background]="selectedColor()" style="color:white">
-              @if (recoveryLoading()) {
-                <mat-icon class="spin">sync</mat-icon>
-              } @else {
-                <mat-icon>send</mat-icon>
-              }
-              Renvoyer le code
+          @if (!isEditingInfo()) {
+            <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="isEditingInfo.set(true)">
+              <mat-icon>edit</mat-icon> Modifier
             </button>
           }
         </div>
-      </div>
-    }
-    </div><!-- /recovery-email-card -->
 
-  </div><!-- /info-cards-grid -->
+        @if (!isEditingInfo()) {
+          <dl class="pf-rows">
+            <div class="pf-row">
+              <dt><mat-icon>store</mat-icon>Nom de la boutique</dt>
+              <dd>{{ company()?.name || '—' }}</dd>
+            </div>
+            <div class="pf-row">
+              <dt><mat-icon>call</mat-icon>Téléphone</dt>
+              <dd>
+                {{ company()?.phone }}
+                <span class="pf-chip pf-chip--ok"><mat-icon>verified</mat-icon>Vérifié</span>
+              </dd>
+            </div>
+            <div class="pf-row">
+              <dt><mat-icon>notes</mat-icon>Description</dt>
+              <dd [class.pf-muted]="!company()?.description">{{ company()?.description || 'Aucune description' }}</dd>
+            </div>
+            <div class="pf-row">
+              <dt><mat-icon>location_on</mat-icon>Adresse</dt>
+              <dd [class.pf-muted]="!company()?.address">{{ company()?.address || 'Aucune adresse' }}</dd>
+            </div>
+          </dl>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="pf-form">
+            <div class="pf-readonly">
+              <mat-icon>call</mat-icon>
+              <div>
+                <span>Téléphone</span>
+                <strong>{{ company()?.phone }}</strong>
+              </div>
+              <span class="pf-chip">Non modifiable</span>
+            </div>
 
-  <!-- Modal de vérification OTP -->
-  @if (showOtpModal()) {
-    <div class="otp-modal-overlay" (click)="closeOtpModal()">
-      <div class="otp-modal" (click)="$event.stopPropagation()">
-        <div class="otp-modal-header">
-          <mat-icon class="otp-icon">verified_user</mat-icon>
-          <h3 class="otp-title">Vérifier votre email</h3>
-          <p class="otp-sub">Entrez le code à 6 chiffres envoyé à {{ recoveryEmail() }}</p>
+            <mat-form-field appearance="outline">
+              <mat-label>Nom de la boutique</mat-label>
+              <input matInput formControlName="name" placeholder="Ex : Boutique Kaboré" />
+              <mat-icon matSuffix>store</mat-icon>
+              @if (form.get('name')?.hasError('required')) {
+                <mat-error>Le nom est requis</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Description (optionnel)</mat-label>
+              <textarea matInput formControlName="description" rows="3" placeholder="Décrivez votre boutique…"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Adresse (optionnel)</mat-label>
+              <input matInput formControlName="address" placeholder="Ex : Secteur 15, Ouagadougou" />
+              <mat-icon matSuffix>location_on</mat-icon>
+            </mat-form-field>
+
+            @if (errorMsg()) {
+              <div class="pf-alert pf-alert--error"><mat-icon>error</mat-icon>{{ errorMsg() }}</div>
+            }
+
+            <div class="pf-form__actions">
+              <button type="button" class="pf-btn pf-btn--ghost" (click)="isEditingInfo.set(false)">Annuler</button>
+              <button type="submit" class="pf-btn pf-btn--accent"
+                      [disabled]="form.invalid || loading() || logoUploading()">
+                <mat-icon [class.spin]="loading()">{{ loading() ? 'sync' : 'check' }}</mat-icon>
+                {{ loading() ? 'Enregistrement…' : 'Enregistrer' }}
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+
+      <!-- Lien & partage -->
+      @if (shopUrl()) {
+        <section class="pf-card" id="share-links-section">
+          <div class="pf-card__head">
+            <div class="pf-ico"><mat-icon>link</mat-icon></div>
+            <div class="pf-card__titles">
+              <h3>Lien de votre boutique</h3>
+              <p>Partagez-le pour que vos clients accèdent à votre vitrine</p>
+            </div>
+          </div>
+
+          <div class="pf-url">
+            <mat-icon>public</mat-icon>
+            <span class="pf-url__text">{{ shopUrl() }}</span>
+            <button type="button" class="pf-btn pf-btn--sm" [class.pf-btn--accent]="!linkCopied()" [class.pf-btn--done]="linkCopied()" (click)="copyLink()" matRipple>
+              <mat-icon>{{ linkCopied() ? 'check' : 'content_copy' }}</mat-icon>
+              {{ linkCopied() ? 'Copié' : 'Copier' }}
+            </button>
+          </div>
+
+          <div class="pf-share-quick">
+            <button type="button" class="pf-btn pf-btn--wa" (click)="shareWhatsApp()" matRipple>
+              <mat-icon>chat</mat-icon> WhatsApp
+            </button>
+            <button type="button" class="pf-btn pf-btn--fb" (click)="shareFacebook()" matRipple>
+              <mat-icon>thumb_up</mat-icon> Facebook
+            </button>
+          </div>
+
+          <div class="pf-sep">
+            <span class="pf-label">Liens de suivi par canal</span>
+            <span class="pf-sep__hint">Chaque lien indique d'où viennent vos visiteurs dans les statistiques</span>
+          </div>
+
+          <ul class="pf-channels">
+            @for (ch of shareLinks(); track ch.key) {
+              <li class="pf-channel">
+                <div class="pf-channel__ico" [style.--c]="ch.color"><mat-icon>{{ ch.icon }}</mat-icon></div>
+                <div class="pf-channel__text">
+                  <strong>{{ ch.label }}</strong>
+                  <span>{{ ch.url }}</span>
+                </div>
+                <div class="pf-channel__actions">
+                  @if (ch.key === 'whatsapp') {
+                    <button type="button" class="pf-icon-btn" (click)="openWhatsApp(ch.url)" matTooltip="Envoyer sur WhatsApp" aria-label="Envoyer sur WhatsApp">
+                      <mat-icon>send</mat-icon>
+                    </button>
+                  }
+                  @if (ch.key === 'sms') {
+                    <button type="button" class="pf-icon-btn" (click)="openSms(ch.url)" matTooltip="Envoyer par SMS" aria-label="Envoyer par SMS">
+                      <mat-icon>send</mat-icon>
+                    </button>
+                  }
+                  <button type="button" class="pf-icon-btn" [class.is-done]="copiedChannel() === ch.key"
+                          (click)="copyShareLink(ch.url, ch.key)"
+                          [matTooltip]="copiedChannel() === ch.key ? 'Copié' : 'Copier le lien'"
+                          aria-label="Copier le lien">
+                    <mat-icon>{{ copiedChannel() === ch.key ? 'check' : 'content_copy' }}</mat-icon>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <!-- ── Colonne latérale ── -->
+    <div class="pf-col">
+
+      <!-- Sécurité -->
+      <section class="pf-card">
+        <div class="pf-card__head">
+          <div class="pf-ico"><mat-icon>shield</mat-icon></div>
+          <div class="pf-card__titles">
+            <h3>Sécurité du compte</h3>
+            <p>Mot de passe et récupération</p>
+          </div>
         </div>
 
-        <form [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="otp-form">
-          <mat-form-field appearance="outline" class="full-width">
+        <button type="button" class="pf-action-row" (click)="navigateToChangePassword()" matRipple>
+          <span class="pf-action-row__ico"><mat-icon>key</mat-icon></span>
+          <span class="pf-action-row__text">
+            <strong>Mot de passe</strong>
+            <small>Modifiez votre mot de passe de connexion</small>
+          </span>
+          <mat-icon class="pf-action-row__chev">chevron_right</mat-icon>
+        </button>
+
+        <div class="pf-sep">
+          <span class="pf-label">Email de récupération</span>
+        </div>
+
+        @if (!hasRecoveryEmail()) {
+          <p class="pf-note">
+            <mat-icon>info</mat-icon>
+            Ajoutez un email pour récupérer votre compte en cas d'oubli du mot de passe.
+          </p>
+
+          <form [formGroup]="recoveryEmailForm" (ngSubmit)="onAddRecoveryEmail()" class="pf-form">
+            <mat-form-field appearance="outline">
+              <mat-label>Email de récupération</mat-label>
+              <input matInput formControlName="email" placeholder="votre@email.com" type="email" autocomplete="email" />
+              <mat-icon matPrefix>mail</mat-icon>
+              @if (recoveryEmailForm.get('email')?.hasError('required') && recoveryEmailForm.get('email')?.touched) {
+                <mat-error>L'email est requis</mat-error>
+              }
+              @if (recoveryEmailForm.get('email')?.hasError('email')) {
+                <mat-error>Email invalide</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Mot de passe actuel</mat-label>
+              <input matInput formControlName="currentPassword" type="password" autocomplete="current-password" />
+              <mat-icon matPrefix>lock</mat-icon>
+              <mat-hint>Requis pour protéger votre compte</mat-hint>
+              @if (recoveryEmailForm.get('currentPassword')?.hasError('required') && recoveryEmailForm.get('currentPassword')?.touched) {
+                <mat-error>Le mot de passe est requis</mat-error>
+              }
+            </mat-form-field>
+
+            <button type="submit" class="pf-btn pf-btn--accent pf-btn--block"
+                    [disabled]="recoveryEmailForm.invalid || recoveryLoading()">
+              <mat-icon [class.spin]="recoveryLoading()">{{ recoveryLoading() ? 'sync' : 'add' }}</mat-icon>
+              {{ recoveryLoading() ? 'Envoi…' : 'Ajouter et vérifier' }}
+            </button>
+          </form>
+        } @else {
+          <div class="pf-email">
+            <div class="pf-email__ico"><mat-icon>mail</mat-icon></div>
+            <div class="pf-email__text">
+              <strong>{{ recoveryEmail() }}</strong>
+              @if (recoveryEmailVerified()) {
+                <span class="pf-chip pf-chip--ok"><mat-icon>verified</mat-icon>Vérifié</span>
+              } @else {
+                <span class="pf-chip pf-chip--warn"><mat-icon>schedule</mat-icon>En attente de vérification</span>
+              }
+            </div>
+          </div>
+
+          @if (!recoveryEmailVerified()) {
+            <p class="pf-note pf-note--warn">
+              <mat-icon>warning</mat-icon>
+              Vérifiez cet email avec le code reçu pour pouvoir l'utiliser.
+            </p>
+          }
+
+          <div class="pf-form__actions">
+            <button type="button" class="pf-btn pf-btn--ghost" (click)="onEditRecoveryEmail()">
+              <mat-icon>edit</mat-icon> Modifier
+            </button>
+            @if (!recoveryEmailVerified()) {
+              <button type="button" class="pf-btn pf-btn--accent"
+                      [disabled]="recoveryLoading()"
+                      (click)="onResendOtp()">
+                <mat-icon [class.spin]="recoveryLoading()">{{ recoveryLoading() ? 'sync' : 'send' }}</mat-icon>
+                Renvoyer le code
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Liaison GestStock (lot 2, JA1) : masquée pour l'administrateur et quand l'intégration est désactivée -->
+      <app-geststock-link-section />
+    </div>
+  </div>
+
+  <!-- ── Statistiques ── -->
+  <section class="pf-card pf-stats">
+    <div class="pf-card__head">
+      <div class="pf-ico"><mat-icon>insights</mat-icon></div>
+      <div class="pf-card__titles">
+        <h3>Statistiques de la vitrine</h3>
+        <p>Activité des visiteurs sur votre boutique</p>
+      </div>
+    </div>
+
+    @if (statsLoading()) {
+      <div class="pf-kpis">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="pf-kpi pf-skel"></div> }
+      </div>
+    }
+
+    @if (statsError()) {
+      <div class="pf-alert pf-alert--error"><mat-icon>error_outline</mat-icon>{{ statsError() }}</div>
+    }
+
+    @if (!statsLoading() && stats(); as s) {
+      <div class="pf-kpis">
+        <div class="pf-kpi">
+          <span class="pf-kpi__label"><mat-icon>visibility</mat-icon>Visites totales</span>
+          <span class="pf-kpi__value">{{ s.totalVisits }}</span>
+        </div>
+        <div class="pf-kpi">
+          <span class="pf-kpi__label"><mat-icon>group</mat-icon>Visiteurs uniques</span>
+          <span class="pf-kpi__value">{{ s.uniqueVisitors }}</span>
+        </div>
+        <div class="pf-kpi">
+          <span class="pf-kpi__label"><mat-icon>today</mat-icon>Aujourd'hui</span>
+          <span class="pf-kpi__value">{{ s.visitsToday }}</span>
+        </div>
+        <div class="pf-kpi">
+          <span class="pf-kpi__label"><mat-icon>date_range</mat-icon>Ce mois-ci</span>
+          <span class="pf-kpi__value">{{ s.visitsThisMonth }}</span>
+        </div>
+      </div>
+
+      <div class="pf-charts">
+        <div class="pf-panel">
+          <p class="pf-panel__title">Visites des 7 derniers jours</p>
+          <div class="pf-bars">
+            @for (day of s.visitsPerDay; track day.date) {
+              <div class="pf-bar">
+                <span class="pf-bar__count">{{ day.count }}</span>
+                <div class="pf-bar__track">
+                  <div class="pf-bar__fill" [style.height]="chartBarHeight(day.count)"></div>
+                </div>
+                <span class="pf-bar__label">{{ chartDayLabel(day.date) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="pf-panel">
+          <p class="pf-panel__title">Sources de trafic</p>
+          @if (s.visitsBySource.length === 0) {
+            <div class="pf-empty">
+              <mat-icon>travel_explore</mat-icon>
+              <span>Aucune source enregistrée pour l'instant. Partagez vos liens de suivi pour voir d'où viennent vos visiteurs.</span>
+            </div>
+          } @else {
+            <ul class="pf-sources">
+              @for (src of s.visitsBySource; track src.source) {
+                <li class="pf-source">
+                  <div class="pf-source__head">
+                    <span class="pf-source__name">
+                      <mat-icon [style.color]="sourceColor(src.source)">{{ sourceIcon(src.source) }}</mat-icon>
+                      {{ src.source }}
+                    </span>
+                    <span class="pf-source__count">{{ src.count }}</span>
+                  </div>
+                  <div class="pf-source__track">
+                    <div class="pf-source__bar" [style.width]="sourceBarWidth(src.count)" [style.background]="sourceColor(src.source)"></div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- ── Modal de vérification OTP ── -->
+  @if (showOtpModal()) {
+    <div class="pf-otp-overlay" (click)="closeOtpModal()">
+      <div class="pf-otp" role="dialog" aria-modal="true" aria-labelledby="otp-title" (click)="$event.stopPropagation()">
+        <button type="button" class="pf-otp__close" (click)="closeOtpModal()" aria-label="Fermer">
+          <mat-icon>close</mat-icon>
+        </button>
+        <div class="pf-otp__ico"><mat-icon>mark_email_read</mat-icon></div>
+        <h3 id="otp-title" class="pf-otp__title">Vérifiez votre email</h3>
+        <p class="pf-otp__sub">Saisissez le code à 6 chiffres envoyé à <strong>{{ recoveryEmail() }}</strong></p>
+
+        <form [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()" class="pf-form">
+          <mat-form-field appearance="outline" class="pf-otp__field">
             <mat-label>Code de vérification</mat-label>
             <input matInput formControlName="otp" placeholder="000000" maxlength="6"
-                   type="text" (input)="onOtpInput($event)" />
+                   type="text" inputmode="numeric" autocomplete="one-time-code" (input)="onOtpInput($event)" />
             <mat-icon matPrefix>pin</mat-icon>
             @if (otpForm.get('otp')?.hasError('required') && otpForm.get('otp')?.touched) {
               <mat-error>Le code est requis</mat-error>
@@ -456,203 +524,19 @@
           </mat-form-field>
 
           @if (otpError()) {
-            <div class="otp-error">
-              <mat-icon>error</mat-icon>
-              <span>{{ otpError() }}</span>
-            </div>
+            <div class="pf-alert pf-alert--error"><mat-icon>error</mat-icon>{{ otpError() }}</div>
           }
 
-          <div class="otp-modal-actions">
-            <button type="button" mat-stroked-button class="btn-cancel-otp" (click)="closeOtpModal()">
-              Annuler
-            </button>
-            <button type="submit" mat-raised-button class="btn-verify-otp"
-                    [disabled]="otpForm.invalid || otpLoading()"
-                    [style.background]="selectedColor()" style="color:white">
-              @if (otpLoading()) {
-                <mat-icon class="spin">sync</mat-icon>
-              } @else {
-                <mat-icon>check</mat-icon>
-              }
-              {{ otpLoading() ? 'Vérification...' : 'Vérifier' }}
+          <div class="pf-form__actions">
+            <button type="button" class="pf-btn pf-btn--ghost" (click)="closeOtpModal()">Annuler</button>
+            <button type="submit" class="pf-btn pf-btn--accent"
+                    [disabled]="otpForm.invalid || otpLoading()">
+              <mat-icon [class.spin]="otpLoading()">{{ otpLoading() ? 'sync' : 'check' }}</mat-icon>
+              {{ otpLoading() ? 'Vérification…' : 'Vérifier' }}
             </button>
           </div>
         </form>
       </div>
     </div>
   }
-
-  <!-- ── Grille bas de page : Partage + Stats ── -->
-  <div class="bottom-grid">
-
-  <!-- Carte Liens de partage -->
-  <div class="share-card" id="share-links-section">
-    <div class="share-card-header">
-      <mat-icon>share</mat-icon>
-      <div>
-        <p class="share-card-title">Partagez votre boutique</p>
-        <p class="share-card-sub">Chaque lien encode la source automatiquement</p>
-      </div>
-    </div>
-    <div class="share-grid">
-      @for (ch of shareLinks(); track ch.key) {
-        <div class="share-item">
-          <div class="share-item-top">
-            <div class="share-icon-wrap" [style.background]="ch.color + '18'">
-              <mat-icon [style.color]="ch.color">{{ ch.icon }}</mat-icon>
-            </div>
-            <span class="share-item-label">{{ ch.label }}</span>
-          </div>
-          <div class="share-url-row">
-            <span class="share-url-text">{{ ch.url }}</span>
-            <div class="share-btn-row">
-              <button type="button" class="share-btn-copy"
-                      [style.border-color]="copiedChannel() === ch.key ? ch.color : ''"
-                      [style.color]="copiedChannel() === ch.key ? ch.color : ''"
-                      (click)="copyShareLink(ch.url, ch.key)" matRipple>
-                <mat-icon>{{ copiedChannel() === ch.key ? 'check' : 'content_copy' }}</mat-icon>
-                <span>{{ copiedChannel() === ch.key ? 'Copié !' : 'Copier' }}</span>
-              </button>
-              @if (ch.key === 'whatsapp') {
-                <button type="button" class="share-btn-send"
-                        [style.background]="ch.color"
-                        (click)="openWhatsApp(ch.url)" matRipple>
-                  <mat-icon>send</mat-icon>
-                  <span>Envoyer</span>
-                </button>
-              }
-              @if (ch.key === 'sms') {
-                <button type="button" class="share-btn-send"
-                        [style.background]="ch.color"
-                        (click)="openSms(ch.url)" matRipple>
-                  <mat-icon>send</mat-icon>
-                  <span>SMS</span>
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-  </div>
-
-  <!-- Section Statistiques -->
-  <div class="stats-section">
-
-      <div class="stats-header">
-        <mat-icon class="stats-header-icon">insights</mat-icon>
-        <div>
-          <h2 class="stats-title">Statistiques de la boutique</h2>
-          <p class="stats-sub">Activité des visiteurs sur votre vitrine</p>
-        </div>
-      </div>
-
-      @if (statsLoading()) {
-        <div class="stats-loading">
-          <div class="spinner"></div>
-          <span>Chargement…</span>
-        </div>
-      }
-
-      @if (statsError()) {
-        <div class="stats-error">
-          <mat-icon>error_outline</mat-icon>
-          {{ statsError() }}
-        </div>
-      }
-
-      @if (!statsLoading() && stats()) {
-        <!-- KPI Cards -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-icon-wrap" style="background:#6366f115">
-              <mat-icon style="color:#6366f1">visibility</mat-icon>
-            </div>
-            <span class="kpi-value">{{ stats()!.totalVisits }}</span>
-            <span class="kpi-label">Total visites</span>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon-wrap" style="background:#10b98115">
-              <mat-icon style="color:#10b981">people</mat-icon>
-            </div>
-            <span class="kpi-value">{{ stats()!.uniqueVisitors }}</span>
-            <span class="kpi-label">Visiteurs uniques</span>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon-wrap" style="background:#f59e0b15">
-              <mat-icon style="color:#f59e0b">today</mat-icon>
-            </div>
-            <span class="kpi-value">{{ stats()!.visitsToday }}</span>
-            <span class="kpi-label">Aujourd'hui</span>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon-wrap" style="background:#ef444415">
-              <mat-icon style="color:#ef4444">date_range</mat-icon>
-            </div>
-            <span class="kpi-value">{{ stats()!.visitsThisMonth }}</span>
-            <span class="kpi-label">Ce mois-ci</span>
-          </div>
-        </div>
-
-        <!-- Bar chart -->
-        <div class="chart-card">
-          <p class="chart-title">
-            <mat-icon>show_chart</mat-icon>
-            Visites — 7 derniers jours
-          </p>
-          <div class="bar-chart">
-            @for (day of stats()!.visitsPerDay; track day.date) {
-              <div class="bar-col">
-                <span class="bar-count">{{ day.count }}</span>
-                <div class="bar-track">
-                  <div class="bar-fill"
-                       [style.height]="chartBarHeight(day.count)"
-                       [style.background]="selectedColor()">
-                  </div>
-                </div>
-                <span class="bar-label">{{ chartDayLabel(day.date) }}</span>
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Sources de trafic -->
-        <div class="chart-card sources-card">
-          <p class="chart-title">
-            <mat-icon>travel_explore</mat-icon>
-            Sources de trafic
-          </p>
-          @if (stats()!.visitsBySource.length === 0) {
-            <div class="sources-empty">
-              <mat-icon>link_off</mat-icon>
-              <span>Aucune source enregistrée pour l'instant</span>
-            </div>
-          } @else {
-            <div class="sources-list">
-              @for (s of stats()!.visitsBySource; track s.source) {
-                <div class="source-row">
-                  <div class="source-meta">
-                    <div class="source-icon-wrap" [style.background]="sourceColor(s.source) + '20'">
-                      <mat-icon [style.color]="sourceColor(s.source)">{{ sourceIcon(s.source) }}</mat-icon>
-                    </div>
-                    <span class="source-name">{{ s.source }}</span>
-                    <span class="source-count">{{ s.count }}</span>
-                  </div>
-                  <div class="source-track">
-                    <div class="source-bar"
-                         [style.width]="sourceBarWidth(s.count)"
-                         [style.background]="sourceColor(s.source)">
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-        </div>
-      }
-
-    </div><!-- /stats-section -->
-
-  </div><!-- /bottom-grid -->
-
-</div><!-- /profile-page -->
+</div>

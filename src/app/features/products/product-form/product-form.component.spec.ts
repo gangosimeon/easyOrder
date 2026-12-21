@@ -96,7 +96,7 @@ describe('ProductFormComponent — GestStock', () => {
   it('affiche le badge « Synchronise par GestStock » pour un produit GestStock', () => {
     create({ mode: 'edit', product: geststockProduct(), category: category() });
     expect(el().querySelector('[data-test="geststock-badge"]')).not.toBeNull();
-    expect(text()).toContain('Synchronise par GestStock');
+    expect(text()).toContain('Synchronisé par GestStock');
   });
 
   it('pas de badge GestStock pour un produit ordinaire', () => {
@@ -130,7 +130,7 @@ describe('ProductFormComponent — GestStock', () => {
     });
     await settle();
     expect(el().querySelector('[data-test="price-suggestion"]')).not.toBeNull();
-    expect(text()).toContain('Prix de reference GestStock');
+    expect(text()).toContain('Prix de référence GestStock');
     expect(text()).toContain('600');
   });
 

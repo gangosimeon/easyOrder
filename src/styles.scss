@@ -40,7 +40,70 @@
 
   --transition: all .25s cubic-bezier(.4,0,.2,1);
   --bottom-safe-area: env(safe-area-inset-bottom, 0px);
+
+  /* ── Champs de saisie : modèle unique de l'application ──
+     Fond blanc, bordure fine gris-bleu, coins légèrement arrondis ; au focus, bordure verte et halo discret. */
+  --input-bg:           #FFFFFF;
+  --input-border:       #C9D6DF;
+  --input-border-hover: #A7BAC7;
+  --input-border-focus: var(--primary);
+  --input-border-error: #C62828;
+  --input-radius:       8px;
+  --input-height:       48px;
+  --input-icon:         #94A3B0;
+  --input-placeholder:  #A3B1BC;
+  --input-focus-ring:   0 0 0 3px rgba(0, 128, 96, .12);
+  --input-error-ring:   0 0 0 3px rgba(198, 40, 40, .10);
+  --input-transition:   border-color .15s ease, box-shadow .15s ease;
 }
+
+/* Champs natifs sans habillage propre (ni Material, ni classe dédiée) : même modèle par défaut.
+   :where() ramène la spécificité à zéro, donc tout style de composant garde la priorité. */
+:where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='color'], [type='range'], [type='hidden'], [class]),
+       textarea:not([class]),
+       select:not([class])) {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  transition: var(--input-transition);
+
+  &:hover { border-color: var(--input-border-hover); }
+  &:focus { outline: none; border-color: var(--input-border-focus); box-shadow: var(--input-focus-ring); }
+  &::placeholder { color: var(--input-placeholder); }
+}
+
+/* ---- Champs Angular Material (mat-form-field, apparence « outline ») ---- */
+.mat-mdc-form-field {
+  --mat-form-field-outlined-container-shape:          var(--input-radius);
+  --mat-form-field-outlined-outline-width:            1px;
+  --mat-form-field-outlined-focus-outline-width:      1px;
+  --mat-form-field-outlined-outline-color:            var(--input-border);
+  --mat-form-field-outlined-hover-outline-color:      var(--input-border-hover);
+  --mat-form-field-outlined-focus-outline-color:      var(--input-border-focus);
+  --mat-form-field-outlined-focus-label-text-color:   var(--input-border-focus);
+  --mat-form-field-outlined-caret-color:              var(--input-border-focus);
+  --mat-form-field-outlined-input-text-placeholder-color: var(--input-placeholder);
+  --mat-form-field-outlined-error-outline-color:       var(--input-border-error);
+  --mat-form-field-outlined-error-hover-outline-color: var(--input-border-error);
+  --mat-form-field-outlined-error-focus-outline-color: var(--input-border-error);
+
+  .mdc-text-field--outlined {
+    background: var(--input-bg);
+    border-radius: var(--input-radius);
+    transition: var(--input-transition);
+  }
+
+  .mat-mdc-form-field-icon-prefix, .mat-mdc-form-field-icon-suffix { color: var(--input-icon); }
+
+  &.mat-focused .mdc-text-field--outlined { box-shadow: var(--input-focus-ring); }
+  &.mat-focused.mat-form-field-invalid .mdc-text-field--outlined { box-shadow: var(--input-error-ring); }
+  &.mat-focused .mat-mdc-form-field-icon-prefix { color: var(--input-border-focus); }
+}
+
+/* Listes déroulantes Material : mêmes coins que les champs */
+.mat-mdc-select-panel { border-radius: var(--input-radius) !important; }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 

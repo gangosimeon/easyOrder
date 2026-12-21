@@ -1,0 +1,242 @@
+/* Barre supérieure de la vitrine : recherche, WhatsApp, panier. */
+:host { display: block; }
+
+.hd {
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--shop-line, #e6ece9);
+}
+
+.hd-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px clamp(16px, 2.4vw, 32px);
+}
+
+/* ── Identité compacte ── */
+.hd-brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hd-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--shop-accent-soft, #e6f4ef);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+  span { font-size: 21px; line-height: 1; }
+}
+
+.hd-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 900;
+  color: #1c2b2a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Recherche ── */
+.hd-search {
+  flex: 1;
+  min-width: 0;
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--input-height, 48px);
+  padding: 0 6px 0 14px;
+  background: var(--input-bg, #fff);
+  border: 1px solid var(--input-border, #c9d6df);
+  border-radius: var(--input-radius, 8px);
+  transition: var(--input-transition, border-color .15s ease, box-shadow .15s ease);
+  cursor: text;
+
+  &:hover { border-color: var(--input-border-hover, #a7bac7); }
+
+  &:focus-within {
+    border-color: var(--shop-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-accent) 14%, transparent);
+  }
+}
+
+.hd-search-icon {
+  color: var(--input-icon, #94a3b0);
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.hd-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: #1c2b2a;
+  appearance: none;
+
+  &::placeholder { color: var(--input-placeholder, #a3b1bc); }
+  &::-webkit-search-cancel-button { appearance: none; }
+}
+
+.hd-search-clear {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #7a8a88;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  mat-icon { font-size: 19px; width: 19px; height: 19px; }
+  &:hover { background: #f1f5f4; color: #1c2b2a; }
+}
+
+/* ── Actions ── */
+.hd-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.hd-icon,
+.hd-btn {
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  transition: background .15s ease, border-color .15s ease, filter .15s ease;
+
+  &:focus-visible { outline: 2px solid var(--shop-accent); outline-offset: 2px; }
+}
+
+.hd-icon {
+  width: 46px;
+  flex-shrink: 0;
+  border: 1px solid var(--shop-line, #e6ece9);
+  background: #fff;
+  color: #3a4a48;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  &:hover { background: #f3f6f5; }
+}
+
+.hd-btn { padding: 0 16px; border: 1px solid transparent; }
+
+.hd-wa {
+  background: #25d366;
+  color: #fff;
+
+  &:hover { filter: brightness(.94); }
+}
+
+.hd-cart {
+  background: var(--shop-accent);
+  color: var(--shop-on-accent, #fff);
+
+  &:hover { filter: brightness(.93); }
+}
+
+.hd-cart-icon {
+  position: relative;
+  display: inline-flex;
+
+  mat-icon { font-size: 22px; width: 22px; height: 22px; }
+}
+
+.hd-badge {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  border: 2px solid var(--shop-accent);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  box-sizing: border-box;
+  animation: hd-bump .3s ease;
+}
+
+@keyframes hd-bump {
+  0% { transform: scale(.6); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Sidebar masquée : l'identité passe dans le header */
+.hd--collapsed .hd-brand { display: flex; max-width: 260px; }
+
+/* ── Tablette : la sidebar réduite n'affiche plus le nom ── */
+@media (max-width: 1099px) {
+  .hd-brand { display: flex; max-width: 220px; }
+  .hd-wa .hd-btn-label { display: none; }
+  .hd-wa { width: 46px; padding: 0; }
+}
+
+/* ── Mobile : identité + actions, recherche sur la ligne suivante ── */
+@media (max-width: 768px) {
+  .hd-top {
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    min-height: 0;
+    padding: 10px 14px 12px;
+  }
+
+  .hd-brand { flex: 1; max-width: none; }
+  .hd-toggle { display: none; }   /* pas de sidebar sur mobile */
+  .hd-actions { gap: 6px; }
+
+  .hd-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+    height: 44px;
+  }
+
+  .hd-icon, .hd-btn { height: 40px; border-radius: 11px; }
+  .hd-icon, .hd-wa { width: 40px; }
+  .hd-cart { padding: 0; width: 40px; }
+  .hd-cart .hd-btn-label { display: none; }
+  .hd-badge { top: -7px; right: -9px; }
+}
+
+@media (max-width: 360px) {
+  .hd-share { display: none; }
+}

@@ -18,11 +18,11 @@ interface Profile {
 })
 export class ForWhoComponent {
   readonly profiles: Profile[] = [
-    { icon: 'smartphone',    title: 'Vendeurs WhatsApp',        description: 'Transforme tes groupes WhatsApp en véritable boutique professionnelle.',  color: '#25D366' },
-    { icon: 'storefront',    title: 'Commerçants locaux',       description: 'Digitalise ton commerce et touche des clients bien au-delà du quartier.', color: '#F59E0B' },
-    { icon: 'school',        title: 'Étudiants entrepreneurs',  description: 'Lance ton business sans capital et vends depuis ton téléphone.',          color: '#3B82F6' },
-    { icon: 'music_note',    title: 'Influenceurs TikTok',       description: 'Monétise ta communauté avec une boutique liée à ton profil TikTok.',      color: '#010101' },
-    { icon: 'photo_camera',  title: 'Boutiques Instagram',       description: 'Un lien en bio qui dirige tes followers vers une boutique complète.',     color: '#E1306C' },
+    { icon: 'smartphone',    title: 'Vendeurs WhatsApp',        description: 'Transformez vos groupes WhatsApp en véritable boutique professionnelle.',  color: '#25D366' },
+    { icon: 'storefront',    title: 'Commerçants locaux',       description: 'Digitalisez votre commerce et touchez des clients bien au-delà du quartier.', color: '#F59E0B' },
+    { icon: 'school',        title: 'Étudiants entrepreneurs',  description: 'Lancez votre activité sans capital et vendez depuis votre téléphone.',          color: '#3B82F6' },
+    { icon: 'music_note',    title: 'Influenceurs TikTok',       description: 'Monétisez votre communauté avec une boutique liée à votre profil TikTok.',      color: '#010101' },
+    { icon: 'photo_camera',  title: 'Boutiques Instagram',       description: 'Un lien en bio qui dirige vos abonnés vers une boutique complète.',     color: '#E1306C' },
     { icon: 'business',      title: 'PME & Marques',            description: 'Une solution simple et abordable pour vendre en ligne sans technicité.',  color: '#5B21B6' },
   ];
 }

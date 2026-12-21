@@ -1,176 +1,181 @@
-<div class="page-wrapper" [style.--cover-color]="coverColor()">
+<div class="pl" [style.--accent]="coverColor() || null">
 
-  <!-- Header -->
-  <div class="page-header">
-    <div class="header-info">
-      <div class="breadcrumb">
-        <a routerLink="/categories" class="breadcrumb-link">
-          <mat-icon>category</mat-icon> Catégories
-        </a>
-        <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
-        @if (selectedCategory()) {
-          <span [style.color]="selectedCategory()!.color">
-            {{ selectedCategory()!.name }}
-          </span>
+  <!-- ── En-tête ── -->
+  <header class="pl-head">
+    <div class="pl-head-text">
+      <nav class="pl-crumb" aria-label="Fil d'Ariane">
+        <a routerLink="/categories">Catégories</a>
+        <mat-icon>chevron_right</mat-icon>
+        <span>{{ selectedCategory()?.name ?? 'Tous les produits' }}</span>
+      </nav>
+      <h1 class="pl-title">
+        @if (selectedCategory(); as cat) {
+          <span class="pl-title-icon" [style.--cat]="cat.color"><mat-icon>{{ cat.icon }}</mat-icon></span>
+          {{ cat.name }}
         } @else {
-          <span>Tous les produits</span>
+          Mes produits
         }
-      </div>
-      <h1 class="page-title" [style.color]="selectedCategory()?.color ?? 'var(--text-primary)'">
-        <mat-icon class="title-icon">{{ selectedCategory()?.icon ?? 'inventory_2' }}</mat-icon>
-        {{ selectedCategory()?.name ?? 'Tous les Produits' }}
       </h1>
-      <p class="page-subtitle">{{ filteredProducts().length }} produit{{ filteredProducts().length > 1 ? 's' : '' }}</p>
+      <p class="pl-sub">
+        {{ stockCounts().all }} produit{{ stockCounts().all > 1 ? 's' : '' }}
+        @if (stockCounts().out > 0) {
+          · <span class="pl-sub-warn">{{ stockCounts().out }} en rupture</span>
+        }
+      </p>
     </div>
-    <button mat-raised-button class="btn-add" (click)="openAddDialog()"
-            [style.background]="coverColor()" style="color:white">
-      <mat-icon>add</mat-icon> Nouveau Produit
+    <button type="button" class="pl-add" (click)="openAddDialog()" matRipple>
+      <mat-icon>add</mat-icon>
+      <span>Nouveau produit</span>
     </button>
-  </div>
+  </header>
 
-  <!-- Filters -->
-  <div class="filters-bar">
-    <div class="search-box">
-      <mat-icon class="search-icon">search</mat-icon>
-      <input type="text" [value]="searchQuery()"
+  <!-- ── Outils : recherche, catégories, disponibilité ── -->
+  <div class="pl-tools">
+    <label class="pl-search">
+      <mat-icon>search</mat-icon>
+      <input type="search" [value]="searchQuery()"
              (input)="onSearch($any($event.target).value)"
              placeholder="Rechercher un produit…"
-             class="search-input" />
+             aria-label="Rechercher un produit" />
       @if (searchQuery()) {
-        <button class="clear-btn" (click)="clearSearch()">
+        <button type="button" class="pl-search-clear" (click)="clearSearch()" aria-label="Effacer la recherche">
           <mat-icon>close</mat-icon>
         </button>
       }
-    </div>
+    </label>
 
-    <div class="category-filter">
-      <button class="filter-chip" [class.active]="selectedCategoryId() === 'all'"
-              (click)="onCategoryChange('all')" matRipple>
-        <mat-icon>apps</mat-icon> Tous
-      </button>
-      @for (cat of categories(); track cat.id) {
-        <button class="filter-chip"
-                [class.active]="selectedCategoryId() === cat.id"
-                [style.--chip-color]="cat.color"
-                (click)="onCategoryChange(cat.id)" matRipple>
-          <mat-icon>{{ cat.icon }}</mat-icon>
-          {{ cat.name }}
-        </button>
-      }
+    <div class="pl-stock" role="radiogroup" aria-label="Disponibilité">
+      <button type="button" role="radio" [class.active]="stockFilter() === 'all'" [attr.aria-checked]="stockFilter() === 'all'"
+              (click)="stockFilter.set('all')">Tous <span>{{ stockCounts().all }}</span></button>
+      <button type="button" role="radio" [class.active]="stockFilter() === 'in'" [attr.aria-checked]="stockFilter() === 'in'"
+              (click)="stockFilter.set('in')">En stock <span>{{ stockCounts().in }}</span></button>
+      <button type="button" role="radio" [class.active]="stockFilter() === 'out'" [attr.aria-checked]="stockFilter() === 'out'"
+              (click)="stockFilter.set('out')">Rupture <span>{{ stockCounts().out }}</span></button>
     </div>
   </div>
 
-  <!-- Products -->
-  <div class="products-grid">
+  <div class="pl-cats" role="radiogroup" aria-label="Filtrer par catégorie">
+    <button type="button" class="pl-cat" role="radio"
+            [class.active]="selectedCategoryId() === 'all'" [attr.aria-checked]="selectedCategoryId() === 'all'"
+            (click)="onCategoryChange('all')">
+      <mat-icon>apps</mat-icon> Toutes
+    </button>
+    @for (cat of categories(); track cat.id) {
+      <button type="button" class="pl-cat" role="radio"
+              [class.active]="selectedCategoryId() === cat.id" [attr.aria-checked]="selectedCategoryId() === cat.id"
+              [style.--cat]="cat.color"
+              (click)="onCategoryChange(cat.id)">
+        <mat-icon>{{ cat.icon }}</mat-icon>
+        {{ cat.name }}
+      </button>
+    }
+  </div>
+
+  <!-- ── Grille ── -->
+  <div class="pl-grid">
     @if (loading()) {
       @for (row of skeletonRows; track $index) {
-        <div class="skel-product-card">
-          <div class="skel-product-image"></div>
-          <div class="skel-product-info">
-            <div class="skel-line skel-prod-name"></div>
-            <div class="skel-line skel-prod-desc"></div>
-            <div class="skel-line skel-prod-price"></div>
-            <div class="skel-prod-footer">
-              <div class="skel-block skel-stock-badge"></div>
-            </div>
+        <div class="pl-card pl-card--skel" aria-hidden="true">
+          <div class="pl-media skel"></div>
+          <div class="pl-body">
+            <div class="skel skel-line" style="width: 75%"></div>
+            <div class="skel skel-line" style="width: 45%"></div>
+            <div class="skel skel-line" style="width: 60%; height: 30px; margin-top: 8px"></div>
           </div>
         </div>
       }
     } @else {
-    @for (product of filteredProducts(); track product.id) {
-      <div class="product-card card-item" [class.out-of-stock]="!product.inStock">
+      @for (product of filteredProducts(); track product.id) {
+        <article class="pl-card" [class.is-out]="!product.inStock"
+                 [style.--cat]="getCategoryFor(product)?.color ?? '#9ca3af'">
 
-        @if (product.promotion) {
-          <div class="promo-badge">
-            <mat-icon>local_offer</mat-icon> -{{ product.promotion }}%
-          </div>
-        }
-        @if (product.external?.source === 'geststock' && (!product.price || product.price === 0)) {
-          <div class="pending-price-badge" data-test="pending-price-badge">
-            <mat-icon>schedule</mat-icon> Prix en attente
-          </div>
-        }
+          <button type="button" class="pl-media" (click)="openProductDetail(product, $event)"
+                  [attr.aria-label]="'Voir ' + product.name">
+            @if (isUrl(product.image)) {
+              <img [src]="product.image" [alt]="product.name" loading="lazy" (error)="onImgError($event)" />
+            } @else {
+              <span class="product-emoji">{{ product.image || '🛍️' }}</span>
+            }
 
-        <div class="card-actions">
-          <button class="action-btn share" (click)="shareProduct(product, $event)" matTooltip="Partager" aria-label="Partager ce produit">
-            <mat-icon>share</mat-icon>
-          </button>
-          <button class="action-btn edit"   (click)="openEditDialog(product, $event)" matTooltip="Modifier">
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button class="action-btn delete" (click)="deleteProduct(product, $event)"  matTooltip="Supprimer">
-            <mat-icon>delete</mat-icon>
-          </button>
-          <button class="action-btn duplicate" (click)="duplicateProduct(product, $event)"  matTooltip="Dupliquer">
-            <mat-icon>content_copy</mat-icon>
-          </button>
-        </div>
+            <span class="pl-badges">
+              @if (!product.inStock) {
+                <span class="pl-badge pl-badge--out">Rupture</span>
+              }
+              @if (product.promotion) {
+                <span class="pl-badge pl-badge--promo">-{{ product.promotion }}%</span>
+              }
+              @if (product.external?.source === 'geststock' && (!product.price || product.price === 0)) {
+                <span class="pl-badge pl-badge--pending" data-test="pending-price-badge">
+                  <mat-icon>schedule</mat-icon> Prix en attente
+                </span>
+              }
+            </span>
 
-        <div class="product-image"
-             [style.background]="(getCategoryFor(product)?.color ?? '#ccc') + '15'"
-             style="cursor:pointer"
-             (click)="openProductDetail(product, $event)">
-          @if (isUrl(product.image)) {
-            <img [src]="product.image" [alt]="product.name" (error)="onImgError($event)" />
-          } @else {
-            <span class="product-emoji">{{ product.image || '🛍️' }}</span>
-          }
-          @if (selectedCategoryId() === 'all') {
-            <div class="cat-badge"
-                 [style.background]="getCategoryFor(product)?.color ?? '#ccc'">
-              <mat-icon>{{ getCategoryFor(product)?.icon }}</mat-icon>
+            @if (selectedCategoryId() === 'all' && getCategoryFor(product); as cat) {
+              <span class="pl-cat-tag"><mat-icon>{{ cat.icon }}</mat-icon>{{ cat.name }}</span>
+            }
+          </button>
+
+          <div class="pl-body">
+            <h3 class="pl-name" [title]="product.name">{{ product.name }}</h3>
+
+            <div class="pl-price">
+              <strong>{{ fmt(product.price) }}</strong>
+              @if (product.originalPrice) {
+                <s>{{ fmt(product.originalPrice) }}</s>
+              }
             </div>
-          }
-        </div>
 
-        <div class="product-info">
-          <h3 class="product-name">{{ product.name }}</h3>
-          @if (product.description) {
-            <p class="product-desc">{{ product.description }}</p>
-          }
-
-          <div class="price-block">
-            <span class="price-current"
-                  [style.color]="getCategoryFor(product)?.color ?? 'var(--primary)'">
-              {{ fmt(product.price) }}
-            </span>
-            @if (product.originalPrice) {
-              <span class="price-original">{{ fmt(product.originalPrice) }}</span>
-            }
-          </div>
-
-          <div class="product-footer">
-            @if (product.unit) {
-              <span class="unit-badge">
-                <mat-icon>straighten</mat-icon> {{ product.unit }}
-              </span>
-            }
-            @if (product.stock !== undefined) {
-              <span class="stock-badge">
-                <mat-icon>warehouse</mat-icon> {{ product.stock }}
-              </span>
-            }
-            <span class="instock-badge" [class.unavailable]="!product.inStock">
-              <mat-icon>{{ product.inStock ? 'check_circle' : 'cancel' }}</mat-icon>
+            <div class="pl-meta">
+              <span class="pl-dot" [class.pl-dot--out]="!product.inStock"></span>
               {{ product.inStock ? 'En stock' : 'Rupture' }}
-            </span>
+              @if (product.stock !== undefined && product.stock !== null) {
+                · {{ product.stock }} {{ product.unit || 'unité' + (product.stock > 1 ? 's' : '') }}
+              } @else if (product.unit) {
+                · {{ product.unit }}
+              }
+            </div>
+
+            <div class="pl-actions">
+              <button type="button" class="pl-btn pl-btn--edit" (click)="openEditDialog(product, $event)">
+                <mat-icon>edit</mat-icon> Modifier
+              </button>
+              <button type="button" class="pl-icon" (click)="shareProduct(product, $event)"
+                      matTooltip="Partager" aria-label="Partager ce produit">
+                <mat-icon>share</mat-icon>
+              </button>
+              <button type="button" class="pl-icon" (click)="duplicateProduct(product, $event)"
+                      matTooltip="Dupliquer" aria-label="Dupliquer ce produit">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+              <button type="button" class="pl-icon pl-icon--danger" (click)="deleteProduct(product, $event)"
+                      matTooltip="Supprimer" aria-label="Supprimer ce produit">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
           </div>
+        </article>
+      } @empty {
+        <div class="pl-empty">
+          <span class="pl-empty-icon"><mat-icon>{{ hasActiveFilters() ? 'search_off' : 'inventory_2' }}</mat-icon></span>
+          @if (hasActiveFilters()) {
+            <h3>Aucun produit ne correspond</h3>
+            <p>
+              @if (searchQuery()) { Aucun résultat pour « {{ searchQuery() }} ». }
+              Essayez d'autres filtres.
+            </p>
+            <button type="button" class="pl-btn pl-btn--ghost" (click)="resetFilters()">
+              <mat-icon>filter_alt_off</mat-icon> Réinitialiser les filtres
+            </button>
+          } @else {
+            <h3>{{ selectedCategory() ? 'Aucun produit dans cette catégorie' : 'Aucun produit pour le moment' }}</h3>
+            <p>Ajoutez votre premier produit pour le voir apparaître dans votre boutique.</p>
+            <button type="button" class="pl-add" (click)="openAddDialog()">
+              <mat-icon>add</mat-icon> Ajouter un produit
+            </button>
+          }
         </div>
-      </div>
-    } @empty {
-      <div class="empty-state" style="grid-column:1/-1">
-        <mat-icon class="empty-icon">inventory_2</mat-icon>
-        <h3>Aucun produit trouvé</h3>
-        @if (searchQuery()) {
-          <p>Aucun résultat pour "{{ searchQuery() }}"</p>
-        } @else {
-          <p>Ajoutez votre premier produit</p>
-        }
-        <button mat-raised-button color="primary" (click)="openAddDialog()" style="margin-top:20px">
-          <mat-icon>add</mat-icon> Ajouter un produit
-        </button>
-      </div>
-    }
+      }
     }
   </div>
 

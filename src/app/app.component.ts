@@ -67,6 +67,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     window.location.pathname.startsWith('/shop/') || window.location.pathname.startsWith('/cart')
   );
 
+  /** Vitrine `/shop/:slug` : la page fournit sa propre sidebar, son header et sa navigation. */
+  readonly isStorefrontRoute = signal(window.location.pathname.startsWith('/shop/'));
+
   readonly isAuthRoute = signal(
     window.location.pathname.startsWith('/login') ||
     window.location.pathname.startsWith('/register') ||
@@ -107,6 +110,23 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly isAdmin = computed(() => this.authService.company()?.role === 'admin');
 
+  /** Nom de la page affiché sous le nom de la boutique dans l'en-tête mobile. */
+  readonly currentPageLabel = computed(() => {
+    const path = this.currentUrl().split('?')[0].split('#')[0];
+    const pages: [string, string][] = [
+      ['/admin/shops', 'Administration · Boutiques'],
+      ['/admin/announcements', 'Administration · Annonces'],
+      ['/admin', 'Administration'],
+      ['/categories', 'Catégories'],
+      ['/products', 'Produits'],
+      ['/annonces', 'Annonces'],
+      ['/orders', 'Mes commandes'],
+      ['/profile', 'Mon profil'],
+      ['/change-password', 'Mot de passe'],
+    ];
+    return pages.find(([prefix]) => path === prefix || path.startsWith(prefix + '/'))?.[1] ?? 'Espace vendeur';
+  });
+
   readonly tickerVisible = signal(false);
   readonly totalHeaderOffset = computed(() => this.headerHeight() + (this.tickerVisible() ? 42 : 0));
 
@@ -132,6 +152,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         pathname === '/cart' ||
         pathname.startsWith('/cart/')
       );
+      this.isStorefrontRoute.set(pathname.startsWith('/shop/'));
 
       // Pages d'authentification et pages publiques sans boutique
       this.isAuthRoute.set(

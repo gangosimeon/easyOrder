@@ -1,151 +1,417 @@
 /* ============================================================
-   Order Detail Drawer — same open behavior as ProductDetailModal
-   Mobile : bottom sheet sliding up
-   Desktop (≥640px) : centred dialog
+   Détail d'une commande — feuille du bas (mobile), fenêtre centrée (desktop)
+   --st / --st-soft : couleur du statut courant.
    ============================================================ */
 
-/* ---------- Backdrop ---------- */
 .od-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
   z-index: 1000;
-  animation: od-fade-in 0.22s ease;
+  background: rgba(16, 24, 40, .48);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: od-fade-in .2s ease;
 }
 
-/* ---------- Sheet ---------- */
 .od-sheet {
   position: fixed;
-  bottom: 0;
+  z-index: 1001;
   left: 0;
   right: 0;
-  z-index: 1001;
-  background: #fff;
-  border-radius: 24px 24px 0 0;
+  bottom: 0;
   max-height: 92dvh;
-  overflow: hidden;
-  box-shadow: 0 -8px 48px rgba(0, 0, 0, 0.22);
   display: flex;
   flex-direction: column;
-  animation: od-slide-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+  background: #f5f7f8;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 40px rgba(16, 24, 40, .22);
+  font-family: var(--font-body);
+  animation: od-slide-up .32s cubic-bezier(.32, .72, .24, 1);
 }
 
-/* ---------- Header (fixed — never scrolls) ---------- */
-.od-modal-header {
-  position: relative;
+/* ── En-tête ── */
+.od-head {
   flex-shrink: 0;
-  z-index: 2;
-
-  /* drag handle */
-  &::before {
-    content: '';
-    display: block;
-    width: 44px;
-    height: 4px;
-    border-radius: 2px;
-    background: #ddd;
-    margin: 12px auto 0;
-  }
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e8edf0;
 }
 
-/* ---------- Scroll area ---------- */
-.od-scroll-area {
+.od-head-text { flex: 1; min-width: 0; }
+
+.od-ref {
+  margin: 0 0 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7a878d;
+
+  mat-icon { font-size: 15px; width: 15px; height: 15px; }
+}
+
+.od-sep { color: #c5ced2; }
+
+.od-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #14232a;
+  overflow-wrap: anywhere;
+}
+
+.od-status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  background: var(--st-soft);
+  color: var(--st);
+  font-size: 13px;
+  font-weight: 800;
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.od-close {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f1f4f5;
+  color: #3a474c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
+
+  mat-icon { font-size: 21px; width: 21px; height: 21px; }
+  &:hover { background: #e6ebed; transform: rotate(90deg); }
+  &:focus-visible { outline: 2px solid var(--st); outline-offset: 2px; }
+}
+
+/* ── Contenu ── */
+.od-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #d3dbdf transparent;
 }
 
-/* ---------- Content (visual + details) ---------- */
-.od-content {
+.od-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.od-col {
   display: flex;
   flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
-/* ---------- Hero (visual zone) ---------- */
-.od-hero {
-  position: relative;
-  min-height: 190px;
+.od-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e8edf0;
+}
+
+.od-card-title {
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 20px 20px 0 0;
-  margin-top: 8px;
-  flex-shrink: 0;
-}
-
-/* ---------- Hero: large preview + thumbnail strip ---------- */
-.od-hero-main {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 20px;
-}
-
-.od-hero-main-img {
-  max-width: 100%;
-  max-height: 220px;
-  object-fit: contain;
-  border-radius: 14px;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.12));
-}
-
-.od-hero-thumbs {
-  display: flex;
   gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: #7a878d;
 }
 
-.od-hero-thumb {
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border-radius: 10px;
-  border: 2px solid #e5e7eb;
-  background: #f3f4f6;
-  overflow: hidden;
-  cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s;
-  flex-shrink: 0;
+.od-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef2f4;
+  color: #4b5a60;
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-align: center;
+}
 
-  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.od-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #2c3a40;
+  overflow-wrap: anywhere;
 
-  &:hover { transform: scale(1.05); }
+  mat-icon { font-size: 19px; width: 19px; height: 19px; flex-shrink: 0; color: #98a5ab; margin-top: 1px; }
+  strong { font-weight: 700; }
 
-  &--active {
-    border-color: var(--primary, #e8521a);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  &--note {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff9e8;
+    color: #6b5313;
+
+    mat-icon { color: #c59a1c; }
   }
 }
 
-/* ---------- Hero: placeholder (no image at all) ---------- */
-.od-hero-img {
+.od-info-link {
+  color: #0f7a55;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.od-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.od-btn {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter .15s ease, background .15s ease;
+
+  mat-icon { font-size: 19px; width: 19px; height: 19px; }
+  svg { width: 19px; height: 19px; }
+
+  &--call {
+    border: 1px solid #dfe6e9;
+    background: #fff;
+    color: #2c3a40;
+
+    &:hover { background: #f3f6f7; }
+  }
+
+  &--wa {
+    border: none;
+    background: #25d366;
+    color: #fff;
+
+    &:hover { filter: brightness(.94); }
+  }
+
+  &:focus-visible { outline: 2px solid var(--st); outline-offset: 2px; }
+}
+
+/* ── GestStock ── */
+.od-geststock {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; flex-shrink: 0; }
+
+  &.info    { background: #eff6ff; color: #1d4ed8; }
+  &.success { background: #ecfdf5; color: #047857; }
+  &.warning { background: #fffbeb; color: #b45309; }
+  &.danger  { background: #fef2f2; color: #b91c1c; }
+}
+
+/* ── Changement de statut ── */
+.od-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.od-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1.5px solid #e3e9ec;
+  border-radius: 12px;
+  background: #fff;
+  color: #3a474c;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+
+  mat-icon { font-size: 19px; width: 19px; height: 19px; color: var(--tile); }
+
+  &:hover:not(:disabled) {
+    border-color: var(--tile);
+    background: var(--tile-soft);
+  }
+
+  &:focus-visible { outline: 2px solid var(--tile); outline-offset: 2px; }
+
+  &.active {
+    border-color: var(--tile);
+    background: var(--tile);
+    color: #fff;
+    cursor: default;
+
+    mat-icon { color: inherit; }
+  }
+}
+
+/* ── Articles ── */
+.od-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.od-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef2f4;
+
+  &:first-child { padding-top: 0; }
+}
+
+.od-item-img {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1f4f5;
+  cursor: zoom-in;
+
+  img { width: 100%; height: 100%; object-fit: cover; transition: transform .2s ease; }
+  &:hover img { transform: scale(1.06); }
+  &:focus-visible { outline: 2px solid var(--st); outline-offset: 2px; }
+
   &--ph {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f3f4f6;
-    font-size: 36px;
-    line-height: 1;
-  }
-
-  &--single {
-    width: 120px;
-    height: 120px;
-    border-radius: 20px;
-    font-size: 56px;
+    color: #a3b1bc;
+    cursor: default;
   }
 }
 
-.od-zoomable {
-  cursor: zoom-in;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  &:hover { transform: scale(1.07); box-shadow: 0 6px 20px rgba(0,0,0,0.22); }
+.od-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.od-item-name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #14232a;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.od-item-meta {
+  font-size: 12.5px;
+  color: #7a878d;
+}
+
+.od-item-price {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #14232a;
+  white-space: nowrap;
+}
+
+.od-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: #3a474c;
+
+  strong { font-size: 22px; font-weight: 900; color: #14232a; }
+}
+
+/* ── Desktop : fenêtre centrée sur deux colonnes ── */
+@media (min-width: 720px) {
+  .od-sheet {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    width: min(920px, 94vw);
+    max-height: min(720px, 90dvh);
+    border-radius: 22px;
+    box-shadow: 0 30px 80px -20px rgba(16, 24, 40, .45);
+    animation: od-pop-in .24s ease;
+  }
+
+  .od-head { padding: 20px 20px 18px 24px; }
+  .od-scroll { padding: 20px; }
+  .od-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; }
+}
+
+@media (max-width: 420px) {
+  .od-head { flex-wrap: wrap; }
+  .od-head-text { flex-basis: calc(100% - 52px); }
+  .od-status { order: 3; }
+  .od-title { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .od-sheet, .od-backdrop { animation: none; }
 }
 
 /* ── Lightbox ── */
@@ -243,439 +509,17 @@
   to   { transform: scale(1);    opacity: 1; }
 }
 
-/* ---------- Status ribbon ---------- */
-.od-status-ribbon {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-}
-
-/* ---------- Close button (fixed in the header) ---------- */
-.od-close {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  z-index: 2;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255,255,255,0.92);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-  transition: transform 0.15s;
-
-  mat-icon { font-size: 20px; color: #374151; }
-  &:hover  { transform: scale(1.1); }
-  &:active { transform: scale(0.95); }
-}
-
-/* ---------- Details (right column) ---------- */
-.od-details {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-/* ---------- ID pill ---------- */
-.od-id-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 14px;
-  border-radius: 20px;
-  margin: 14px 16px 0;
-  width: fit-content;
-
-  mat-icon { font-size: 14px; width: 14px; height: 14px; }
-}
-
-/* ---------- Body ---------- */
-.od-body {
-  padding: 12px 20px 8px;
-  flex: 1;
-}
-
-.od-client-name {
-  font-size: 22px;
-  font-weight: 800;
-  color: #111827;
-  margin: 0 0 10px;
-  line-height: 1.25;
-}
-
-/* ---------- Chips ---------- */
-.od-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.od-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #374151;
-  background: #f3f4f6;
-  border-radius: 20px;
-  padding: 5px 12px;
-
-  mat-icon { font-size: 14px; width: 14px; height: 14px; color: #6b7280; }
-}
-
-/* ---------- Status change ---------- */
-/* ── Status tile grid ─────────────────────────────────────────────────────── */
-
-.od-status-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.od-status-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 12px 10px 10px;
-  border-radius: 12px;
-  border: 1.5px solid color-mix(in srgb, var(--tile-color) 30%, #e5e7eb);
-  background: color-mix(in srgb, var(--tile-color) 10%, #fff);
-  color: var(--tile-color);
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
-
-  &:active { transform: scale(0.96); }
-
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--tile-color) 18%, #fff);
-    border-color: var(--tile-color);
-  }
-
-  &--active {
-    background: var(--tile-color);
-    border-color: var(--tile-color);
-    color: #fff;
-    cursor: default;
-    box-shadow: 0 3px 10px color-mix(in srgb, var(--tile-color) 40%, transparent);
-  }
-
-  &:disabled { opacity: 1; }
-}
-
-.od-tile-icon {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
-}
-
-.od-tile-label {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.od-tile-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* ---------- Section title ---------- */
-.od-section-title {
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #6b7280;
-  margin: 0 0 10px;
-}
-
-/* ---------- Items list ---------- */
-.od-items-list {
-  background: #f9fafb;
-  border-radius: 14px;
-  padding: 8px 12px;
-  margin-bottom: 16px;
-}
-
-.od-item-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid #e5e7eb;
-  &:last-child { border-bottom: none; }
-}
-
-.od-item-img {
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: #e5e7eb;
-
-  &--ph {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #e5e7eb;
-    color: #9ca3af;
-    mat-icon { font-size: 22px; width: 22px; height: 22px; }
-  }
-}
-
-.od-item-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.od-item-name {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: #111827;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.od-item-meta {
-  font-size: 12px;
-  color: #9ca3af;
-}
-
-.od-item-price {
-  flex-shrink: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: #111827;
-}
-
-/* ---------- Note ---------- */
-.od-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-  line-height: 1.4;
-  margin: 0 0 16px;
-  background: #f3f4f6;
-  border-radius: 20px;
-  padding: 6px 14px 6px 12px;
-
-  mat-icon { font-size: 16px; width: 16px; height: 16px; color: #6b7280; flex-shrink: 0; }
-}
-
-/* ---------- État GestStock ---------- */
-.od-geststock {
-  display: flex;
-  &.info    { background: #eff6ff; color: #1d4ed8; mat-icon { color: #1d4ed8; } }
-  &.success { background: #ecfdf5; color: #047857; mat-icon { color: #047857; } }
-  &.warning { background: #fffbeb; color: #b45309; mat-icon { color: #b45309; } }
-  &.danger  { background: #fef2f2; color: #b91c1c; mat-icon { color: #b91c1c; } }
-}
-
-/* ---------- Total ---------- */
-.od-total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #f9fafb;
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 8px;
-}
-
-.od-total-label {
-  font-size: 16px;
-  font-weight: 600;
-  color: #6b7280;
-}
-
-.od-total-value {
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: -0.5px;
-}
-
-/* ---------- Footer ---------- */
-.od-footer {
-  padding: 12px 20px;
-  padding-bottom: max(28px, env(safe-area-inset-bottom));
-  display: flex;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.od-btn {
-  flex: 1;
-  padding: 14px;
-  border: none;
-  border-radius: 14px;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 0.15s, transform 0.15s;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.16);
-
-  mat-icon { font-size: 20px; }
-  &:hover  { opacity: 0.9; }
-  &:active { transform: scale(0.97); }
-}
-
-.od-btn--call {
-  background: #059669;
-  flex: 0 0 auto;
-  padding: 14px 20px;
-}
-
-.od-btn--wa {
-  background: linear-gradient(135deg, #25D366, #128C7E);
-}
-
-.od-wa-icon {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-}
-
-/* ============================================================
-   Animations
-   ============================================================ */
 @keyframes od-fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
 
 @keyframes od-slide-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
 }
 
 @keyframes od-pop-in {
-  from { opacity: 0; transform: translate(-50%, -48%) scale(0.92); }
+  from { opacity: 0; transform: translate(-50%, -47%) scale(.97); }
   to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-
-/* ============================================================
-   Mobile — sheet stops above bottom nav
-   ============================================================ */
-@media (max-width: 639px) {
-  .od-sheet {
-    bottom: 70px;
-    border-radius: 20px 20px 16px 16px;
-    max-height: calc(92dvh - 70px);
-  }
-
-  .od-footer {
-    padding-bottom: 16px;
-  }
-}
-
-/* ============================================================
-   Desktop — centred dialog (same as ProductDetailModal)
-   ============================================================ */
-@media (min-width: 640px) {
-  .od-backdrop {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .od-sheet {
-    bottom: auto;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    max-width: 480px;
-    border-radius: 24px;
-    max-height: 88dvh;
-    animation: od-pop-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .od-modal-header::before { display: none; }
-}
-
-/* ============================================================
-   Desktop — row layout (visual left, details right)
-   ============================================================ */
-@media (min-width: 769px) {
-  .od-sheet {
-    width: min(1100px, 92vw);
-    max-width: none;
-  }
-
-  .od-content {
-    flex-direction: row;
-    align-items: stretch;
-  }
-
-  .od-hero {
-    flex: 0 0 40%;
-    margin-top: 0;
-    padding: 32px;
-    border-radius: 24px 0 0 24px;
-  }
-
-  .od-hero-main {
-    padding: 0;
-  }
-
-  .od-hero-main-img {
-    max-height: 320px;
-  }
-
-  .od-details {
-    flex: 1 1 60%;
-  }
-
-  .od-body {
-    padding: 16px 40px 8px 24px;
-  }
-
-  .od-id-pill {
-    margin: 16px 24px 0;
-  }
-
-  .od-footer {
-    padding: 16px 40px 32px 24px;
-  }
-
-  .od-status-grid {
-    grid-template-columns: 1fr 1fr;
-  }
 }

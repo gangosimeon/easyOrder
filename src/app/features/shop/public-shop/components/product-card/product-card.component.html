@@ -1,0 +1,84 @@
+<article class="pc" [class.pc--out]="outOfStock()" [class.pc--in-cart]="quantity() > 0">
+  <div class="pc-media">
+    @if (hasImage()) {
+      <img [src]="imageSrc()" [alt]="product().name"
+           [attr.loading]="eager() ? 'eager' : 'lazy'" decoding="async"
+           (error)="imageFailed.set(true)" />
+    } @else if (emoji()) {
+      <span class="pc-emoji" aria-hidden="true">{{ emoji() }}</span>
+    } @else {
+      <span class="pc-placeholder" aria-hidden="true">
+        <mat-icon>image</mat-icon>
+        <small>Image indisponible</small>
+      </span>
+    }
+
+    @if (badges().length) {
+      <div class="pc-badges">
+        @for (b of badges(); track b.kind) {
+          <span class="pc-badge pc-badge--{{ b.kind }}">{{ b.label }}</span>
+        }
+      </div>
+    }
+
+    <button type="button" class="pc-share" aria-label="Partager ce produit" (click)="share($event)">
+      <mat-icon>share</mat-icon>
+    </button>
+  </div>
+
+  <div class="pc-body">
+    @if (categoryName()) {
+      <span class="pc-cat">{{ categoryName() }}</span>
+    }
+    <h3 class="pc-name">
+      <!-- Lien étiré : rend toute la carte cliquable et accessible au clavier -->
+      <button type="button" class="pc-open" (click)="open()">{{ product().name }}</button>
+    </h3>
+    @if (product().unit) {
+      <span class="pc-unit">Prix par {{ product().unit }}</span>
+    }
+
+    <div class="pc-price">
+      <span class="pc-price-now">{{ formatPrice(product().price) }}</span>
+      @if (promotion()) {
+        <span class="pc-price-old">{{ formatPrice(product().originalPrice!) }}</span>
+      }
+    </div>
+
+    <div class="pc-stock" [class.pc-stock--out]="outOfStock()">
+      <span class="pc-stock-dot"></span>
+      {{ outOfStock() ? 'Épuisé' : 'En stock' }}
+    </div>
+
+    <div class="pc-actions">
+      @if (outOfStock()) {
+        <button type="button" class="pc-btn pc-btn--disabled" disabled>
+          <mat-icon>block</mat-icon>
+          <span>Indisponible</span>
+        </button>
+      } @else if (justAdded() && quantity() > 0) {
+        <button type="button" class="pc-btn pc-btn--added" (click)="$event.stopPropagation()">
+          <mat-icon>check_circle</mat-icon>
+          <span>Ajouté au panier</span>
+        </button>
+      } @else if (quantity() > 0) {
+        <div class="pc-stepper" role="group" [attr.aria-label]="'Quantité de ' + product().name">
+          <button type="button" class="pc-step" (click)="change($event, -1)"
+                  [attr.aria-label]="quantity() === 1 ? 'Retirer du panier' : 'Diminuer la quantité'">
+            <mat-icon>{{ quantity() === 1 ? 'delete_outline' : 'remove' }}</mat-icon>
+          </button>
+          <span class="pc-qty" aria-live="polite">{{ quantity() }} <small>au panier</small></span>
+          <button type="button" class="pc-step" (click)="change($event, 1)" aria-label="Augmenter la quantité">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+      } @else {
+        <button type="button" class="pc-btn pc-btn--add" (click)="add($event)"
+                [attr.aria-label]="'Ajouter ' + product().name + ' au panier'">
+          <mat-icon>add_shopping_cart</mat-icon>
+          <span>Ajouter au panier</span>
+        </button>
+      }
+    </div>
+  </div>
+</article>

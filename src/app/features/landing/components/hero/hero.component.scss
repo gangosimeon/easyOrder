@@ -1,13 +1,28 @@
-$primary:       var(--primary);
-$primary-light: var(--primary-light);
-$accent:        var(--secondary);
-$text:          var(--text-primary);
-$muted:         var(--text-secondary);
+/* ============================================================
+   HERO — accroche, actions et aperçu de l'application
+   ============================================================ */
 
 .lp-hero {
-  background: linear-gradient(160deg, var(--bg-main) 0%, #fff 55%);
-  padding: 48px 16px 56px;
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
+  // La barre de navigation est fixe (60px + encoche) : on réserve sa hauteur
+  --lp-nav-h: calc(60px + var(--statusbar-inset, 0px));
+  padding: calc(var(--lp-nav-h) + 28px) 16px 56px;
+  background: #fff;
+}
+
+// Lueur verte + trame de points très discrète
+.lp-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 85% 20%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 0% 100%, color-mix(in srgb, var(--secondary) 10%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(15, 23, 42, .06) 1px, transparent 0) 0 0 / 24px 24px;
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
 }
 
 .lp-hero__container {
@@ -15,73 +30,96 @@ $muted:         var(--text-secondary);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 44px;
 }
 
-/* ── Content ── */
-.lp-hero__content { display: flex; flex-direction: column; gap: 20px; }
+/* ── Texte ── */
+.lp-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
 
 .lp-hero__badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: var(--bg-main);
-  color: $primary;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: 100px;
-  width: fit-content;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, white);
+  box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--primary) 40%, transparent);
+  color: var(--text-primary, #111827);
+  font-size: 12.5px;
+  font-weight: 600;
+
+  &-tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
 }
 
 .lp-hero__title {
-  font-size: 36px;
+  margin: 0 0 18px;
+  font-size: 38px;
   font-weight: 900;
-  line-height: 1.15;
-  color: $text;
-  margin: 0;
-  letter-spacing: -.5px;
+  line-height: 1.08;
+  letter-spacing: -1px;
+  color: var(--text-primary, #111827);
+  text-wrap: balance;
 
   &-em {
+    display: block;
     font-style: normal;
     color: var(--primary);
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    background: linear-gradient(120deg, var(--primary-dark, var(--primary)) 0%, var(--primary) 45%, var(--primary-light) 100%);
     -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
     background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 }
 
 .lp-hero__subtitle {
-  font-size: 16px;
-  color: var(--text-secondary);
+  margin: 0 0 22px;
+  max-width: 500px;
+  font-size: 16.5px;
   line-height: 1.6;
-  margin: 0;
-  max-width: 480px;
+  color: var(--text-secondary, #4b5563);
+  text-wrap: pretty;
 }
 
 .lp-hero__checks {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-}
+  gap: 8px 20px;
 
-.lp-hero__check {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  background: var(--bg-main);
-  padding: 5px 12px;
-  border-radius: 100px;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary, #111827);
+  }
+
+  mat-icon { font-size: 19px; width: 19px; height: 19px; color: var(--primary); }
 }
 
 .lp-hero__ctas {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  margin: 0 0 28px;
 }
 
 .lp-hero-btn {
@@ -89,106 +127,112 @@ $muted:         var(--text-secondary);
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 14px 24px;
-  border-radius: 10px;
-  font-size: 15px;
+  min-height: 54px;
+  margin: 0;
+  padding: 0 26px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15.5px;
   font-weight: 700;
-  cursor: pointer;
+  white-space: nowrap;
   text-decoration: none;
-  transition: all .2s;
-  border: 2px solid transparent;
-  width: 100%;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .2s, background .2s, border-color .2s, color .2s;
+
+  mat-icon { font-size: 21px; width: 21px; height: 21px; flex-shrink: 0; transition: transform .2s; }
+
+  &:active { transform: scale(.98); }
+  &:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }
 
   &--primary {
+    border: none;
     background: var(--primary);
     color: #fff;
-    box-shadow: 0 4px 20px rgba(232,82,26,.35);
-    &:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--primary) 80%, transparent);
+
+    &:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 18px 32px -12px color-mix(in srgb, var(--primary) 90%, transparent);
+      mat-icon { transform: translateX(3px); }
+    }
   }
 
   &--ghost {
-    background: transparent;
-    border-color: var(--border);
-    color: var(--text-primary);
-    &:hover { border-color: var(--primary); color: var(--primary); background: var(--bg-main); }
+    border: 1px solid var(--border, #e5e7eb);
+    background: #fff;
+    color: var(--text-primary, #111827);
+
+    mat-icon { color: var(--primary); }
+    &:hover { border-color: var(--primary); color: var(--primary); }
   }
 }
 
-.lp-hero-btn--play-store {
-  background: #f1f3f4;
-  border-color: #dadce0;
-  color: #3c4043;
-  width: fit-content;
-  max-width: 100%;
+// Lien vers l'annuaire des boutiques
+.lp-hero__shops {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid #eef0f3;
+  background: rgba(255, 255, 255, .8);
+  backdrop-filter: blur(6px);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .2s, box-shadow .2s;
 
   &:hover {
-    background: #e8eaed;
-    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--primary) 35%, white);
+    box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .25);
+    .lp-hero__shops-arrow { transform: translateX(3px); color: var(--primary); }
+  }
+
+  &:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }
+
+  &-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--secondary) 18%, white);
+    color: color-mix(in srgb, var(--secondary) 70%, black);
+
+    mat-icon { font-size: 22px; width: 22px; height: 22px; }
+  }
+
+  &-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong { font-size: 14.5px; font-weight: 800; color: var(--text-primary, #111827); }
+    span { font-size: 12.5px; line-height: 1.4; color: var(--text-secondary, #6b7280); }
+  }
+
+  &-arrow {
+    flex-shrink: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #9ca3af;
+    transition: transform .2s, color .2s;
   }
 }
 
-.lp-hero__play-logo {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-}
-
-
-.lp-hero__shops-tagline {
-  font-size: 14px;
-  font-weight: 600;
-  color: $text;
-  margin: 8px 0 4px;
-  line-height: 1.5;
-
-  em {
-    font-style: normal;
-    color: var(--primary);
-    font-weight: 700;
-  }
-}
-
-.lp-hero__proof {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.lp-hero__avatars {
-  display: flex;
-}
-
-.lp-hero__avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 800;
-  color: #fff;
-  margin-left: -8px;
-
-  &:first-child { margin-left: 0; }
-}
-
-.lp-hero__proof-text {
-  font-size: 13px;
-  font-weight: 600;
-  color: $muted;
-  margin: 0;
-  line-height: 1.3;
-}
-
-/* ── Visual / Phone ── */
+/* ── Visuel ── */
 .lp-hero__visual {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 24px;
 }
 
 .lp-hero__visual-media {
@@ -196,194 +240,171 @@ $muted:         var(--text-secondary);
   display: flex;
   justify-content: center;
   width: 100%;
-  padding-bottom: 40px;
+  max-width: 420px;
+  padding: 24px 0 36px;
+}
+
+.lp-hero__halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 28%, transparent), transparent 68%);
+  filter: blur(8px);
+  pointer-events: none;
 }
 
 .lp-hero__phone {
-  width: 300px;
-  height: 520px;
-  border-radius: 32px;
   position: relative;
-  box-shadow: 0 20px 60px rgba(0,0,0,.3);
-  flex-shrink: 0;
+  width: 260px;
+  height: auto;
+  max-height: 540px;
   object-fit: contain;
+  // Ombre qui suit la forme du téléphone (pas de cadre rectangulaire)
+  filter: drop-shadow(0 28px 40px rgba(15, 23, 42, .28));
 }
 
-.lp-hero__phone-notch {
-  width: 60px;
-  height: 14px;
-  background: #1F2937;
-  border-radius: 0 0 10px 10px;
-  margin: 0 auto 8px;
-}
-
-.lp-hero__phone-screen { padding: 0 10px 14px; }
-
-.lp-hero__phone-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.lp-hero__phone-shopname {
-  font-size: 9px;
-  font-weight: 800;
-  color: $text;
-}
-
-.lp-hero__phone-dots {
-  display: flex;
-  gap: 3px;
-  span {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--primary);
-  }
-}
-
-.lp-hero__phone-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.lp-hero__phone-card {
-  background: var(--bg-main);
-  border-radius: 6px;
-  overflow: hidden;
-  padding-bottom: 5px;
-}
-
-.lp-hero__phone-img {
-  height: 48px;
-  background: linear-gradient(135deg, var(--bg-main), var(--primary-light));
-}
-
-.lp-hero__phone-label {
-  font-size: 7px;
-  font-weight: 600;
-  color: var(--text-primary);
-  padding: 3px 4px 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lp-hero__phone-price {
-  font-size: 7px;
-  font-weight: 800;
-  color: var(--primary);
-  padding: 0 4px;
-}
-
-.lp-hero__phone-cta {
-  background: var(--primary);
-  color: #fff;
-  font-size: 8px;
-  font-weight: 800;
-  text-align: center;
-  padding: 6px;
-  border-radius: 6px;
-}
-
-/* Floating cards */
-.lp-hero__ready-card {
+/* Cartes flottantes */
+.lp-hero__float {
   position: absolute;
-  right: 0;
-  top: 16px;
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.12);
-  padding: 12px 14px;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
-  z-index: 3;
-  max-width: 180px;
+  max-width: 210px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid rgba(15, 23, 42, .06);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, .3);
+  animation: lpFloat 6s ease-in-out infinite;
 
-  &-emoji { font-size: 28px; width: 28px; height: 28px; fill: var(--primary-light); stroke: var(--primary-light); stroke-width: 2; flex-shrink: 0; }
-}
+  &--ready { top: 40px; right: -4px; }
+  &--order { bottom: 64px; left: -4px; animation-delay: -3s; }
 
-.lp-hero__ready-title {
-  font-size: 11px;
-  font-weight: 800;
-  color: $text;
-  margin: 0 0 2px;
-}
+  &-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
 
-.lp-hero__ready-sub {
-  font-size: 9px;
-  color: var(--text-secondary);
-  margin: 0;
-}
+    mat-icon { font-size: 20px; width: 20px; height: 20px; }
 
-.lp-hero__stat-card {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.12);
-  padding: 10px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 3;
-  min-width: 130px;
-}
-
-.lp-hero__stat-num {
-  font-size: 18px;
-  font-weight: 900;
-  color: $text;
-  line-height: 1;
-}
-
-.lp-hero__stat-label {
-  font-size: 10px;
-  color: $muted;
-}
-
-.lp-hero__stat-chart {
-  width: 100%;
-  height: 28px;
-}
-
-/* ── Desktop ── */
-@media (min-width: 768px) {
-  .lp-hero {
-    padding: 80px 24px 96px;
+    &--green { background: color-mix(in srgb, var(--primary) 12%, white); color: var(--primary); }
+    &--wa { background: #25d366; color: #fff; }
   }
+
+  &-title {
+    margin: 0 0 1px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-primary, #111827);
+    line-height: 1.25;
+  }
+
+  &-sub {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-secondary, #6b7280);
+  }
+}
+
+/* Bouton Google Play au format « badge » */
+.lp-hero__store {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 22px 0 16px;
+  border-radius: 14px;
+  background: #0b0f17;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .6);
+  transition: transform .15s, box-shadow .2s, background .2s;
+
+  &:hover { background: #1a1f2b; transform: translateY(-1px); }
+  &:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }
+
+  &-text {
+    display: flex;
+    flex-direction: column;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.2px;
+
+    small {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      opacity: .75;
+    }
+  }
+}
+
+.lp-hero__play-logo {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+}
+
+@keyframes lpFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-hero__float { animation: none; }
+}
+
+/* ── Petits écrans ── */
+@media (max-width: 400px) {
+  .lp-hero__title { font-size: 33px; }
+  .lp-hero-btn { padding: 0 16px; font-size: 15px; white-space: normal; text-align: center; }
+  .lp-hero__float { max-width: 175px; }
+}
+
+/* ── Tablette / ordinateur ── */
+@media (min-width: 768px) {
+  .lp-hero { padding: calc(var(--lp-nav-h) + 56px) 24px 88px; }
 
   .lp-hero__container {
     flex-direction: row;
     align-items: center;
-    gap: 64px;
+    gap: 48px;
   }
 
   .lp-hero__content {
-    flex: 1;
-    max-width: 520px;
+    flex: 1.1;
+    min-width: 0;
+    max-width: 600px;
   }
 
-  .lp-hero__title { font-size: 52px; }
+  .lp-hero__title { font-size: 50px; }
   .lp-hero__subtitle { font-size: 18px; }
 
   .lp-hero__ctas {
     flex-direction: row;
-
-    .lp-hero-btn { width: auto; }
+    flex-wrap: wrap;
+    width: auto;
   }
 
-  .lp-hero__visual {
-    flex: 1;
-    min-height: 480px;
-  }
+  .lp-hero__visual { flex: 1; min-width: 0; }
+  .lp-hero__phone { width: 270px; }
+}
 
-  .lp-hero__phone { width: 240px; }
-
-  .lp-hero__phone-img { height: 60px; }
+@media (min-width: 1100px) {
+  .lp-hero__title { font-size: 62px; }
+  .lp-hero__float--ready { right: -40px; }
+  .lp-hero__float--order { left: -40px; }
 }

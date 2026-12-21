@@ -1,0 +1,34 @@
+<app-landing-nav></app-landing-nav>
+<app-install-prompt></app-install-prompt>
+
+<main class="auth-page">
+  <div class="auth-card">
+
+    <aside class="auth-panel">
+      <span class="panel-shape panel-shape--a" aria-hidden="true"></span>
+      <span class="panel-shape panel-shape--b" aria-hidden="true"></span>
+
+      <div class="panel-inner">
+        <div class="brand">
+          <span class="brand-logo"><img src="assets/favicon-96x96.png" alt="" /></span>
+          <span class="brand-name">Je Crée Ma Boutique</span>
+        </div>
+
+        <h2 class="panel-title">{{ panelTitle() }}</h2>
+        <p class="panel-text">{{ panelText() }}</p>
+
+        @if (ctaLink()) {
+          <div class="panel-cta">
+            @if (ctaQuestion()) { <p>{{ ctaQuestion() }}</p> }
+            <a class="btn-ghost" [routerLink]="ctaLink()">{{ ctaLabel() }}</a>
+          </div>
+        }
+      </div>
+    </aside>
+
+    <section class="auth-content">
+      <ng-content />
+    </section>
+
+  </div>
+</main>

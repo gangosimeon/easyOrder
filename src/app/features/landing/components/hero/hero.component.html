@@ -1,91 +1,94 @@
 <section class="lp-hero">
+  <span class="lp-hero__bg" aria-hidden="true"></span>
+
   <div class="lp-hero__container">
 
-    <!-- ── Text content ── -->
+    <!-- ── Texte ── -->
     <div class="lp-hero__content">
-      <div class="lp-hero__badge">Nouveau · Lien de boutique personnalisé</div>
+      <span class="lp-hero__badge">
+        <span class="lp-hero__badge-tag">Nouveau</span>
+        Lien de boutique personnalisé
+      </span>
 
       <h1 class="lp-hero__title">
-        Crée ta boutique<br>en ligne
-        <em class="lp-hero__title-em"> en&nbsp;1&nbsp;minute.</em>
+        Créez votre boutique en ligne
+        <em class="lp-hero__title-em">en&nbsp;1&nbsp;minute.</em>
       </h1>
 
       <p class="lp-hero__subtitle">
-        Partage un simple lien sur WhatsApp, Facebook ou TikTok
-        et commence à vendre immédiatement.
+        Partagez un simple lien sur WhatsApp, Facebook ou TikTok
+        et commencez à vendre immédiatement.
       </p>
 
-      <div class="lp-hero__checks">
-        <span class="lp-hero__check">✓ Sans code</span>
-        <span class="lp-hero__check">✓ Mobile-first</span>
-        <span class="lp-hero__check">✓ Partage instantané</span>
-      </div>
+      <ul class="lp-hero__checks">
+        <li><mat-icon>check_circle</mat-icon>Sans code</li>
+        <li><mat-icon>check_circle</mat-icon>Mobile-first</li>
+        <li><mat-icon>check_circle</mat-icon>Partage instantané</li>
+      </ul>
 
       <div class="lp-hero__ctas">
         <a class="lp-hero-btn lp-hero-btn--primary" routerLink="/register">
-          Créer ma boutique gratuitement →
+          Créer ma boutique gratuitement
+          <mat-icon>arrow_forward</mat-icon>
         </a>
-        <button class="lp-hero-btn lp-hero-btn--ghost" (click)="scrollToDemo()">
-          ▶ Comment ça marche ?
+        <button type="button" class="lp-hero-btn lp-hero-btn--ghost" (click)="scrollToDemo()">
+          <mat-icon>play_circle</mat-icon>
+          Comment ça marche&nbsp;?
         </button>
       </div>
 
-      <p class="lp-hero__shops-tagline">
-        Découvrez des boutiques et
-        <em>faites vos achats</em> en toute simplicité
-      </p>
-      <a class="lp-hero-btn lp-hero-btn--ghost" routerLink="/shops">
-        <mat-icon>storefront</mat-icon>
-        Voir les boutiques disponibles
+      <a class="lp-hero__shops" routerLink="/shops">
+        <span class="lp-hero__shops-icon"><mat-icon>storefront</mat-icon></span>
+        <span class="lp-hero__shops-text">
+          <strong>Voir les boutiques disponibles</strong>
+          <span>Découvrez des boutiques et faites vos achats en toute simplicité</span>
+        </span>
+        <mat-icon class="lp-hero__shops-arrow">arrow_forward</mat-icon>
       </a>
-
-      <!-- <div class="lp-hero__proof">
-        <div class="lp-hero__avatars">
-          <span class="lp-hero__avatar" style="background:#8B5CF6">A</span>
-          <span class="lp-hero__avatar" style="background:#5B21B6">F</span>
-          <span class="lp-hero__avatar" style="background:#7C3AED">M</span>
-          <span class="lp-hero__avatar" style="background:#6D28D9">K</span>
-        </div>
-        <p class="lp-hero__proof-text">+10&nbsp;000 vendeurs nous font déjà confiance</p>
-      </div> -->
     </div>
 
-    <!-- ── Visual / mockup ── -->
+    <!-- ── Visuel ── -->
     <div class="lp-hero__visual">
       <div class="lp-hero__visual-media">
-        <img src="assets/images/appli.png" class="lp-hero__phone" alt="Application mockup" />
+        <span class="lp-hero__halo" aria-hidden="true"></span>
+        <img src="assets/images/appli.png" class="lp-hero__phone"
+             alt="Aperçu de l'application Je Crée Ma Boutique" />
 
-        <div class="lp-hero__ready-card">
-          <mat-icon class="lp-hero__ready-emoji">celebration</mat-icon>
+        <div class="lp-hero__float lp-hero__float--ready">
+          <span class="lp-hero__float-icon lp-hero__float-icon--green"><mat-icon>celebration</mat-icon></span>
           <div>
-            <p class="lp-hero__ready-title">Ta boutique est prête&nbsp;!</p>
-            <p class="lp-hero__ready-sub">Partage ton lien et commence à vendre</p>
+            <p class="lp-hero__float-title">Votre boutique est prête&nbsp;!</p>
+            <p class="lp-hero__float-sub">Partagez votre lien et commencez à vendre</p>
           </div>
         </div>
 
-        <div class="lp-hero__stat-card">
-          <span class="lp-hero__stat-num">1&nbsp;248</span>
-          <span class="lp-hero__stat-label">Visiteurs ce mois</span>
-          <svg class="lp-hero__stat-chart" viewBox="0 0 80 30" preserveAspectRatio="none">
-            <polyline fill="none" stroke="#8B5CF6" stroke-width="2"
-              points="0,28 15,20 30,22 45,10 60,14 75,4 80,6"/>
-          </svg>
+        <div class="lp-hero__float lp-hero__float--order">
+          <span class="lp-hero__float-icon lp-hero__float-icon--wa">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+              <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.45-5.03c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.44-9.44 9.44m8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.78.7.67 5.8.67 12.07c0 2 .52 3.96 1.52 5.68L.57 23.7l6.08-1.6a11.3 11.3 0 0 0 5.4 1.38h.01c6.26 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.89-3.33-8.04"/>
+            </svg>
+          </span>
+          <div>
+            <p class="lp-hero__float-title">Nouvelle commande</p>
+            <p class="lp-hero__float-sub">Reçue directement sur WhatsApp</p>
+          </div>
         </div>
       </div>
 
-      <a
-        class="lp-hero-btn lp-hero-btn--play-store"
-        href="https://play.google.com/store/apps/details?id=com.jecreemaboutique"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a class="lp-hero__store"
+         href="https://play.google.com/store/apps/details?id=com.jecreemaboutique"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Télécharger l'application sur Google Play">
         <svg class="lp-hero__play-logo" viewBox="13 9 32 35" aria-hidden="true">
           <path fill="#3bad49" d="m27.727 26.668 7.3473-7.3451-15.96-9.2534c-.58012-.34746-1.2572-.54799-1.9817-.54799-1.7734 0-3.2697 1.2068-3.7051 2.8447z" />
           <path fill="#5778c5" d="m13.426 12.37c-.08533.31466-.13018.64425-.13018.98651v26.623c0 .34162.04432.67233.13072.98587l14.684-14.681z" />
           <path fill="#eb3131" d="m27.622 25.899-14.194 15.066c.43532 1.636 1.9296 2.8406 3.703 2.8406.70892 0 1.3745-.19166 1.9453-.52812l.04533-.02656 15.978-9.22z" />
           <path fill="#f6b60b" d="m41.983 23.334-.0136-.0093-6.8982-3.999-7.7717 6.9156 7.7987 7.7977 6.8618-3.9592c1.203-.64945 2.0197-1.9177 2.0197-3.3802 0-1.452-.80571-2.7139-1.9968-3.3655" />
         </svg>
-        Télécharger sur Play Store
+        <span class="lp-hero__store-text">
+          <small>Disponible sur</small>
+          Google Play
+        </span>
       </a>
     </div>
 

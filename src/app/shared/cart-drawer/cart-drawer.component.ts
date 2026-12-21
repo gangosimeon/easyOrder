@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, computed, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -11,16 +11,21 @@ import { OrderService } from '../../core/services/order.service';
 import { CartDrawerService } from '../../core/services/cart-drawer.service';
 import { PhoneInputComponent } from '../phone-input/phone-input.component';
 import { isValidPhone } from '../phone-input/phone-validator';
+import { CartLineComponent } from '../cart-line/cart-line.component';
+import { cartSavings, cartUnitCount, readableTextOn } from '../../core/utils/cart.util';
+
+/** Délai pendant lequel le second clic sur « Vider » confirme la suppression. */
+const CLEAR_CONFIRM_MS = 3000;
 
 @Component({
   selector: 'app-cart-drawer',
   standalone: true,
-  imports: [MatIconModule, MatProgressSpinnerModule, MatRippleModule, FormsModule, PhoneInputComponent],
+  imports: [MatIconModule, MatProgressSpinnerModule, MatRippleModule, FormsModule, PhoneInputComponent, CartLineComponent],
   templateUrl: './cart-drawer.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl:    './cart-drawer.component.scss',
 })
-export class CartDrawerComponent {
+export class CartDrawerComponent implements OnDestroy {
   readonly drawerService = inject(CartDrawerService);
   readonly cartService   = inject(CartService);
   readonly orderService  = inject(OrderService);
@@ -38,6 +43,18 @@ export class CartDrawerComponent {
   readonly honeypot      = signal('');   // champ caché anti-robot
   readonly deliveryMode    = signal<DeliveryMode>('delivery');
   readonly deliveryAddress = signal('');
+
+  readonly unitCount  = computed(() => cartUnitCount(this.cartItems()));
+  readonly savings    = computed(() => cartSavings(this.cartItems()));
+  readonly onAccent   = computed(() => readableTextOn(this.company()?.coverColor || '#008060'));
+  readonly accentText = computed(() => {
+    const color = this.company()?.coverColor || '#008060';
+    return this.onAccent() === '#ffffff' ? color : `color-mix(in srgb, ${color} 45%, #000)`;
+  });
+
+  /** Premier clic sur « Vider » : demande de confirmation. */
+  readonly confirmClear = signal(false);
+  private clearTimer?: ReturnType<typeof setTimeout>;
 
   onPhoneChange(val: string): void {
     this.customerPhone.set(val);
@@ -67,7 +84,22 @@ export class CartDrawerComponent {
 
   remove(productId: string): void { this.cartService.removeProduct(productId); }
 
-  clearCart(): void { this.cartService.clearCart(); }
+  clearCart(): void {
+    if (!this.confirmClear()) {
+      this.confirmClear.set(true);
+      clearTimeout(this.clearTimer);
+      this.clearTimer = setTimeout(() => this.confirmClear.set(false), CLEAR_CONFIRM_MS);
+      return;
+    }
+    clearTimeout(this.clearTimer);
+    this.confirmClear.set(false);
+    this.cartService.clearCart();
+    this.cancelOrderForm();
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.clearTimer);
+  }
 
   orderViaWhatsApp(): void { this.showOrderForm.set(true); }
 

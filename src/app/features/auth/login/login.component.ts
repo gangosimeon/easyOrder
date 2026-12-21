@@ -1,32 +1,17 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { phoneNumberValidator } from '../../../shared/phone-input/phone-validator';
 import { Router, RouterLink } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { phoneNumberValidator } from '../../../shared/phone-input/phone-validator';
+import { PhoneInputComponent } from '../../../shared/phone-input/phone-input.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { PushNotificationService } from '../../../core/services/push-notification.service';
-import { LandingNavComponent } from '../../landing/components/landing-nav/landing-nav.component';
-import { PhoneInputComponent } from '../../../shared/phone-input/phone-input.component';
-import { InstallPromptComponent } from '../../../shared/install-prompt/install-prompt.component';
+import { AuthShellComponent } from '../components/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    ReactiveFormsModule, RouterLink,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-    LandingNavComponent,
-    PhoneInputComponent,
-    InstallPromptComponent,
-  ],
+  imports: [ReactiveFormsModule, RouterLink, MatIconModule, PhoneInputComponent, AuthShellComponent],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login.component.scss'],
@@ -66,7 +51,23 @@ export class LoginComponent {
 
   togglePassword(): void { this.showPassword.update(v => !v); }
 
+  /** Erreur de mot de passe à afficher sous le champ, ou null. */
+  passwordError(): string | null {
+    const ctrl = this.form.controls.password;
+    if (!ctrl.invalid || !(ctrl.touched || this.submitted())) return null;
+    return ctrl.hasError('required') ? 'Le mot de passe est requis' : 'Minimum 6 caractères';
+  }
+
+  /** Erreur de téléphone : « invalide » seulement après une tentative, pour ne pas gêner pendant la saisie. */
+  phoneError(): string | null {
+    const ctrl = this.form.controls.phone;
+    if (ctrl.hasError('required') && (ctrl.touched || this.submitted())) return 'Le numéro est requis';
+    if (ctrl.hasError('invalidPhone') && this.submitted()) return 'Numéro invalide pour le pays sélectionné';
+    return null;
+  }
+
   onSubmit(): void {
+    if (this.loading()) return;   // pas de double soumission (Entrée répétée, double clic)
     this.submitted.set(true);
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.errorMsg.set(null);

@@ -35,6 +35,8 @@ export interface AuthResult {
   error?:  string;
   /** Compte suspendu par un administrateur (403) — à distinguer d'une erreur de saisie. */
   banned?: boolean;
+  /** Inscription refusée car le numéro est déjà utilisé (409). */
+  conflict?: boolean;
 }
 
 interface ApiAuthResponse {
@@ -96,6 +98,7 @@ export class AuthService {
       map(() => ({ success: true } as AuthResult)),
       catchError(err => of({
         success: false,
+        conflict: err.status === 409,
         error: (err.error as { message?: string })?.message ?? 'Erreur lors de l\'inscription.',
       } as AuthResult))
     );

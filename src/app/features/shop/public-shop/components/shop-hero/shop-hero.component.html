@@ -1,0 +1,76 @@
+<section class="hero" aria-labelledby="hero-title">
+  <span class="hero-blob hero-blob--a" aria-hidden="true"></span>
+  <span class="hero-blob hero-blob--b" aria-hidden="true"></span>
+
+  <div class="hero-text">
+    <p class="hero-kicker">Bienvenue chez</p>
+    <h1 class="hero-title" id="hero-title">{{ company().name }}</h1>
+    <p class="hero-desc">
+      {{ company().description || 'Découvrez notre catalogue et commandez en quelques clics.' }}
+    </p>
+    @if (company().address) {
+      <p class="hero-loc">
+        <mat-icon aria-hidden="true">location_on</mat-icon>
+        <span>{{ company().address }}</span>
+      </p>
+    }
+
+    <ul class="hero-perks">
+      @for (a of advantages(); track a.icon) {
+        <li><mat-icon aria-hidden="true">{{ a.icon }}</mat-icon>{{ a.label }}</li>
+      }
+    </ul>
+
+    <button type="button" class="hero-cta" (click)="discover.emit()">
+      Découvrir nos produits
+      <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+    </button>
+  </div>
+
+  <div class="hero-visual"
+       (mouseenter)="paused.set(true)" (mouseleave)="paused.set(false)"
+       (focusin)="paused.set(true)" (focusout)="paused.set(false)">
+    <span class="hero-ring" aria-hidden="true"></span>
+    @if (slides().length) {
+      <div class="hero-photo" role="group" aria-roledescription="carrousel" aria-label="Produits de la boutique">
+        @for (s of slides(); track s.product.id; let i = $index) {
+          <button type="button" class="hero-slide" [class.active]="i === index() % slides().length"
+                  [attr.aria-hidden]="i !== index() % slides().length"
+                  [tabindex]="i === index() % slides().length ? 0 : -1"
+                  [attr.aria-label]="'Voir ' + s.product.name"
+                  (click)="productOpened.emit(s.product)">
+            <img [src]="s.src" alt="" [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                 [attr.fetchpriority]="i === 0 ? 'high' : null"
+                 (error)="onImageError(s.product)" />
+          </button>
+        }
+      </div>
+      @if (current(); as c) {
+        <span class="hero-caption" aria-hidden="true">{{ c.product.name }}</span>
+      }
+      @if (slides().length > 1) {
+        <div class="hero-dots">
+          @for (s of slides(); track s.product.id; let i = $index) {
+            <button type="button" class="hero-dot" [class.active]="i === index() % slides().length"
+                    [attr.aria-label]="'Afficher ' + s.product.name" (click)="goTo(i)"></button>
+          }
+        </div>
+      }
+      <span class="hero-logo-badge" aria-hidden="true">
+        @if (logoImage()) {
+          <img [src]="logoImage()" alt="" (error)="logoFailed.set(true)" />
+        } @else {
+          <span>{{ logoEmoji() }}</span>
+        }
+      </span>
+    } @else {
+      <div class="hero-photo hero-photo--logo" aria-hidden="true">
+        @if (logoImage()) {
+          <img [src]="logoImage()" alt="" (error)="logoFailed.set(true)" />
+        } @else {
+          <span class="hero-emoji">{{ logoEmoji() }}</span>
+        }
+      </div>
+    }
+  </div>
+</section>

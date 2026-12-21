@@ -1,0 +1,74 @@
+<aside class="sb" aria-label="Boutique et catégories">
+  <div class="sb-scroll">
+    <!-- Identité de la boutique -->
+    <div class="sb-shop">
+      <div class="sb-logo">
+        @if (isImageUrl(company().logo) && !logoFailed()) {
+          <img [src]="company().logo" [alt]="'Logo ' + company().name" (error)="logoFailed.set(true)" />
+        } @else {
+          <span aria-hidden="true">{{ company().logo && !isImageUrl(company().logo) ? company().logo : '🏪' }}</span>
+        }
+      </div>
+      <div class="sb-shop-text">
+        <p class="sb-name" [title]="company().name">{{ company().name }}</p>
+        @if (company().description) {
+          <p class="sb-desc" [title]="company().description">{{ company().description }}</p>
+        }
+        @if (company().address) {
+          <p class="sb-loc">
+            <mat-icon aria-hidden="true">location_on</mat-icon>
+            <span>{{ company().address }}</span>
+          </p>
+        }
+      </div>
+    </div>
+
+    <!-- Catégories -->
+    <nav class="sb-nav" aria-label="Catégories">
+      <p class="sb-nav-title">Catégories</p>
+      <button type="button" class="sb-item" [class.active]="activeCategoryId() === null"
+              [attr.aria-current]="activeCategoryId() === null ? 'true' : null"
+              (click)="categorySelected.emit(null)" title="Tous les produits">
+        <span class="sb-item-icon"><mat-icon>storefront</mat-icon></span>
+        <span class="sb-item-label">Tous les produits</span>
+        @if (totalCount() !== null) {
+          <span class="sb-count">{{ totalCount() }}</span>
+        }
+      </button>
+      @for (cat of categories(); track cat.id) {
+        <button type="button" class="sb-item" [class.active]="activeCategoryId() === cat.id"
+                [attr.aria-current]="activeCategoryId() === cat.id ? 'true' : null"
+                [style.--cat-color]="cat.color"
+                (click)="categorySelected.emit(cat.id)" [title]="cat.name">
+          <span class="sb-item-icon"><mat-icon>{{ cat.icon || 'category' }}</mat-icon></span>
+          <span class="sb-item-label">{{ cat.name }}</span>
+          @if (categoryCounts(); as counts) {
+            <span class="sb-count">{{ counts.get(cat.id) ?? 0 }}</span>
+          }
+        </button>
+      }
+    </nav>
+
+    <!-- Confiance -->
+    <div class="sb-card sb-card--trust">
+      <span class="sb-card-icon"><mat-icon>verified_user</mat-icon></span>
+      <div>
+        <p class="sb-card-title">Boutique fiable</p>
+        <p class="sb-card-text">Achetez en toute confiance : votre commande est transmise directement au commerçant.</p>
+      </div>
+    </div>
+
+    <!-- Aide -->
+    @if (hasWhatsapp()) {
+      <div class="sb-card sb-card--help">
+        <p class="sb-card-title">Besoin d'aide ?</p>
+        <p class="sb-card-text">Contactez-nous, nous vous répondons sur WhatsApp.</p>
+        <button type="button" class="sb-wa" (click)="contact.emit()"
+                aria-label="Contacter la boutique sur WhatsApp" title="Contacter la boutique sur WhatsApp">
+          <app-wa-icon />
+          <span>Écrire sur WhatsApp</span>
+        </button>
+      </div>
+    }
+  </div>
+</aside>

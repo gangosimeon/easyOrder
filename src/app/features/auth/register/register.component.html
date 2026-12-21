@@ -1,186 +1,173 @@
+<app-auth-shell
+  panelTitle="Bienvenue !"
+  panelText="Créez votre boutique en ligne en quelques minutes et recevez vos commandes directement sur WhatsApp."
+  ctaQuestion="Vous avez déjà une boutique ?"
+  ctaLabel="Se connecter"
+  ctaLink="/login">
 
-<app-landing-nav></app-landing-nav>
-<app-install-prompt></app-install-prompt>
-<div class="auth-page">
-  <div class="auth-card">
+  <div class="register-box">
+    <header class="af-heading register-heading">
+      <h1 class="af-title">Créer ma boutique</h1>
+    </header>
 
-    <!-- ── Header brand ── -->
-    <div class="auth-header" [style.background]="selectedColor()">
-      @if (logoMode() === 'upload' && uploadedLogo()) {
-      <img [src]="uploadedLogo()!" class="preview-logo preview-logo--img" alt="logo" />
-    } @else {
-      <div class="preview-logo">{{ selectedLogo() }}</div>
-    }
-      <div class="brand-text">
-        <h1>{{ form.get('name')?.value || 'Votre Boutique' }}</h1>
-        <p>{{ form.get('address')?.value || 'Nouvelle boutique OnlineShop' }}</p>
-      </div>
+    <app-form-stepper
+      class="register-stepper"
+      [steps]="steps"
+      [current]="current()"
+      [reached]="reached()"
+      (select)="openStep($event)" />
+
+    <div class="step-intro">
+      <h2 class="step-title" #stepHeading tabindex="-1">{{ steps[current()].title }}</h2>
+      <p class="step-text">{{ stepIntro() }}</p>
     </div>
 
-    <!-- ── Body ── -->
-    <div class="auth-body">
-      <h2 class="auth-title">Créer une boutique</h2>
-      <p class="auth-sub">Renseignez les informations de votre entreprise</p>
+    @if (errorMsg()) {
+      <div class="af-alert" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMsg() }}</span>
+      </div>
+    }
 
-      @if (errorMsg()) {
-        <div class="error-banner">
-          <mat-icon>error_outline</mat-icon>
-          <span>{{ errorMsg() }}</span>
-        </div>
-      }
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="af-form" novalidate>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      @switch (current()) {
 
-        <!-- ══ SECTION : Informations de base ══ -->
-        <div class="section-label">
-          <mat-icon>store</mat-icon> Informations de la boutique
-        </div>
+        <!-- ── Étape 1 : boutique et identifiant ── -->
+        @case (0) {
+          <div formGroupName="shop" class="af-form step-fields">
+            <div class="af-field" [class.af-field--invalid]="nameError()">
+              <label class="af-label" for="reg-name">Nom de la boutique</label>
+              <div class="af-control">
+                <mat-icon class="af-icon" aria-hidden="true">storefront</mat-icon>
+                <input id="reg-name" class="af-input" formControlName="name" autocomplete="organization"
+                  placeholder="Ex : Boutique Kaboré & Fils" [attr.aria-invalid]="!!nameError()" />
+              </div>
+              @if (nameError(); as err) { <p class="af-error" role="alert">{{ err }}</p> }
+            </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Nom de la boutique</mat-label>
-          <input matInput formControlName="name" placeholder="Ex: Boutique Kaboré & Fils" />
-          <mat-icon matSuffix>storefront</mat-icon>
-          @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
-            <mat-error>Le nom est requis</mat-error>
-          }
-          @if (form.get('name')?.hasError('minlength') && form.get('name')?.touched) {
-            <mat-error>Minimum 3 caractères</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Description (optionnel)</mat-label>
-          <textarea matInput formControlName="description" rows="2"
-            placeholder="Ex: Votre boutique de confiance à Ouagadougou"></textarea>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Adresse (optionnel)</mat-label>
-          <input matInput formControlName="address" placeholder="Ex: Secteur 15, Ouagadougou" />
-          <mat-icon matSuffix>location_on</mat-icon>
-        </mat-form-field>
-
-        <!-- ══ SECTION : Connexion ══ -->
-        <div class="section-label">
-          <mat-icon>lock</mat-icon> Identifiants de connexion
-        </div>
-
-        <div class="phone-field-group">
-          <label class="phone-field-label">Numéro de téléphone</label>
-          <app-phone-input
-            formControlName="phone"
-            (countryCodeChange)="onCountryChange($event)">
-          </app-phone-input>
-          @if (form.get('phone')?.hasError('required') && (form.get('phone')?.touched || submitted())) {
-            <span class="phone-error">Le numéro est requis</span>
-          }
-          @if (form.get('phone')?.hasError('invalidPhone') && submitted()) {
-            <span class="phone-error">Numéro invalide pour le pays sélectionné</span>
-          }
-        </div>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Mot de passe</mat-label>
-          <input matInput [type]="showPassword() ? 'text' : 'password'" formControlName="password" />
-          <button mat-icon-button matSuffix type="button" (click)="togglePassword()">
-            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-            <mat-error>Le mot de passe est requis</mat-error>
-          }
-          @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-            <mat-error>Minimum 6 caractères</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Confirmer le mot de passe</mat-label>
-          <input matInput [type]="showConfirm() ? 'text' : 'password'" formControlName="confirmPassword" />
-          <button mat-icon-button matSuffix type="button" (click)="toggleConfirm()">
-            <mat-icon>{{ showConfirm() ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          @if (form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched) {
-            <mat-error>Les mots de passe ne correspondent pas</mat-error>
-          }
-        </mat-form-field>
-
-        <!-- ══ SECTION : Apparence ══ -->
-        <div class="section-label">
-          <mat-icon>palette</mat-icon> Apparence de la boutique
-        </div>
-
-        <!-- Logo de la boutique : toggle emoji / upload -->
-        <div class="picker-label">Logo de la boutique</div>
-
-        <div class="logo-mode-tabs">
-          <button type="button" class="mode-tab" [class.active]="logoMode() === 'emoji'"
-            (click)="setLogoMode('emoji')">
-            <mat-icon>emoji_emotions</mat-icon> Icône
-          </button>
-          <button type="button" class="mode-tab" [class.active]="logoMode() === 'upload'"
-            (click)="setLogoMode('upload')">
-            <mat-icon>upload</mat-icon> Image
-          </button>
-        </div>
-
-        @if (logoMode() === 'emoji') {
-          <div class="emoji-grid">
-            @for (logo of shopLogos; track logo) {
-              <button type="button" class="emoji-btn"
-                [class.selected]="selectedLogo() === logo"
-                (click)="selectLogo(logo)" matRipple>
-                {{ logo }}
-              </button>
-            }
+            <div class="af-field" [class.af-field--invalid]="phoneError()">
+              <label class="af-label" for="reg-phone">Numéro de téléphone</label>
+              <app-phone-input
+                id="reg-phone"
+                formControlName="phone"
+                [defaultDialCode]="countryCode()"
+                (countryCodeChange)="onCountryChange($event)">
+              </app-phone-input>
+              @if (phoneError(); as err) {
+                <p class="af-error" role="alert">{{ err }}</p>
+              } @else {
+                <p class="af-hint">Il vous servira à vous connecter et à recevoir vos commandes.</p>
+              }
+            </div>
           </div>
-        } @else {
-          <label class="upload-zone" [class.has-image]="uploadedLogo()">
-            @if (uploadedLogo()) {
-              <img [src]="uploadedLogo()" class="upload-preview" alt="logo" />
-              <span class="upload-change"><mat-icon>edit</mat-icon> Changer</span>
-            } @else {
-              <mat-icon class="upload-icon">add_photo_alternate</mat-icon>
-              <span class="upload-text">Cliquez pour choisir une image</span>
-              <span class="upload-hint">PNG, JPG, WebP — max 2 Mo</span>
-            }
-            <input type="file" accept="image/*" (change)="onFileChange($event)" hidden />
-          </label>
         }
 
-        <!-- Couleur de couverture -->
-        <div class="picker-label">Couleur de couverture</div>
-        <div class="color-grid">
-          @for (color of coverColors; track color) {
-            <button type="button" class="color-btn"
-              [class.selected]="selectedColor() === color"
-              [style.background]="color"
-              (click)="selectColor(color)" matRipple>
-              @if (selectedColor() === color) {
-                <mat-icon>check</mat-icon>
-              }
-            </button>
-          }
-        </div>
+        <!-- ── Étape 2 : présentation (facultatif) ── -->
+        @case (1) {
+          <div formGroupName="details" class="af-form step-fields">
+            <div class="af-field">
+              <label class="af-label" for="reg-description">Description <span class="af-optional">(facultatif)</span></label>
+              <div class="af-control af-control--textarea">
+                <mat-icon class="af-icon" aria-hidden="true">notes</mat-icon>
+                <textarea id="reg-description" class="af-input" formControlName="description" rows="2"
+                  placeholder="Ex : Votre boutique de confiance à Ouagadougou"></textarea>
+              </div>
+            </div>
 
-        <!-- ══ Submit ══ -->
-        <button type="submit" class="btn-submit"
-          [disabled]="loading()"
-          [style.background]="selectedColor()">
-          @if (loading()) {
-            <mat-spinner diameter="20" />
-          } @else {
-            <mat-icon>rocket_launch</mat-icon>
-          }
-          <span>{{ loading() ? 'Création...' : 'Créer ma boutique' }}</span>
-        </button>
+            <div class="af-field">
+              <label class="af-label" for="reg-address">Adresse <span class="af-optional">(facultatif)</span></label>
+              <div class="af-control">
+                <mat-icon class="af-icon" aria-hidden="true">location_on</mat-icon>
+                <input id="reg-address" class="af-input" formControlName="address" autocomplete="street-address"
+                  placeholder="Ex : Secteur 15, Ouagadougou" />
+              </div>
+            </div>
 
-      </form>
+            <app-shop-appearance-picker
+              [(mode)]="logoMode"
+              [(emoji)]="selectedLogo"
+              [(uploadedLogo)]="uploadedLogo"
+              [(color)]="selectedColor" />
+          </div>
+        }
 
-      <!-- ── Footer ── -->
-      <div class="auth-footer">
-        <p>Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+        <!-- ── Étape 3 : mot de passe ── -->
+        @case (2) {
+          <div formGroupName="security" class="af-form step-fields">
+            <div class="af-field" [class.af-field--invalid]="passwordError()">
+              <label class="af-label" for="reg-password">Mot de passe</label>
+              <div class="af-control">
+                <mat-icon class="af-icon" aria-hidden="true">lock</mat-icon>
+                <input id="reg-password" class="af-input" [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password" autocomplete="new-password" placeholder="6 caractères minimum"
+                  [attr.aria-invalid]="!!passwordError()" />
+                <button type="button" class="af-toggle" (click)="togglePassword()"
+                  [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  [attr.aria-pressed]="showPassword()">
+                  <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </div>
+              @if (passwordError(); as err) { <p class="af-error" role="alert">{{ err }}</p> }
+              <app-password-strength [password]="password()" />
+            </div>
+
+            <div class="af-field" [class.af-field--invalid]="confirmError()">
+              <label class="af-label" for="reg-confirm">Confirmer le mot de passe</label>
+              <div class="af-control">
+                <mat-icon class="af-icon" aria-hidden="true">lock_reset</mat-icon>
+                <input id="reg-confirm" class="af-input" [type]="showConfirm() ? 'text' : 'password'"
+                  formControlName="confirmPassword" autocomplete="new-password" placeholder="Saisissez-le à nouveau"
+                  [attr.aria-invalid]="!!confirmError()" />
+                <button type="button" class="af-toggle" (click)="toggleConfirm()"
+                  [attr.aria-label]="showConfirm() ? 'Masquer la confirmation' : 'Afficher la confirmation'"
+                  [attr.aria-pressed]="showConfirm()">
+                  <mat-icon>{{ showConfirm() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </div>
+              @if (confirmError(); as err) { <p class="af-error" role="alert">{{ err }}</p> }
+            </div>
+          </div>
+        }
+
+        <!-- ── Étape 4 : récapitulatif ── -->
+        @case (3) {
+          <app-register-review [summary]="summary()" (edit)="openStep($event)" />
+        }
+      }
+
+      <div class="step-actions">
+        @if (current() > 0) {
+          <button type="button" class="af-btn af-btn--secondary step-prev" (click)="previous()" [disabled]="loading()"
+            aria-label="Précédent">
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+            <span class="step-prev-text">Précédent</span>
+          </button>
+        }
+
+        @if (current() < reviewStep) {
+          <button type="submit" class="af-btn af-btn--primary step-next">
+            <span>Continuer</span>
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </button>
+        } @else {
+          <button type="submit" class="af-btn af-btn--primary step-next"
+            [disabled]="loading()" [attr.aria-busy]="loading()">
+            @if (loading()) {
+              <span class="af-spinner" aria-hidden="true"></span>
+              <span>Création…</span>
+            } @else {
+              <mat-icon aria-hidden="true">rocket_launch</mat-icon>
+              <span>Créer mon compte</span>
+            }
+          </button>
+        }
       </div>
-    </div>
+    </form>
 
+    <p class="af-switch">
+      Vous avez déjà un compte ?
+      <a routerLink="/login" class="af-link">Se connecter</a>
+    </p>
   </div>
-</div>
+</app-auth-shell>

@@ -1,105 +1,96 @@
+<app-auth-shell
+  panelTitle="Heureux de vous revoir !"
+  panelText="Connectez-vous pour gérer vos produits, suivre vos commandes et faire grandir votre boutique."
+  ctaQuestion="Pas encore de boutique ?"
+  ctaLabel="Créer un compte"
+  ctaLink="/register">
 
-<app-landing-nav></app-landing-nav>
-<app-install-prompt></app-install-prompt>
-<div class="auth-page">
-  <div class="auth-card">
-
-    <!-- ── Header brand ── -->
-    <div class="auth-header">
-      <div class="brand-icon">🛒</div>
-      <div class="brand-text">
-        <p class="brand-name">JeCreeMaBoutique</p>
-        <p>La solution efficace et moderne pour créer et gérer votre boutique en ligne.</p>
-      </div>
+  @if (accountBanned()) {
+    <div class="banned-state" role="alert">
+      <div class="banned-icon"><mat-icon>gpp_maybe</mat-icon></div>
+      <h1 class="af-title banned-title">Compte temporairement suspendu</h1>
+      <p class="banned-text">
+        Pas d'inquiétude ! Cette suspension peut être liée à une vérification de sécurité,
+        au non-respect de certaines règles ou à une situation nécessitant notre attention.
+      </p>
+      <p class="banned-text">
+        Vous pensez qu'il s'agit d'une erreur ou souhaitez obtenir des explications ?
+        Notre équipe est disponible pour vous accompagner.
+      </p>
+      <a [href]="whatsappUrl" target="_blank" rel="noopener" class="af-btn af-btn--whatsapp af-btn--block">
+        <mat-icon>chat</mat-icon>
+        <span>Contacter le support sur WhatsApp</span>
+      </a>
+      <button type="button" class="af-btn af-btn--secondary af-btn--block" (click)="accountBanned.set(false)">
+        Retour à la connexion
+      </button>
     </div>
-
-    <!-- ── Body ── -->
-    <div class="auth-body">
-
-      @if (accountBanned()) {
-        <div class="banned-state">
-          <div class="banned-icon">
-            <mat-icon>gpp_maybe</mat-icon>
-          </div>
-          <h1 class="banned-title">Compte temporairement suspendu</h1>
-          <p class="banned-text">
-            Pas d'inquiétude ! Cette suspension peut être liée à une vérification de sécurité,
-            au non-respect de certaines règles ou à une situation nécessitant notre attention.
-          </p>
-          <p class="banned-text">
-            Vous pensez qu'il s'agit d'une erreur ou souhaitez obtenir des explications ?
-            Notre équipe est disponible pour vous accompagner.
-          </p>
-          <a [href]="whatsappUrl" target="_blank" rel="noopener" class="btn-whatsapp">
-            <mat-icon>chat</mat-icon>
-            <span>Contacter le support sur WhatsApp</span>
-          </a>
-          <button type="button" class="btn-back" (click)="accountBanned.set(false)">
-            Retour à la connexion
-          </button>
-        </div>
-      } @else {
-
-      <h1 class="auth-title">Connexion</h1>
-      <p class="auth-sub">Accédez à votre espace boutique</p>
+  } @else {
+    <div class="login-box">
+      <header class="af-heading">
+        <h1 class="af-title">Bon retour parmi nous</h1>
+        <p class="af-subtitle">Connectez-vous à votre espace boutique pour continuer.</p>
+      </header>
 
       @if (errorMsg()) {
-        <div class="error-banner">
+        <div class="af-alert" role="alert">
           <mat-icon>error_outline</mat-icon>
           <span>{{ errorMsg() }}</span>
         </div>
       }
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="af-form" novalidate>
 
-        <div class="phone-field-group">
-          <label class="phone-field-label">Numéro de téléphone</label>
+        <div class="af-field" [class.af-field--invalid]="phoneError()">
+          <label class="af-label" for="login-phone">Numéro de téléphone</label>
           <app-phone-input
+            id="login-phone"
             formControlName="phone"
             (countryCodeChange)="onCountryChange($event)">
           </app-phone-input>
-          @if (form.get('phone')?.hasError('required') && (form.get('phone')?.touched || submitted())) {
-            <span class="phone-error">Le numéro est requis</span>
-          }
-          @if (form.get('phone')?.hasError('invalidPhone') && submitted()) {
-            <span class="phone-error">Numéro invalide pour le pays sélectionné</span>
-          }
+          @if (phoneError(); as err) { <p class="af-error" role="alert">{{ err }}</p> }
         </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Mot de passe</mat-label>
-          <input matInput [type]="showPassword() ? 'text' : 'password'" formControlName="password" />
-          <button mat-icon-button matSuffix type="button" (click)="togglePassword()">
-            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-            <mat-error>Le mot de passe est requis</mat-error>
-          }
-          @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-            <mat-error>Minimum 6 caractères</mat-error>
-          }
-        </mat-form-field>
+        <div class="af-field" [class.af-field--invalid]="passwordError()">
+          <div class="label-row">
+            <label class="af-label" for="login-password">Mot de passe</label>
+            <a routerLink="/auth/forgot-password" class="af-link forgot-link">Mot de passe oublié ?</a>
+          </div>
+          <div class="af-control">
+            <mat-icon class="af-icon" aria-hidden="true">lock</mat-icon>
+            <input
+              id="login-password"
+              class="af-input"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Votre mot de passe"
+              [attr.aria-invalid]="!!passwordError()" />
+            <button type="button" class="af-toggle" (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              [attr.aria-pressed]="showPassword()">
+              <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+          @if (passwordError(); as err) { <p class="af-error" role="alert">{{ err }}</p> }
+        </div>
 
-        <button type="submit" class="btn-submit" [disabled]="loading()">
+        <button type="submit" class="af-btn af-btn--primary af-btn--block submit-btn"
+          [disabled]="loading()" [attr.aria-busy]="loading()">
           @if (loading()) {
-            <mat-spinner diameter="20" />
+            <span class="af-spinner" aria-hidden="true"></span>
+            <span>Connexion…</span>
           } @else {
-            <mat-icon>login</mat-icon>
+            <span>Se connecter</span>
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
           }
-          <span>{{ loading() ? 'Connexion...' : 'Se connecter' }}</span>
         </button>
-
       </form>
 
-      <!-- ── Footer ── -->
-      <div class="auth-footer">
-        <p>Pas encore de compte ? <a routerLink="/register">Créer une boutique</a></p>
-        @if (errorMsg()) {
-          <p><a routerLink="/auth/forgot-password" class="forgot-link">Mot de passe oublié ?</a></p>
-        }
-      </div>
-      }
+      <p class="af-switch">
+        Vous n'avez pas encore de compte ?
+        <a routerLink="/register" class="af-link">Créer un compte</a>
+      </p>
     </div>
-
-  </div>
-</div>
+  }
+</app-auth-shell>

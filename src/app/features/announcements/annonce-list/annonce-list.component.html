@@ -1,196 +1,132 @@
-<div class="page-wrapper" [style.--cover-color]="coverColor()">
+<div class="al" [style.--accent]="coverColor() || null">
 
-  <!-- Header -->
-  <div class="page-header">
-    <div class="header-info">
-      <h1 class="page-title">
-        <mat-icon class="title-icon">campaign</mat-icon>
-        Annonces
-      </h1>
-      <p class="page-subtitle">
-        {{ annonces().length }} annonce{{ annonces().length > 1 ? 's' : '' }} —
-        <span class="active-count">{{ countActives() }} active{{ countActives() > 1 ? 's' : '' }}</span>
+  <!-- ── En-tête ── -->
+  <header class="al-head">
+    <div class="al-head-text">
+      <h1 class="al-title">Mes annonces</h1>
+      <p class="al-sub">
+        {{ annonces().length }} annonce{{ annonces().length > 1 ? 's' : '' }}
+        · <span class="al-sub-live"><span class="al-live-dot"></span>{{ countActives() }} en ligne</span>
+        @if (epinglees().length > 0) {
+          · {{ epinglees().length }} épinglée{{ epinglees().length > 1 ? 's' : '' }}
+        }
       </p>
     </div>
-    <button mat-raised-button class="btn-add" (click)="openAddDialog()"
-            [style.background]="coverColor()" style="color:white">
-      <mat-icon>add</mat-icon> Nouvelle Annonce
+    <button type="button" class="al-add" (click)="openAddDialog()" matRipple>
+      <mat-icon>add</mat-icon>
+      <span>Nouvelle annonce</span>
     </button>
-  </div>
+  </header>
 
-  <!-- Bandeau épinglées -->
-  @if (epinglees().length > 0) {
-    <div class="pinned-banner">
-      <div class="pinned-header">
-        <mat-icon>push_pin</mat-icon>
-        <span>Annonces épinglées</span>
-        <span class="pinned-count">{{ epinglees().length }}</span>
-      </div>
-      <div class="pinned-list">
-        @for (ann of epinglees(); track ann.id) {
-          <div class="pinned-item" [style.--ann-color]="typeConfig[ann.type].color"
-               [style.border-color]="typeConfig[ann.type].color + '50'">
-            <span class="pinned-emoji">{{ ann.emoji }}</span>
-            <div class="pinned-text">
-              <strong [style.color]="typeConfig[ann.type].color">{{ ann.titre }}</strong>
-              <p>{{ ann.message }}</p>
-            </div>
-            @if (ann.dateFin) {
-              <span class="pinned-date">
-                <mat-icon>schedule</mat-icon>
-                jusqu'au {{ formatDate(ann.dateFin) }}
-              </span>
-            }
-          </div>
-        }
-      </div>
-    </div>
-  }
-
-  <!-- Onglets filtre -->
-  <div class="filter-tabs">
+  <!-- ── Onglets ── -->
+  <div class="al-tabs" role="tablist" aria-label="Filtrer les annonces">
     @for (tab of tabs; track tab.key) {
-      <button class="tab-btn" [class.active]="activeFilter() === tab.key"
-              (click)="setFilter(tab.key)" matRipple>
+      <button type="button" class="al-tab" role="tab"
+              [class.active]="activeFilter() === tab.key" [attr.aria-selected]="activeFilter() === tab.key"
+              (click)="setFilter(tab.key)">
         <mat-icon>{{ tab.icon }}</mat-icon>
-        <span>{{ tab.label }}</span>
+        {{ tab.label }}
+        <span class="al-tab-count">{{ tabCounts()[tab.key] ?? 0 }}</span>
       </button>
     }
   </div>
 
-  <!-- Liste des annonces -->
-  <div class="annonces-list">
+  <!-- ── Liste ── -->
+  <div class="al-list">
     @if (loading()) {
       @for (row of skeletonRows; track $index) {
-        <div class="skel-ann-card">
-          <div class="skel-stripe"></div>
-          <div class="skel-ann-body">
-            <div class="skel-block skel-emoji-box"></div>
-            <div class="skel-ann-content">
-              <div class="skel-meta-row">
-                <div class="skel-block skel-type-badge"></div>
-                <div class="skel-block skel-status-pill"></div>
-              </div>
-              <div class="skel-line skel-title-line"></div>
-              <div class="skel-line skel-msg-line-1"></div>
-              <div class="skel-line skel-msg-line-2"></div>
-              <div class="skel-line skel-date-line"></div>
-            </div>
-            <div class="skel-ann-actions">
-              <div class="skel-block skel-act-btn"></div>
-              <div class="skel-block skel-act-btn"></div>
-              <div class="skel-block skel-act-btn"></div>
-              <div class="skel-block skel-act-btn"></div>
-            </div>
+        <div class="al-card al-card--skel" aria-hidden="true">
+          <div class="al-thumb skel"></div>
+          <div class="al-body">
+            <div class="skel skel-line" style="width: 30%"></div>
+            <div class="skel skel-line" style="width: 70%; height: 14px"></div>
+            <div class="skel skel-line" style="width: 90%"></div>
           </div>
         </div>
       }
     } @else {
-    @for (ann of filteredAnnonces(); track ann.id) {
-      <div class="annonce-card card-item"
-           [class.inactive]="!ann.active || isExpired(ann)"
-           [style.--ann-color]="typeConfig[ann.type].color"
-           [style.--ann-bg]="typeConfig[ann.type].bgColor">
+      @for (ann of filteredAnnonces(); track ann.id) {
+        <article class="al-card"
+                 [class.is-off]="!ann.active || isExpired(ann)"
+                 [style.--type]="typeConfig[ann.type].color">
 
-        <!-- Bandeau type -->
-        <div class="type-stripe" [style.background]="typeConfig[ann.type].color"></div>
-
-        <div class="card-body">
-          <!-- Gauche : emoji + contenu -->
-          <div class="card-left">
-            <div class="ann-emoji-wrap" [style.background]="typeConfig[ann.type].bgColor">
-              @if (ann.image) {
-                <img [src]="ann.image" class="ann-thumb-img" alt="" />
-              } @else {
-                <span class="ann-emoji">{{ ann.emoji }}</span>
-              }
-              @if (ann.epinglee) {
-                <div class="pin-indicator">
-                  <mat-icon>push_pin</mat-icon>
-                </div>
-              }
-            </div>
-
-            <div class="ann-content">
-              <div class="ann-meta">
-                <span class="type-badge" [style.background]="typeConfig[ann.type].color">
-                  <mat-icon>{{ typeConfig[ann.type].icon }}</mat-icon>
-                  {{ typeConfig[ann.type].label }}
-                </span>
-                @if (!ann.active) {
-                  <span class="status-badge inactive">Inactive</span>
-                }
-                @if (isExpired(ann)) {
-                  <span class="status-badge expired">Expirée</span>
-                }
-                @if (ann.active && !isExpired(ann)) {
-                  <span class="status-badge active-badge">
-                    <span class="dot-live"></span> En ligne
-                  </span>
-                }
-              </div>
-
-              <h3 class="ann-titre" [style.color]="ann.active ? 'var(--text-primary)' : 'var(--text-muted)'">
-                {{ ann.titre }}
-              </h3>
-              <p class="ann-message">{{ ann.message }}</p>
-
-              <div class="ann-dates">
-                <span>
-                  <mat-icon>calendar_today</mat-icon>
-                  {{ formatDate(ann.dateDebut) }}
-                </span>
-                @if (ann.dateFin) {
-                  <span>
-                    <mat-icon>arrow_forward</mat-icon>
-                    {{ formatDate(ann.dateFin) }}
-                  </span>
-                }
-              </div>
-            </div>
+          <div class="al-thumb">
+            @if (ann.image) {
+              <img [src]="ann.image" alt="" loading="lazy" />
+            } @else {
+              <span class="al-emoji">{{ ann.emoji }}</span>
+            }
+            @if (ann.epinglee) {
+              <span class="al-pin" title="Épinglée"><mat-icon>push_pin</mat-icon></span>
+            }
           </div>
 
-          <!-- Droite : actions -->
-          <div class="card-actions">
-            <button class="action-btn pin"
-                    [class.pinned]="ann.epinglee"
+          <div class="al-body">
+            <div class="al-meta">
+              <span class="al-type"><mat-icon>{{ typeConfig[ann.type].icon }}</mat-icon>{{ typeConfig[ann.type].label }}</span>
+              @if (isExpired(ann)) {
+                <span class="al-status al-status--expired">Expirée</span>
+              } @else if (!ann.active) {
+                <span class="al-status al-status--off">Masquée</span>
+              } @else {
+                <span class="al-status al-status--live"><span class="al-live-dot"></span>En ligne</span>
+              }
+            </div>
+
+            <h3 class="al-name">{{ ann.titre }}</h3>
+            <p class="al-msg">{{ ann.message }}</p>
+
+            <p class="al-dates">
+              <mat-icon>calendar_today</mat-icon>
+              {{ formatDate(ann.dateDebut) }}
+              @if (ann.dateFin) {
+                <mat-icon class="al-dates-arrow">arrow_forward</mat-icon> {{ formatDate(ann.dateFin) }}
+              } @else {
+                · sans date de fin
+              }
+            </p>
+          </div>
+
+          <div class="al-actions">
+            <button type="button" class="al-btn al-btn--edit" (click)="openEditDialog(ann, $event)">
+              <mat-icon>edit</mat-icon> Modifier
+            </button>
+            <button type="button" class="al-icon" [class.is-on]="ann.epinglee"
                     (click)="toggleEpinglee(ann, $event)"
-                    [matTooltip]="ann.epinglee ? 'Désépingler' : 'Épingler'">
+                    [matTooltip]="ann.epinglee ? 'Désépingler' : 'Épingler'"
+                    [attr.aria-label]="ann.epinglee ? 'Désépingler' : 'Épingler'"
+                    [attr.aria-pressed]="ann.epinglee">
               <mat-icon>push_pin</mat-icon>
             </button>
-
-            <button class="action-btn toggle"
-                    [class.active-toggle]="ann.active"
+            <button type="button" class="al-icon" [class.is-on]="ann.active"
                     (click)="toggleActive(ann, $event)"
-                    [matTooltip]="ann.active ? 'Désactiver' : 'Activer'">
+                    [matTooltip]="ann.active ? 'Masquer de la boutique' : 'Afficher dans la boutique'"
+                    [attr.aria-label]="ann.active ? 'Masquer de la boutique' : 'Afficher dans la boutique'"
+                    [attr.aria-pressed]="ann.active">
               <mat-icon>{{ ann.active ? 'visibility' : 'visibility_off' }}</mat-icon>
             </button>
-
-            <button class="action-btn edit"
-                    (click)="openEditDialog(ann, $event)"
-                    matTooltip="Modifier">
-              <mat-icon>edit</mat-icon>
-            </button>
-
-            <button class="action-btn delete"
-                    (click)="deleteAnnonce(ann, $event)"
-                    matTooltip="Supprimer">
-              <mat-icon>delete</mat-icon>
+            <button type="button" class="al-icon al-icon--danger" (click)="deleteAnnonce(ann, $event)"
+                    matTooltip="Supprimer" aria-label="Supprimer l'annonce">
+              <mat-icon>delete_outline</mat-icon>
             </button>
           </div>
+        </article>
+      } @empty {
+        <div class="al-empty">
+          <span class="al-empty-icon"><mat-icon>campaign</mat-icon></span>
+          @if (annonces().length > 0) {
+            <h3>Aucune annonce dans cet onglet</h3>
+            <p>Choisissez un autre filtre pour voir vos annonces.</p>
+            <button type="button" class="al-btn al-btn--ghost" (click)="setFilter('toutes')">Voir toutes les annonces</button>
+          } @else {
+            <h3>Aucune annonce pour le moment</h3>
+            <p>Publiez une promotion, une info ou un événement : elle s'affichera en haut de votre boutique.</p>
+            <button type="button" class="al-add" (click)="openAddDialog()">
+              <mat-icon>add</mat-icon> Créer une annonce
+            </button>
+          }
         </div>
-      </div>
-    } @empty {
-      <div class="empty-state">
-        <mat-icon class="empty-icon">campaign</mat-icon>
-        <h3>Aucune annonce</h3>
-        <p>Publiez votre première annonce pour informer vos clients</p>
-        <button mat-raised-button (click)="openAddDialog()" style="margin-top:20px"
-                [style.background]="coverColor()" style="color:white;margin-top:20px">
-          <mat-icon>add</mat-icon> Créer une annonce
-        </button>
-      </div>
-    }
+      }
     }
   </div>
 

@@ -3,17 +3,16 @@ import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatFormFieldModule }       from '@angular/material/form-field';
 import { MatInputModule }           from '@angular/material/input';
-import { MatButtonModule }          from '@angular/material/button';
 import { MatIconModule }            from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatRippleModule }          from '@angular/material/core';
-import { MatChipsModule }           from '@angular/material/chips';
+import { MatTooltipModule }         from '@angular/material/tooltip';
 import { AuthService }              from '../../core/services/auth.service';
 import { UploadService }            from '../../core/services/upload.service';
 import { ShopStatsService, ShopStats } from '../../core/services/shop-stats.service';
 import { RecoveryEmailService }     from '../../core/services/recovery-email.service';
 import { SeoService }               from '../../core/services/seo.service';
-import { COVER_COLORS, SHOP_LOGOS } from '../auth/register/register.component';
+import { COVER_COLORS, SHOP_LOGOS } from '../auth/models/shop-appearance';
 import { GeststockLinkSectionComponent } from '../integrations/geststock/geststock-link-section.component';
 import { shopShareUrl } from '../../core/utils/share-url.util';
 
@@ -24,11 +23,10 @@ import { shopShareUrl } from '../../core/utils/share-url.util';
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatButtonModule,
     MatIconModule,
     MatSnackBarModule,
     MatRippleModule,
-    MatChipsModule,
+    MatTooltipModule,
     GeststockLinkSectionComponent,
   ],
   templateUrl: './profile.component.html',
@@ -231,6 +229,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.uploadedLogo.set(existingLogo);
       this.defaultLogo.set(existingLogo);
     } else {
+      this.logoMode.set('emoji');
       this.selectedLogo.set(existingLogo);
       this.defaultLogo.set(existingLogo);
     }
@@ -319,6 +318,32 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   get activeLogo(): string {
     return this.logoMode() !== 'upload' ? this.selectedLogo() : this.uploadedLogo();
+  }
+
+  /** Logo ou couleur modifiés mais pas encore enregistrés. */
+  readonly appearanceDirty = computed(() => {
+    const c = this.company();
+    if (!c) return false;
+    const logo = this.activeLogo;
+    const logoChanged = !!logo && logo !== (c.logo ?? '');
+    const colorChanged = this.selectedColor().toLowerCase() !== (c.coverColor ?? '').toLowerCase();
+    return logoChanged || colorChanged;
+  });
+
+  /** Annule les changements d'apparence non enregistrés. */
+  resetAppearance(): void {
+    const c = this.company();
+    const logo = c?.logo ?? '🏪';
+    if (logo.startsWith('data:image/') || logo.startsWith('http')) {
+      this.logoMode.set('upload');
+      this.uploadedLogo.set(logo);
+    } else {
+      this.logoMode.set('emoji');
+      this.selectedLogo.set(logo);
+    }
+    this.selectColor(c?.coverColor ?? '#a04343');
+    this.colorPickerOpen.set(false);
+    this.logoUploadErr.set('');
   }
 
   onSubmit(): void {

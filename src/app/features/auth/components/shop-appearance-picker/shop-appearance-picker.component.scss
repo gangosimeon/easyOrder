@@ -1,0 +1,161 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  p { margin: 0; }   /* neutralise les marges de .mat-typography */
+}
+
+.picker-block { display: flex; flex-direction: column; gap: 10px; }
+
+.picker-label { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+.picker-optional { font-weight: 400; color: var(--text-muted); }
+.picker-hint { font-size: 12.5px; color: var(--text-muted); }
+.picker-error { font-size: 12.5px; color: #C62828; }
+
+/* ── Onglets icône / image ── */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #EEF5F2;
+}
+
+.mode-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+
+  mat-icon { font-size: 17px; width: 17px; height: 17px; }
+  &:hover { color: var(--primary); }
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+  &.active {
+    background: #fff;
+    color: var(--primary-dark, #004C3F);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+  }
+}
+
+/* ── Grille d'icônes ── */
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.emoji-btn {
+  aspect-ratio: 1;
+  min-height: 44px;
+  border: 1.5px solid #E3ECE8;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .1s ease;
+
+  &:hover { border-color: #B5D8CB; }
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  &.selected { border-color: var(--primary); background: #E4F4EE; transform: scale(1.04); }
+}
+
+/* ── Import d'image ── */
+.upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 118px;
+  padding: 18px;
+  border: 2px dashed #C9DFD6;
+  border-radius: 16px;
+  background: #F7FBF9;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .18s ease, background .18s ease;
+
+  &:hover { border-color: var(--primary); background: #F1FAF6; }
+  &:focus-within { outline: 3px solid rgba(0, 128, 96, .25); outline-offset: 2px; }
+
+  &.has-image {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 16px;
+    min-height: 0;
+    padding: 12px;
+    border-style: solid;
+    border-color: var(--primary);
+  }
+}
+
+.upload-icon { font-size: 34px; width: 34px; height: 34px; color: #7FAE9E; }
+.upload-text { font-size: 14px; font-weight: 600; color: var(--primary-dark, #004C3F); }
+.upload-hint { font-size: 12px; color: var(--text-muted); }
+
+.upload-preview {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid #E3ECE8;
+  flex-shrink: 0;
+}
+
+.upload-change {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary);
+  mat-icon { font-size: 17px; width: 17px; height: 17px; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Couleurs ── */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 8px;
+}
+
+.color-btn {
+  aspect-ratio: 1;
+  min-height: 36px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+  transition: transform .12s ease, box-shadow .12s ease;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  &:hover { transform: scale(1.08); }
+  &:focus-visible { outline: 2px solid var(--primary-dark, #004C3F); outline-offset: 2px; }
+  &.selected { box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(28, 28, 30, .55); }
+}

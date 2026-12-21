@@ -69,10 +69,8 @@
 
 ::ng-deep .search-field .mat-mdc-text-field-wrapper,
 ::ng-deep .filter-field .mat-mdc-text-field-wrapper {
-  background: #fff;
-  border-radius: 12px;
+  /* Bordure, coins et focus : modèle global des champs (styles.scss) */
   padding: 4px 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 ::ng-deep .search-field .mat-mdc-form-field-infix,

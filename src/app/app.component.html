@@ -2,11 +2,16 @@
 
 @if (isAuthRoute()) {
   <router-outlet />
+} @else if (isStorefrontRoute()) {
+  <!-- Vitrine d'une boutique : mise en page complète gérée par la page elle-même -->
+  <router-outlet />
+  <app-cart-drawer />
 } @else {
   <div class="app-layout">
     <!-- ===== SIDEBAR ===== -->
     <aside
       class="sidebar sidebar-light"
+      [class.sidebar--admin]="!isPublicRoute()"
       [style.--cover-color]="coverColor()"
     >
       <div class="header-bg"></div>
@@ -109,87 +114,91 @@
         </div>
       } @else {
         <!-- ── SIDEBAR ADMIN ── -->
-        <div class="sidebar-logo">
-          <div class="shop-logo">
-          @if (isUrl($safeNavigationMigration(authService.company()?.logo))) {
-            <img [src]="$safeNavigationMigration(authService.company()?.logo)" [alt]="$safeNavigationMigration(authService.company()?.name)" (error)="onImgError($event)" />
-          } @else {
-            <span class="product-emoji">{{ authService.company()?.logo || '🏪' }}</span>
-          }
-          </div>
-          <div class="shop-meta">
-            <h1 class="shop-name">
-              {{ authService.company()?.name ?? "Boutique" }}
-              </h1>
-              @if (authService.company()?.description) {
-                <p class="shop-desc">
-                  {{ authService.company()?.description }}
-                </p>
+        <div class="as-brand">
+          <div class="as-shop">
+            <div class="as-logo">
+              @if (isUrl($safeNavigationMigration(authService.company()?.logo))) {
+                <img [src]="$safeNavigationMigration(authService.company()?.logo)" [alt]="$safeNavigationMigration(authService.company()?.name)" (error)="onImgError($event)" />
               } @else {
-                <span class="logo-tagline">Boutique en ligne</span>
-              }
-              @if (authService.company()?.address) {
-                <div class="shop-location">
-                  <mat-icon>location_on</mat-icon>
-                  <span>{{ authService.company()?.address }}</span>
-                </div>
+                <span class="product-emoji">{{ authService.company()?.logo || '🏪' }}</span>
               }
             </div>
+            <div class="as-shop-meta">
+              <p class="as-shop-name">{{ authService.company()?.name ?? "Boutique" }}</p>
+              @if (authService.company()?.address) {
+                <p class="as-shop-sub">
+                  <mat-icon>location_on</mat-icon>
+                  <span>{{ authService.company()?.address }}</span>
+                </p>
+              } @else {
+                <p class="as-shop-sub"><span>Boutique en ligne</span></p>
+              }
+            </div>
+          </div>
+          @if (authService.company()?.slug) {
+            <a class="as-view-shop" [routerLink]="['/shop', $safeNavigationMigration(authService.company()?.slug)]">
+              <mat-icon>storefront</mat-icon>
+              <span>Voir ma boutique</span>
+              <mat-icon class="as-view-arrow">arrow_outward</mat-icon>
+            </a>
+          }
         </div>
 
-        <nav class="sidebar-nav">
+        <nav class="as-nav" aria-label="Navigation principale">
+          <p class="as-section">Gestion</p>
           @for (item of navItems; track item.route) {
             <a
               [routerLink]="item.route"
               routerLinkActive="active"
-              class="nav-item"
+              ariaCurrentWhenActive="page"
+              class="as-item"
               matRipple
             >
-              <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
-              <span class="nav-label">{{ item.label }}</span>
+              <span class="as-item-icon"><mat-icon>{{ item.icon }}</mat-icon></span>
+              <span class="as-item-label">{{ item.label }}</span>
               @if (item.route === '/orders' && pendingOrdersCount() > 0) {
-                <span class="nav-badge nav-badge-warning">{{ pendingOrdersCount() }}</span>
+                <span class="as-badge" [attr.aria-label]="pendingOrdersCount() + ' commande(s) en attente'">{{ pendingOrdersCount() }}</span>
               }
             </a>
           }
 
           @if (isAdmin()) {
-            <div class="admin-divider">
+            <p class="as-section as-section--admin">
               <mat-icon>admin_panel_settings</mat-icon>
-              <span>Administration</span>
-            </div>
+              Administration
+            </p>
             @for (item of adminNavItems; track item.route) {
               <a
                 [routerLink]="item.route"
                 routerLinkActive="active"
-                class="nav-item nav-item-admin"
+                ariaCurrentWhenActive="page"
+                class="as-item as-item--admin"
                 matRipple
               >
-                <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
-                <span class="nav-label">{{ item.label }}</span>
+                <span class="as-item-icon"><mat-icon>{{ item.icon }}</mat-icon></span>
+                <span class="as-item-label">{{ item.label }}</span>
               </a>
             }
           }
         </nav>
 
-        <div class="sidebar-footer">
-          <!-- Help widget -->
-          <div class="help-widget">
-            <p class="help-widget-title">Besoin d'aide ?</p>
-            <p class="help-widget-sub">Notre équipe est là pour vous accompagner.</p>
-            <a href="tel:+22665704896" class="help-widget-btn">
-              <mat-icon>phone</mat-icon>
-              <span>Contact assistance +226 65 70 48 96</span>
-            </a>
-          </div>
+        <div class="as-footer">
+          <a href="tel:+22665704696" class="as-help">
+            <span class="as-help-icon"><mat-icon>support_agent</mat-icon></span>
+            <span class="as-help-text">
+              <strong>Besoin d'aide ?</strong>
+              <span>+226 65 70 46 96</span>
+            </span>
+            <mat-icon class="as-help-call">call</mat-icon>
+          </a>
 
           @if (authService.isLoggedIn()) {
-            <button class="btn-logout" (click)="authService.logout()" matRipple>
+            <button type="button" class="as-logout" (click)="authService.logout()" matRipple>
               <mat-icon>logout</mat-icon>
               <span>Se déconnecter</span>
             </button>
           } @else {
-            <a routerLink="/login" class="btn-login" matRipple>
+            <a routerLink="/login" class="as-logout" matRipple>
               <mat-icon>login</mat-icon>
               <span>Se connecter</span>
             </a>
@@ -199,7 +208,7 @@
     </aside>
 
     <!-- ===== MAIN CONTENT ===== -->
-    <main class="main-content" [class.with-topbar]="authService.isLoggedIn() || isPublicRoute()" [style.--cover-color]="coverColor()">
+    <main class="main-content" [class.main--admin]="!isPublicRoute()" [class.with-topbar]="authService.isLoggedIn() || isPublicRoute()" [style.--cover-color]="coverColor()">
 
       <!-- Desktop Admin Topbar -->
       @if (!isPublicRoute() && authService.isLoggedIn()) {
@@ -285,43 +294,33 @@
               class="mobile-header-admin"
               [style.--cover-color]="authService.company()?.coverColor"
             >
-              <div class="mobile-logo">
-                <div class="shop-logo">
+              <div class="mh-brand">
+                <div class="mh-logo">
                   @if (isUrl($safeNavigationMigration(authService.company()?.logo))) {
                     <img [src]="$safeNavigationMigration(authService.company()?.logo)" [alt]="$safeNavigationMigration(authService.company()?.name)" (error)="onImgError($event)" />
                   } @else {
                     <span class="product-emoji">{{ authService.company()?.logo || '🏪' }}</span>
                   }
                 </div>
-                <div class="shop-meta">
-                  <h1 class="shop-name">
-                    {{ authService.company()?.name ?? "Boutique" }}
-                  </h1>
-                  @if (authService.company()?.description) {
-                    <p class="shop-desc">
-                      {{ authService.company()?.description }}
-                    </p>
-                  } @else {
-                    <span class="logo-tagline">Boutique en ligne</span>
-                  }
-                  @if (authService.company()?.address) {
-                    <div class="shop-location">
-                      <mat-icon>location_on</mat-icon>
-                      <span>{{ authService.company()?.address }}</span>
-                    </div>
-                  }
+                <div class="mh-meta">
+                  <p class="mh-name">{{ authService.company()?.name ?? "Boutique" }}</p>
+                  <p class="mh-page">{{ currentPageLabel() }}</p>
                 </div>
               </div>
-              <div class="mobile-actions">
+              <div class="mh-actions">
                 @if (authService.isLoggedIn()) {
-                  <button
-                    class="mobile-logout-btn"
-                    (click)="authService.logout()"
-                  >
+                  @if (authService.company()?.slug) {
+                    <a class="mh-btn" [routerLink]="['/shop', $safeNavigationMigration(authService.company()?.slug)]"
+                       aria-label="Voir ma boutique" title="Voir ma boutique">
+                      <mat-icon>storefront</mat-icon>
+                    </a>
+                  }
+                  <button type="button" class="mh-btn" (click)="authService.logout()"
+                          aria-label="Se déconnecter" title="Se déconnecter">
                     <mat-icon>logout</mat-icon>
                   </button>
                 } @else {
-                  <a routerLink="/login" class="mobile-login-btn">
+                  <a routerLink="/login" class="mh-btn mh-btn--text">
                     <span>Connexion</span>
                     <mat-icon>login</mat-icon>
                   </a>
@@ -401,10 +400,11 @@
 
       <!-- ── Mobile bottom nav (admin only) ── -->
       @if (!isPublicRoute() && authService.isLoggedIn()) {
-        <nav class="mobile-bottom-nav" [style.--cover-color]="coverColor()">
+        <nav class="mobile-bottom-nav mobile-bottom-nav--admin" [style.--cover-color]="coverColor()" aria-label="Navigation">
           @for (item of mobileNavItems; track item.route) {
             <a [routerLink]="item.route"
                routerLinkActive="mbn-active"
+               ariaCurrentWhenActive="page"
                class="mbn-item">
               <div class="mbn-icon-wrap">
                 <mat-icon>{{ item.icon }}</mat-icon>

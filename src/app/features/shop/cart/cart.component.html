@@ -1,275 +1,195 @@
-<!-- ===== HEADER ===== -->
-<!-- <header class="cart-header">
-  <button class="back-btn" (click)="goBack()">
-    <mat-icon>arrow_back</mat-icon>
-  </button>
-  <h1 class="cart-title">Mon panier</h1>
-  @if (cartItems().length > 0) {
-    <span class="cart-count">{{ cartItems().length }}</span>
-  }
-</header> -->
-  <!-- HEADER -->
-<header class="cart-header">
-  <button class="back-btn" (click)="goBack()" matRipple>
-    <mat-icon>arrow_back</mat-icon>
-  </button>
-  <div class="header-title">
-    <mat-icon>shopping_cart</mat-icon>
-    <h1>Mon Panier</h1>
-  </div>
-  @if (cartItems().length > 0) {
-    <button class="clear-btn" (click)="clearCart()" matRipple>
-      <mat-icon>delete_sweep</mat-icon>
-      <span>Vider</span>
+<div class="cp" [style.--ck-on-accent]="onAccent()" [style.--ck-accent-text]="accentText()">
+
+  <!-- En-tête -->
+  <header class="cp-head">
+    <button type="button" class="cp-icon-btn" (click)="showOrderForm() ? cancelOrderForm() : goBack()"
+            [attr.aria-label]="showOrderForm() ? 'Retour au panier' : 'Retour à la boutique'">
+      <mat-icon>arrow_back</mat-icon>
     </button>
-  }
-</header>
-<!-- BOUTIQUE INFO (si disponible) -->
-@if (company()) {
-  <div class="shop-badge">
-    <!-- <span class="shop-emoji">
-      @if (isUrl(cartService.company()?.logo)) {
-        <img [src]="cartService.company()?.logo" [alt]="cartService.company()?.name" (error)="onImgError($event)" />
-      } @else {
-        <span class="product-emoji">{{ cartService.company()?.logo || '🏪' }}</span>
-      }
-    </span> -->
-    <div class="shop-info">
-      <span class="shop-name">{{ company()!.name }}</span>
-      <span class="shop-sub">Commande via WhatsApp</span>
-    </div>
-    <mat-icon class="wa-icon">chat</mat-icon>
-  </div>
-}
-
-  <!-- LISTE DES ARTICLES -->
-  @if (cartItems().length > 0) {
-    <section class="items-list">
-      @for (item of cartItems(); track item.product.id) {
-        <div class="cart-item" [@.disabled]="true">
-
-          <!-- Emoji produit -->
-           <!-- {{ item.product.image || '🛍️' }} -->
-          <div class="item-emoji">
-            <img [src]="item.product.image" [alt]="item.product.name" style="width: 100%; height: 100%; object-fit: cover;"/>
-          </div>
-
-          <!-- Info produit -->
-          <div class="item-info">
-            <p class="item-name">{{ item.product.name }}</p>
-            @if (item.product.unit) {
-              <span class="item-unit">{{ item.product.unit }}</span>
-            }
-            <div class="item-price-row">
-            <span class="item-unit-price">{{ formatPrice(item.product.price) }}</span>
-            @if (item.product.promotion) {
-              <span class="item-promo-badge">-{{ item.product.promotion }}%</span>
-            }
-          </div>
-            <!-- <p class="item-price-unit">{{ formatPrice(item.product.price) }} / unité</p> -->
-          </div>
-
-          <!-- Contrôle quantité -->
-          <div class="qty-control">
-            <button class="qty-btn" (click)="updateQty(item.product.id, -1)" matRipple>
-              <mat-icon>{{ item.quantity <= 1 ? 'delete' : 'remove' }}</mat-icon>
-            </button>
-            <span class="qty-value">{{ item.quantity }}</span>
-            <button class="qty-btn" (click)="updateQty(item.product.id, 1)" matRipple>
-              <mat-icon>add</mat-icon>
-            </button>
-          </div>
-
-          <!-- Sous-total -->
-          <div class="item-subtotal">
-            <span class="subtotal-amount">{{ formatPrice(item.product.price * item.quantity) }}</span>
-            <button class="remove-btn" (click)="remove(item.product.id)" matRipple>
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-
-        </div>
-      }
-    </section>
-
-    <!-- RÉSUMÉ COMMANDE -->
-    <div class="order-summary">
-      <div class="summary-title">
-        <mat-icon>receipt_long</mat-icon>
-        Résumé de la commande
-      </div>
-
-      <div class="summary-rows">
-        @for (item of cartItems(); track item.product.id) {
-          <div class="summary-row">
-            <span class="s-name">{{ item.product.name }} <span class="s-qty">× {{ item.quantity }}</span></span>
-            <span class="s-amount">{{ formatPrice(item.product.price * item.quantity) }}</span>
-          </div>
+    <div class="cp-heading">
+      <h1 class="cp-title">{{ showOrderForm() ? 'Vos coordonnées' : 'Mon panier' }}</h1>
+      <p class="cp-subtitle">
+        @if (showOrderForm()) {
+          Étape 2 sur 2 · {{ company()?.name ?? 'la boutique' }}
+        } @else if (cartItems().length) {
+          {{ unitCount() }} article{{ unitCount() > 1 ? 's' : '' }} · {{ company()?.name ?? 'la boutique' }}
+        } @else {
+          {{ company()?.name ?? '' }}
         }
-      </div>
-
-      <div class="summary-total">
-        <span>Total à payer</span>
-        <span class="total-amount">{{ formatPrice(getTotal()) }}</span>
-      </div>
-    </div>
-
-    <!-- ACTIONS -->
-    <div class="cart-actions">
-      <!-- Retour boutique -->
-      <button class="btn-back-shop" (click)="goBack()" matRipple>
-        <mat-icon>store</mat-icon>
-        Continuer les achats
-      </button>
-
-      <!-- Commander via WhatsApp -->
-      @if (!showOrderForm()) {
-        <button class="whatsapp-btn" (click)="orderViaWhatsApp()">
-          <span class="wa-logo">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-            </svg>
-          </span>
-          <div class="wa-btn-text">
-            <span class="wa-btn-label">Commander via WhatsApp</span>
-            <span class="wa-btn-total">{{ formatPrice(getTotal()) }}</span>
-          </div>
-        </button>
-      }
-    </div>
-
-    <!-- ── FORMULAIRE CLIENT (slide-in) ─────────────────────────────── -->
-    @if (showOrderForm()) {
-      <div class="customer-form">
-        <div class="form-header">
-          <mat-icon class="form-header-icon">person</mat-icon>
-          <span>Vos coordonnées</span>
-          <button class="form-close-btn" (click)="cancelOrderForm()">
-            <mat-icon>close</mat-icon>
-          </button>
-        </div>
-
-        <!-- Nom -->
-        <label class="field-label" for="cust-name">Nom complet</label>
-        <div class="input-wrap" [class.input-filled]="customerName().length > 0">
-          <mat-icon class="input-icon">badge</mat-icon>
-          <input
-            id="cust-name"
-            type="text"
-            class="form-input"
-            placeholder="Ex : Aminata Traoré"
-            autocomplete="name"
-            inputmode="text"
-            [value]="customerName()"
-            (input)="customerName.set($any($event.target).value)"
-          />
-        </div>
-
-        <!-- Téléphone -->
-        <label class="field-label">Numéro WhatsApp</label>
-        <app-phone-input
-          [ngModel]="customerPhone()"
-          [defaultDialCode]="$safeNavigationMigration(company()?.countryCode)"
-          (ngModelChange)="onPhoneChange($event)"
-          (countryCodeChange)="countryCode.set($event)">
-        </app-phone-input>
-        @if (submitted() && !isPhoneValid) {
-          <span class="phone-error">Numéro invalide pour le pays sélectionné</span>
-        }
-
-        <!-- Livraison ou retrait -->
-        <span class="field-label">Réception</span>
-        <div class="delivery-toggle" role="radiogroup" aria-label="Mode de réception">
-          <button type="button" role="radio" class="delivery-option" [class.active]="deliveryMode() === 'delivery'"
-                  [attr.aria-checked]="deliveryMode() === 'delivery'" (click)="deliveryMode.set('delivery')">
-            <mat-icon>two_wheeler</mat-icon> Livraison
-          </button>
-          <button type="button" role="radio" class="delivery-option" [class.active]="deliveryMode() === 'pickup'"
-                  [attr.aria-checked]="deliveryMode() === 'pickup'" (click)="deliveryMode.set('pickup')">
-            <mat-icon>storefront</mat-icon> Retrait en boutique
-          </button>
-        </div>
-
-        @if (deliveryMode() === 'delivery') {
-          <label class="field-label" for="form-input-address">Quartier et point de repère</label>
-          <div class="input-wrap" [class.input-filled]="deliveryAddress().length > 0">
-            <mat-icon class="input-icon">location_on</mat-icon>
-            <input id="form-input-address" class="form-input" type="text" maxlength="200"
-                   placeholder="Ex : Patte d'Oie, près de la pharmacie"
-                   autocomplete="street-address" [value]="deliveryAddress()"
-                   (input)="deliveryAddress.set($any($event.target).value)" />
-          </div>
-          @if (submitted() && !isAddressValid) {
-            <span class="phone-error">Indiquez votre quartier ou un point de repère</span>
-          }
-        }
-
-        <!-- Note optionnelle -->
-        <label class="field-label" for="cust-note">Note (optionnel)</label>
-        <div class="input-wrap" [class.input-filled]="customerNote().length > 0">
-          <mat-icon class="input-icon">edit_note</mat-icon>
-          <input
-            id="cust-note"
-            type="text"
-            class="form-input"
-            placeholder="Heure souhaitée, précisions…"
-            [value]="customerNote()"
-            (input)="customerNote.set($any($event.target).value)"
-          />
-        </div>
-
-        <!-- Champ piège anti-robot : invisible et ignoré par les humains -->
-        <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
-               [value]="honeypot()" (input)="honeypot.set($any($event.target).value)" />
-
-        <!-- Erreur API -->
-        @if (orderService.submitError()) {
-          <div class="form-error">
-            <mat-icon>error_outline</mat-icon>
-            {{ orderService.submitError() }}
-          </div>
-        }
-
-        <button
-          class="confirm-btn"
-          (click)="submitOrder()"
-          [disabled]="orderService.submitting()"
-        >
-          @if (orderService.submitting()) {
-            <mat-spinner diameter="20" strokeWidth="3" />
-            Envoi en cours…
-          } @else {
-            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-            </svg>
-            Confirmer &amp; ouvrir WhatsApp — {{ formatPrice(getTotal()) }}
-          }
-        </button>
-
-        <p class="form-hint">
-          <mat-icon>lock</mat-icon>
-          Vos données ne sont utilisées que pour traiter votre commande.
-        </p>
-      </div>
-    }
-
-    <!-- Info WhatsApp -->
-    @if (!showOrderForm()) {
-      <p class="wa-info">
-        <mat-icon>info</mat-icon>
-        Un message récapitulatif sera envoyé à <strong>{{ company()?.name ?? 'la boutique' }}</strong> via WhatsApp.
       </p>
+    </div>
+    @if (cartItems().length > 0 && !showOrderForm()) {
+      <button type="button" class="cp-clear" (click)="clearCart()">
+        <mat-icon>delete_sweep</mat-icon>
+        <span>Vider</span>
+      </button>
     }
+  </header>
 
-  } @else {
-    <!-- PANIER VIDE -->
-    <div class="empty-cart">
-      <span class="empty-emoji">🛒</span>
+  @if (cartItems().length === 0) {
+    <!-- Panier vide -->
+    <div class="cp-card ck-empty">
+      <span class="ck-empty-icon"><mat-icon>shopping_cart</mat-icon></span>
       <h2>Votre panier est vide</h2>
-      <p>Ajoutez des produits depuis la boutique pour passer une commande.</p>
-      <button class="btn-go-shop" (click)="goBack()" mat-raised-button color="primary">
-        <mat-icon>store</mat-icon>
+      <p>Parcourez la boutique et ajoutez vos produits préférés pour passer commande.</p>
+      <button type="button" class="ck-btn ck-btn--primary" (click)="goBack()">
+        <mat-icon>storefront</mat-icon>
         Aller à la boutique
       </button>
     </div>
+
+  } @else {
+    <div class="cp-layout">
+
+      <!-- Colonne principale -->
+      <div class="cp-main">
+        @if (!showOrderForm()) {
+          <div class="ck-lines">
+            @for (item of cartItems(); track item.product.id) {
+              <app-cart-line
+                [item]="item"
+                (increment)="updateQty(item.product.id, 1)"
+                (decrement)="updateQty(item.product.id, -1)"
+                (removed)="remove(item.product.id)" />
+            }
+          </div>
+          <button type="button" class="ck-btn ck-btn--ghost cp-continue" (click)="goBack()">
+            <mat-icon>add</mat-icon>
+            Ajouter d'autres produits
+          </button>
+
+        } @else {
+          <div class="cp-card cp-form-card">
+            <div class="ck-recap">
+              <mat-icon>shopping_bag</mat-icon>
+              <span class="ck-recap-text">
+                {{ unitCount() }} article{{ unitCount() > 1 ? 's' : '' }} · <strong>{{ formatPrice(getTotal()) }}</strong>
+              </span>
+              <button type="button" class="ck-link" (click)="cancelOrderForm()">Modifier</button>
+            </div>
+
+            <form class="ck-form" (submit)="$event.preventDefault(); submitOrder()" novalidate>
+              <label class="ck-label" for="cust-name">Nom complet</label>
+              <div class="ck-field" [class.invalid]="submitted() && customerName().trim().length < 2">
+                <mat-icon>badge</mat-icon>
+                <input id="cust-name" type="text" placeholder="Ex : Aminata Traoré"
+                       autocomplete="name" inputmode="text" [value]="customerName()"
+                       (input)="customerName.set($any($event.target).value)" />
+              </div>
+              @if (submitted() && customerName().trim().length < 2) {
+                <span class="ck-error">Indiquez votre nom (2 caractères minimum)</span>
+              }
+
+              <span class="ck-label">Numéro WhatsApp</span>
+              <app-phone-input
+                [ngModel]="customerPhone()" [ngModelOptions]="{ standalone: true }"
+                [defaultDialCode]="$safeNavigationMigration(company()?.countryCode)"
+                (ngModelChange)="onPhoneChange($event)"
+                (countryCodeChange)="countryCode.set($event)" />
+              @if (submitted() && !isPhoneValid) {
+                <span class="ck-error">Numéro invalide pour le pays sélectionné</span>
+              }
+
+              <span class="ck-label">Réception</span>
+              <div class="delivery-toggle" role="radiogroup" aria-label="Mode de réception">
+                <button type="button" role="radio" class="delivery-option" [class.active]="deliveryMode() === 'delivery'"
+                        [attr.aria-checked]="deliveryMode() === 'delivery'" (click)="deliveryMode.set('delivery')">
+                  <mat-icon>two_wheeler</mat-icon> Livraison
+                </button>
+                <button type="button" role="radio" class="delivery-option" [class.active]="deliveryMode() === 'pickup'"
+                        [attr.aria-checked]="deliveryMode() === 'pickup'" (click)="deliveryMode.set('pickup')">
+                  <mat-icon>storefront</mat-icon> Retrait en boutique
+                </button>
+              </div>
+
+              @if (deliveryMode() === 'delivery') {
+                <label class="ck-label" for="form-input-address">Quartier et point de repère</label>
+                <div class="ck-field" [class.invalid]="submitted() && !isAddressValid">
+                  <mat-icon>location_on</mat-icon>
+                  <input id="form-input-address" type="text" maxlength="200"
+                         placeholder="Ex : Patte d'Oie, près de la pharmacie"
+                         autocomplete="street-address" [value]="deliveryAddress()"
+                         (input)="deliveryAddress.set($any($event.target).value)" />
+                </div>
+                @if (submitted() && !isAddressValid) {
+                  <span class="ck-error">Indiquez votre quartier ou un point de repère</span>
+                }
+              }
+
+              <label class="ck-label" for="cust-note">Note <small>(optionnel)</small></label>
+              <div class="ck-field">
+                <mat-icon>edit_note</mat-icon>
+                <input id="cust-note" type="text" placeholder="Heure souhaitée, précisions…"
+                       [value]="customerNote()"
+                       (input)="customerNote.set($any($event.target).value)" />
+              </div>
+
+              <!-- Champ piège anti-robot : invisible et ignoré par les humains -->
+              <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+                     [value]="honeypot()" (input)="honeypot.set($any($event.target).value)" />
+
+              @if (orderService.submitError()) {
+                <div class="ck-alert" role="alert">
+                  <mat-icon>error_outline</mat-icon>
+                  {{ orderService.submitError() }}
+                </div>
+              }
+
+              <button type="submit" hidden aria-hidden="true" tabindex="-1"></button>
+            </form>
+          </div>
+        }
+      </div>
+
+      <!-- Récapitulatif + action (colonne latérale sur grand écran, barre collante sur mobile) -->
+      <aside class="cp-side">
+        <div class="ck-summary">
+          <p class="ck-summary-row">
+            <span>Sous-total ({{ unitCount() }} article{{ unitCount() > 1 ? 's' : '' }})</span>
+            <span>{{ formatPrice(getTotal() + savings()) }}</span>
+          </p>
+          @if (savings() > 0) {
+            <p class="ck-summary-row ck-summary-row--save">
+              <span>Économies</span>
+              <span>−{{ formatPrice(savings()) }}</span>
+            </p>
+          }
+          <div class="ck-summary-total">
+            <span>Total</span>
+            <strong>{{ formatPrice(getTotal()) }}</strong>
+          </div>
+          <p class="ck-note">
+            <mat-icon>info_outline</mat-icon>
+            Les frais de livraison éventuels sont à convenir avec la boutique.
+          </p>
+        </div>
+
+        <div class="cp-cta">
+          @if (!showOrderForm()) {
+            <button type="button" class="ck-btn ck-btn--primary" (click)="orderViaWhatsApp()">
+              Passer la commande
+              <span class="ck-btn-total">{{ formatPrice(getTotal()) }}</span>
+            </button>
+          } @else {
+            <button type="button" class="ck-btn ck-btn--wa" (click)="submitOrder()" [disabled]="orderService.submitting()">
+              @if (orderService.submitting()) {
+                <mat-spinner diameter="20" strokeWidth="3" />
+                Envoi en cours…
+              } @else {
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                Confirmer la commande
+                <span class="ck-btn-total">{{ formatPrice(getTotal()) }}</span>
+              }
+            </button>
+            <p class="ck-privacy">
+              <mat-icon>lock</mat-icon>
+              Vos données servent uniquement à traiter votre commande.
+            </p>
+          }
+        </div>
+      </aside>
+    </div>
   }
+</div>

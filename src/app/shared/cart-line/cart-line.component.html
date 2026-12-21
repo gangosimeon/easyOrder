@@ -1,0 +1,43 @@
+<article class="cl">
+  <div class="cl-thumb">
+    @if (hasImage()) {
+      <img [src]="imageSrc()" [alt]="product().name" loading="lazy" (error)="imageFailed.set(true)" />
+    } @else if (emoji()) {
+      <span class="cl-emoji" aria-hidden="true">{{ emoji() }}</span>
+    } @else {
+      <mat-icon class="cl-placeholder" aria-hidden="true">image</mat-icon>
+    }
+  </div>
+
+  <div class="cl-main">
+    <div class="cl-top">
+      <p class="cl-name">{{ product().name }}</p>
+      <button type="button" class="cl-remove" (click)="removed.emit()"
+              [attr.aria-label]="'Retirer ' + product().name + ' du panier'" title="Retirer">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+
+    <p class="cl-unit-price">
+      {{ formatPrice(product().price) }}@if (product().unit) {<span> / {{ product().unit }}</span>}
+      @if (promo()) {
+        <s class="cl-old">{{ formatPrice(product().originalPrice!) }}</s>
+        <span class="cl-promo">-{{ product().promotion }}%</span>
+      }
+    </p>
+
+    <div class="cl-bottom">
+      <div class="cl-qty" role="group" [attr.aria-label]="'Quantité de ' + product().name">
+        <button type="button" class="cl-qty-btn" (click)="decrement.emit()"
+                [attr.aria-label]="item().quantity <= 1 ? 'Retirer du panier' : 'Diminuer la quantité'">
+          <mat-icon>{{ item().quantity <= 1 ? 'delete_outline' : 'remove' }}</mat-icon>
+        </button>
+        <span class="cl-qty-val" aria-live="polite">{{ item().quantity }}</span>
+        <button type="button" class="cl-qty-btn" (click)="increment.emit()" aria-label="Augmenter la quantité">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+      <span class="cl-subtotal">{{ formatPrice(subtotal()) }}</span>
+    </div>
+  </div>
+</article>
