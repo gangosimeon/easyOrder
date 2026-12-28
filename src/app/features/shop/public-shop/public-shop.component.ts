@@ -309,6 +309,7 @@ export class PublicShopComponent implements OnInit, AfterViewInit, OnDestroy {
     categoryId: this.activeCategoryId(),
     search: this.searchQuery(),
     price: this.priceFilter(),
+    categoryNames: this.categoryNames(),
   }));
 
   /** Grille unique de produits filtrés (catégorie, prix, recherche) puis triés. */

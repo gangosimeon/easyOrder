@@ -1,0 +1,1 @@
+var o=[{path:``,redirectTo:`shops`,pathMatch:`full`},{path:`shops`,loadComponent:()=>import(`./chunk-BLUrMJk8.js`).then(n=>n.AdminShopsComponent)},{path:`announcements`,loadComponent:()=>import(`./chunk-BthWhBOR.js`).then(n=>n.AdminAnnouncementsComponent)}];export{o as ADMIN_ROUTES};

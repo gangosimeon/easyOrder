@@ -38,6 +38,8 @@ export interface StorefrontQuery {
   categoryId: string | null;
   search: string;
   price: PriceFilter | null;
+  /** Noms des catégories par identifiant : la recherche porte aussi sur la catégorie du produit. */
+  categoryNames?: ReadonlyMap<string, string>;
 }
 
 export type ProductBadgeKind = 'promo' | 'new' | 'low-stock' | 'out';
@@ -94,19 +96,22 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-/** Recherche insensible à la casse et aux accents, sur le nom et la description. */
-export function matchesSearch(product: Product, search: string): boolean {
-  const q = normalize(search);
-  if (!q) return true;
-  return normalize(product.name).includes(q)
-    || (!!product.description && normalize(product.description).includes(q));
+/**
+ * Recherche insensible à la casse et aux accents : chaque mot saisi doit être présent dans le nom, la description
+ * ou la catégorie du produit (beaucoup de produits n'ont pas de nom, ou seulement un nom de modèle).
+ */
+export function matchesSearch(product: Product, search: string, categoryName = ''): boolean {
+  const words = normalize(search).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const text = normalize([product.name, product.description, categoryName].filter(Boolean).join('\n'));
+  return words.every(word => text.includes(word));
 }
 
 export function filterProducts(products: readonly Product[], query: StorefrontQuery): Product[] {
   return products.filter(p =>
     (!query.categoryId || p.categoryId === query.categoryId)
     && matchesPrice(p.price, query.price)
-    && matchesSearch(p, query.search)
+    && matchesSearch(p, query.search, query.categoryNames?.get(p.categoryId))
   );
 }
 
