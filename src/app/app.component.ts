@@ -15,6 +15,7 @@ import { CartDrawerService } from './core/services/cart-drawer.service';
 import { ProductService } from './core/services/product.service';
 import { CategoryService } from './core/services/category.service';
 import { PushNotificationService } from './core/services/push-notification.service';
+import { NativePushService } from './core/services/native-push.service';
 import { ThemeService } from './core/services/theme.service';
 import { OrderService } from './core/services/order.service';
 import { StatusBarService } from './core/services/status-bar.service';
@@ -52,6 +53,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly productService = inject(ProductService);
   readonly categoryService = inject(CategoryService);
   private readonly pushService = inject(PushNotificationService);
+  private readonly nativePushService = inject(NativePushService);
   private readonly themeService = inject(ThemeService);
   private readonly orderService = inject(OrderService);
   private readonly statusBarService = inject(StatusBarService);
@@ -175,6 +177,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
           this.bannerIndex.update(i => (i + 1) % count);
         }, 3500);
       }
+    });
+
+    // Application Android : inscription aux notifications à la connexion, désinscription à la déconnexion.
+    effect(() => {
+      void this.nativePushService.sync(this.authService.isLoggedIn());
     });
 
     effect(() => {
