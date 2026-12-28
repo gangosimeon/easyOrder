@@ -6,7 +6,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule }    from '@angular/material/icon';
 import { NgTemplateOutlet } from '@angular/common';
-import { catchError, map, Observable, of } from 'rxjs';
+import { catchError, map, Observable, of, Subscription } from 'rxjs';
 import {
   PublicShopService, PublicShopInfo, PublicCategory, ShopsListResponse,
 } from '../../../core/services/public-shop.service';
@@ -103,6 +103,7 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
   private currentPage = 1;
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private observer: IntersectionObserver | null = null;
+  private listRequest?: Subscription;
 
   ngOnInit(): void {
     this.seo.setTitle('Découvrir les boutiques | JeCréeMaBoutique');
@@ -133,7 +134,7 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
   ngAfterViewInit(): void {
     this.observer = new IntersectionObserver(
       entries => {
-        if (entries[0].isIntersecting && this.hasMore() && !this.loadingMore() && !this.loading()) {
+        if (entries[0].isIntersecting && this.hasMore() && !this.loadingMore() && !this.loading() && !this.reloading()) {
           this.loadMoreShops();
         }
       },
@@ -145,6 +146,7 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
   ngOnDestroy(): void {
     if (this.searchTimer) clearTimeout(this.searchTimer);
     this.observer?.disconnect();
+    this.listRequest?.unsubscribe();
     this.seo.reset();
   }
 
@@ -163,8 +165,11 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
     this.currentPage = 1;
     firstLoad ? this.loading.set(true) : this.reloading.set(true);
     this.error.set(null);
+    // Une nouvelle recherche annule la précédente : une réponse lente ne doit pas remplacer la plus récente.
+    this.listRequest?.unsubscribe();
+    this.loadingMore.set(false);
 
-    this.fetchPage(1).subscribe({
+    this.listRequest = this.fetchPage(1).subscribe({
       next: response => {
         this.shops.set(response.shops.map(s => ({ info: s })));
         this.hasMore.set(response.hasMore);
@@ -187,7 +192,7 @@ export class DiscoverShopsComponent implements OnInit, AfterViewInit, OnDestroy 
     this.loadingMore.set(true);
     const nextPage = this.currentPage + 1;
 
-    this.fetchPage(nextPage).subscribe({
+    this.listRequest = this.fetchPage(nextPage).subscribe({
       next: response => {
         this.shops.update(list => [...list, ...response.shops.map(s => ({ info: s }))]);
         this.hasMore.set(response.hasMore);
