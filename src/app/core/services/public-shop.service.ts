@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { Annonce } from '../../models/annonce.model';
 import { Category } from '../../models/category.model';
 import { Product } from '../../models/product.model';
+import { CoverMode } from './auth.service';
 import { environment } from '../../../environments/environment';
 
 export interface CompanyInfo {
@@ -16,6 +17,9 @@ export interface CompanyInfo {
   address:     string;
   logo:        string;
   coverColor:  string;
+  /** Image de couverture ; vide ou absente : la couleur de la boutique sert de fond. */
+  coverImage?: string;
+  coverMode?:  CoverMode;
   countryCode?: string;
   country?:     string;
 }

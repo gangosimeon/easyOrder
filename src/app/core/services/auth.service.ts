@@ -5,6 +5,9 @@ import { Observable, of } from 'rxjs';
 import { tap, map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
+/** `background` : image en fond du bandeau, texte par-dessus ; `banner` : image seule et entière (affiche), texte dessous. */
+export type CoverMode = 'background' | 'banner';
+
 export interface Company {
   id: string;
   name: string;
@@ -16,6 +19,9 @@ export interface Company {
   logo: string;
   address: string;
   coverColor: string;
+  /** Image de couverture de la vitrine ; vide ou absente : la couleur sert de fond. */
+  coverImage?: string;
+  coverMode?: CoverMode;
   role?: 'admin' | 'user';
 }
 

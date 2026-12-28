@@ -7,7 +7,7 @@ import { MatIconModule }            from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatRippleModule }          from '@angular/material/core';
 import { MatTooltipModule }         from '@angular/material/tooltip';
-import { AuthService }              from '../../core/services/auth.service';
+import { AuthService, CoverMode }              from '../../core/services/auth.service';
 import { UploadService }            from '../../core/services/upload.service';
 import { ShopStatsService, ShopStats } from '../../core/services/shop-stats.service';
 import { RecoveryEmailService }     from '../../core/services/recovery-email.service';
@@ -15,6 +15,9 @@ import { SeoService }               from '../../core/services/seo.service';
 import { COVER_COLORS, SHOP_LOGOS } from '../auth/models/shop-appearance';
 import { GeststockLinkSectionComponent } from '../integrations/geststock/geststock-link-section.component';
 import { shopShareUrl } from '../../core/utils/share-url.util';
+
+/** Limite de la route d'envoi d'images. */
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-profile',
@@ -83,6 +86,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
   loading       = signal<boolean>(false);
   logoUploading = signal<boolean>(false);
   logoUploadErr = signal<string>('');
+  coverImage     = signal<string>('');
+  coverMode      = signal<CoverMode>('background');
+  coverUploading = signal<boolean>(false);
+  coverUploadErr = signal<string>('');
   errorMsg      = signal<string | null>(null);
 
   isEditingInfo = signal(false);
@@ -239,6 +246,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
     this.selectedColor.set(existingColor);
     this.colorDraft.set(existingColor);
+    this.coverImage.set(c?.coverImage ?? '');
+    this.coverMode.set(c?.coverMode ?? 'background');
 
     this.form = this.fb.group({
       name:        [c?.name        ?? '', [Validators.required, Validators.minLength(2)]],
@@ -296,6 +305,36 @@ export class ProfileComponent implements OnInit, OnDestroy {
     });
   }
 
+  onCoverFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    input.value = '';
+
+    this.coverUploadErr.set('');
+    if (file.size > MAX_IMAGE_BYTES) {
+      this.coverUploadErr.set('Image trop lourde (5 Mo maximum).');
+      return;
+    }
+
+    this.coverUploading.set(true);
+    this.uploadService.upload(file, 'cover').subscribe({
+      next: url => {
+        this.coverImage.set(url);
+        this.coverUploading.set(false);
+      },
+      error: () => {
+        this.coverUploadErr.set('Échec de l\'envoi, réessayez.');
+        this.coverUploading.set(false);
+      },
+    });
+  }
+
+  removeCover(): void {
+    this.coverImage.set('');
+    this.coverUploadErr.set('');
+  }
+
   shareWhatsApp(): void {
     const url = this.shopUrl();
     const text = `Découvrez ma boutique en ligne ${this.company()?.name ?? ''} : ${url}?source=whatsapp`;
@@ -320,14 +359,18 @@ export class ProfileComponent implements OnInit, OnDestroy {
     return this.logoMode() !== 'upload' ? this.selectedLogo() : this.uploadedLogo();
   }
 
-  /** Logo ou couleur modifiés mais pas encore enregistrés. */
+  private readonly coverChanged = computed(() => this.coverImage() !== (this.company()?.coverImage ?? ''));
+
+  private readonly coverModeChanged = computed(() => this.coverMode() !== (this.company()?.coverMode ?? 'background'));
+
+  /** Logo, couleur ou couverture modifiés mais pas encore enregistrés. */
   readonly appearanceDirty = computed(() => {
     const c = this.company();
     if (!c) return false;
     const logo = this.activeLogo;
     const logoChanged = !!logo && logo !== (c.logo ?? '');
     const colorChanged = this.selectedColor().toLowerCase() !== (c.coverColor ?? '').toLowerCase();
-    return logoChanged || colorChanged;
+    return logoChanged || colorChanged || this.coverChanged() || this.coverModeChanged();
   });
 
   /** Annule les changements d'apparence non enregistrés. */
@@ -344,6 +387,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.selectColor(c?.coverColor ?? '#a04343');
     this.colorPickerOpen.set(false);
     this.logoUploadErr.set('');
+    this.coverImage.set(c?.coverImage ?? '');
+    this.coverMode.set(c?.coverMode ?? 'background');
+    this.coverUploadErr.set('');
   }
 
   onSubmit(): void {
@@ -358,6 +404,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
       address:     v.address,
       logo:        this.activeLogo,
       coverColor:  this.selectedColor(),
+      // Envoyée seulement si elle change : un appareil resté ouvert n'efface pas celle ajoutée depuis un autre.
+      ...(this.coverChanged() ? { coverImage: this.coverImage() } : {}),
+      ...(this.coverModeChanged() ? { coverMode: this.coverMode() } : {}),
     }).subscribe(result => {
       this.loading.set(false);
       if (result.success) {

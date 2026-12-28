@@ -134,6 +134,57 @@
           </div>
         }
       </div>
+
+      <!-- Couverture -->
+      <div class="pf-block pf-block--wide">
+        <div class="pf-block__head">
+          <span class="pf-label">Image de couverture</span>
+          <span class="pf-chip">Facultatif</span>
+        </div>
+        <input #coverFileRef type="file" accept="image/jpeg,image/png,image/webp" class="pf-hidden"
+               (change)="onCoverFileSelected($event)" />
+
+        @if (coverImage()) {
+          <div class="pf-segment pf-cover__mode" role="group" aria-label="Affichage de l'image">
+            <button type="button" [class.active]="coverMode() === 'background'" [attr.aria-pressed]="coverMode() === 'background'"
+                    (click)="coverMode.set('background')">
+              <mat-icon>wallpaper</mat-icon> Image en fond
+            </button>
+            <button type="button" [class.active]="coverMode() === 'banner'" [attr.aria-pressed]="coverMode() === 'banner'"
+                    (click)="coverMode.set('banner')">
+              <mat-icon>panorama</mat-icon> Image seule
+            </button>
+          </div>
+          <p class="pf-cover__hint">
+            {{ coverMode() === 'banner'
+              ? 'Pour une affiche avec du texte : elle est montrée en entier, le nom de la boutique est placé dessous.'
+              : 'Pour une photo sans texte : le nom de la boutique est écrit par-dessus.' }}
+          </p>
+          <div class="pf-cover" [class.pf-cover--full]="coverMode() === 'banner'">
+            <img [src]="coverImage()" alt="Image de couverture de la boutique" />
+          </div>
+          <div class="pf-cover__actions">
+            <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" [disabled]="coverUploading()" (click)="coverFileRef.click()">
+              <mat-icon [class.spin]="coverUploading()">{{ coverUploading() ? 'sync' : 'photo_camera' }}</mat-icon>
+              {{ coverUploading() ? 'Envoi en cours…' : 'Remplacer' }}
+            </button>
+            <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" [disabled]="coverUploading()" (click)="removeCover()">
+              <mat-icon>delete</mat-icon> Retirer
+            </button>
+          </div>
+        } @else {
+          <button type="button" class="pf-upload" [disabled]="coverUploading()" (click)="coverFileRef.click()" matRipple>
+            <mat-icon [class.spin]="coverUploading()">{{ coverUploading() ? 'sync' : 'add_photo_alternate' }}</mat-icon>
+            <span class="pf-upload__text">
+              <strong>{{ coverUploading() ? 'Envoi en cours…' : 'Ajouter une image de couverture' }}</strong>
+              <small>Photo large (1600 × 500 conseillé), 5 Mo max. Sans image, le fond reste la couleur de la boutique.</small>
+            </span>
+          </button>
+        }
+        @if (coverUploadErr()) {
+          <p class="pf-inline-error" role="alert"><mat-icon>error</mat-icon>{{ coverUploadErr() }}</p>
+        }
+      </div>
     </div>
 
     @if (appearanceDirty()) {
@@ -142,7 +193,7 @@
         <div class="pf-savebar__actions">
           <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="resetAppearance()">Annuler</button>
           <button type="button" class="pf-btn pf-btn--accent pf-btn--sm"
-                  [disabled]="loading() || logoUploading()"
+                  [disabled]="loading() || logoUploading() || coverUploading()"
                   (click)="onSubmit()">
             <mat-icon [class.spin]="loading()">{{ loading() ? 'sync' : 'check' }}</mat-icon>
             {{ loading() ? 'Enregistrement…' : 'Enregistrer' }}

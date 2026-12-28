@@ -1,6 +1,13 @@
-<section class="hero" aria-labelledby="hero-title">
-  <span class="hero-blob hero-blob--a" aria-hidden="true"></span>
-  <span class="hero-blob hero-blob--b" aria-hidden="true"></span>
+@if (bannerImage(); as banner) {
+  <img class="hero-banner" [src]="banner" [alt]="'Affiche de ' + company().name" (error)="failedCover.set(banner)" />
+}
+<section class="hero" [class.hero--cover]="backgroundImage()" [class.hero--compact]="bannerImage()" aria-labelledby="hero-title">
+  @if (backgroundImage(); as cover) {
+    <img class="hero-cover" [src]="cover" alt="" (error)="failedCover.set(cover)" />
+  } @else {
+    <span class="hero-blob hero-blob--a" aria-hidden="true"></span>
+    <span class="hero-blob hero-blob--b" aria-hidden="true"></span>
+  }
 
   <div class="hero-text">
     <p class="hero-kicker">Bienvenue chez</p>
@@ -27,6 +34,7 @@
     </button>
   </div>
 
+  @if (!bannerImage()) {
   <div class="hero-visual"
        (mouseenter)="paused.set(true)" (mouseleave)="paused.set(false)"
        (focusin)="paused.set(true)" (focusout)="paused.set(false)">
@@ -73,4 +81,5 @@
       </div>
     }
   </div>
+  }
 </section>
