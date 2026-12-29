@@ -34,7 +34,7 @@ tmp/
 temp/
 assets/
 # Vidéos /brag générées
-/brag-output/
+/brag-output*/
 /brag-output-desktop/
 /brag-output-v3/
 
